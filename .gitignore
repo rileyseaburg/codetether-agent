@@ -1,0 +1,41 @@
+# Generated files
+/target/
+Cargo.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.so
+*.dylib
+*.dll
+/dist/
+nohup.out
+
+# Debug
+*.log
+*.pdb
+
+# Environment (secrets should ONLY be in Vault)
+.env
+.env.*
+progress.txt
+.env.sccache
+jenkins-quantum-forge*.pem
+
+jenkinsfile.sh
+
+target-bullseye/
+target-jammy/
+
+# Agent runtime artifacts (sessions, chat logs)
+.codetether-agent/
+tp_*/
