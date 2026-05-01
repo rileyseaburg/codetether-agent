@@ -14,7 +14,7 @@ pub fn send_click(x: i32, y: i32) -> anyhow::Result<()> {
 
 unsafe fn click_inner(x: i32, y: i32) -> anyhow::Result<()> {
     // Move cursor
-    let _ = SetCursorPos(x, y);
+    unsafe { SetCursorPos(x, y) };
 
     // MOUSEINPUT for left-button down + up (absolute click)
     let down = MOUSEINPUT {
@@ -35,11 +35,17 @@ unsafe fn click_inner(x: i32, y: i32) -> anyhow::Result<()> {
     };
 
     let inputs = [
-        INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: down } },
-        INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: up } },
+        INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 { mi: down },
+        },
+        INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 { mi: up },
+        },
     ];
 
-    let sent = SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
     anyhow::ensure!(sent == 2, "SendInput returned {sent}, expected 2");
     Ok(())
 }
