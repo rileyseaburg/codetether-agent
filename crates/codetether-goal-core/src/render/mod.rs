@@ -2,6 +2,7 @@
 
 mod goal;
 mod listings;
+mod ownership;
 mod status;
 pub use listings::{goal_block, task_block};
 mod tasks;
@@ -20,6 +21,7 @@ pub fn governance_block(state: &TaskState) -> Option<String> {
     let mut output = String::from("## Goal Governance\n");
     if let Some(current) = &state.goal {
         goal::append(&mut output, current);
+        ownership::append(&mut output, state);
     }
     tasks::append(&mut output, state);
     Some(output)

@@ -13,10 +13,14 @@ use std::collections::BTreeMap;
 /// assert!(state.goal.is_none());
 /// assert!(state.tasks.is_empty());
 /// ```
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct TaskState {
     /// Current goal, if one has been set and not cleared.
     pub goal: Option<Goal>,
+    /// Durable parent ownership, absent for ordinary or legacy goal snapshots.
+    /// Only accepted goal replacement or clearing releases this ownership.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub goal_owner: Option<crate::GoalAssignment>,
     /// User-question hold; approval grants cannot release it.
     pub answer_review: Option<AnswerReview>,
     /// Tasks indexed by stable task identifier.

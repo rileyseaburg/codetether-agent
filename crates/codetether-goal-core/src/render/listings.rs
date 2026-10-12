@@ -18,6 +18,7 @@ pub fn goal_block(state: &TaskState) -> Option<String> {
     let goal = state.goal.as_ref()?;
     let mut output = String::from("## Session goal — overall objective\n");
     super::goal::append(&mut output, goal);
+    super::ownership::append(&mut output, state);
     Some(output)
 }
 

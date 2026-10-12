@@ -17,9 +17,9 @@ mod render;
 mod state;
 
 pub use event::{
-    AnswerReviewAction, AnswerReviewUpdate, DriftDetected, GoalEdit, GoalEditAction, GoalEdited,
-    GoalReaffirmation, GoalRuntimeUpdate, GoalSourceKind, GoalStatus, GoalStatusChecked,
-    SessionTaskStatus, TaskEvent,
+    AnswerReviewAction, AnswerReviewUpdate, DriftDetected, GoalAssignment, GoalEdit,
+    GoalEditAction, GoalEdited, GoalReaffirmation, GoalRuntimeUpdate, GoalSourceKind, GoalStatus,
+    GoalStatusChecked, SessionTaskStatus, TaskEvent,
 };
 pub use log::TaskLog;
 pub use render::{goal_block, governance_block, task_block};

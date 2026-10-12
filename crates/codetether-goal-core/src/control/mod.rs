@@ -28,7 +28,10 @@ pub async fn read(log: &TaskLog) -> Result<TaskState, GoalControlError> {
     Ok(TaskState::from_log(&log.read_all().await?))
 }
 
-/// Apply a model-originated edit, rejecting budget and privileged controls.
+/// Apply a model edit, rejecting delegated ownership and privileged controls.
+///
+/// A parent-owned delegated goal returns [`GoalControlError::DelegatedGoal`]
+/// for every edit, including pause, resume, clear, and budget changes.
 ///
 /// # Arguments
 /// * `log` — Journal to append to.
@@ -36,12 +39,15 @@ pub async fn read(log: &TaskLog) -> Result<TaskState, GoalControlError> {
 /// # Returns
 /// Persisted state after an accepted edit.
 /// # Errors
-/// Returns validation, revision conflict, or storage failures.
+/// Returns delegated ownership, validation, revision conflict, or storage failures.
 pub async fn update(log: &TaskLog, request: GoalEdit) -> Result<TaskState, GoalControlError> {
     edit::apply(log, request).await
 }
 
 /// Apply an explicit authenticated human edit, never a model-tool request.
+///
+/// Human edits may change delegated goals; ownership remains until accepted
+/// replacement or clearing. Revision, budget, and review protections still apply.
 ///
 /// # Arguments
 /// * `log` — Journal to append to.

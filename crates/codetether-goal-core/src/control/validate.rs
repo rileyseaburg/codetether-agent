@@ -5,6 +5,12 @@ use crate::{GoalEdit, GoalEditAction, GoalStatus, TaskState};
 
 /// Check the displayed revision and reject completion or user-hold bypasses.
 pub(super) fn request(state: &TaskState, edit: &GoalEdit) -> Result<(), Error> {
+    if let Some(owner) = &state.goal_owner {
+        return Err(Error::DelegatedGoal {
+            goal_id: owner.goal_id.clone(),
+            parent_session_id: owner.parent_session_id.clone(),
+        });
+    }
     if edit.token_budget.is_some() {
         return Err(Error::Invalid("goal budgets require a human control"));
     }

@@ -18,6 +18,7 @@ pub(super) fn apply(state: &mut TaskState, edit: &GoalEdited) {
     match request.action {
         GoalEditAction::Clear => {
             state.goal = None;
+            state.goal_owner = None;
             state.answer_review = None;
             return;
         }

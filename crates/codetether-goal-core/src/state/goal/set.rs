@@ -17,6 +17,7 @@ pub(super) fn apply(
     } else {
         id.into()
     };
+    state.goal_owner = None;
     state.goal = Some(Goal {
         id,
         objective: objective.into(),
