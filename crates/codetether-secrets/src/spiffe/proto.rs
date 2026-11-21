@@ -1,6 +1,11 @@
-//! Protobuf wire messages for `spiffe.workload.SpiffeWorkloadAPI`.
+//! Protobuf wire messages for `SpiffeWorkloadAPI`.
 
 use std::collections::HashMap;
+
+#[cfg(unix)]
+pub(super) const FETCH_JWT_SVID: &str = "/SpiffeWorkloadAPI/FetchJWTSVID";
+#[cfg(unix)]
+pub(super) const FETCH_JWT_BUNDLES: &str = "/SpiffeWorkloadAPI/FetchJWTBundles";
 
 #[derive(Clone, PartialEq, prost::Message)]
 pub(crate) struct JwtSvidRequest {

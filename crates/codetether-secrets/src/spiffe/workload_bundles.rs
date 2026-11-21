@@ -17,7 +17,7 @@ pub(super) async fn fetch_bundles(conn: Channel) -> Result<Option<BundleSet>> {
     let result = grpc
         .server_streaming::<JwtBundlesRequest, JwtBundlesResponse, _>(
             workload_request(JwtBundlesRequest {}),
-            PathAndQuery::from_static("/spiffe.workload.SpiffeWorkloadAPI/FetchJWTBundles"),
+            PathAndQuery::from_static(super::proto::FETCH_JWT_BUNDLES),
             ProstCodec::default(),
         )
         .await;

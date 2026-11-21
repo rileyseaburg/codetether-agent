@@ -1,7 +1,7 @@
 # SPIFFE Vault Authentication and SPIRE Synchronization
 
 CodeTether exchanges short-lived SPIFFE JWT-SVIDs minted by the SPIRE server
-(`spiffe.workload.SpiffeWorkloadAPI`) against HashiCorp Vault's `spiffe` auth
+(`SpiffeWorkloadAPI`) against HashiCorp Vault's `spiffe` auth
 mount (`auth/spiffe/login`) to obtain renewable Vault client tokens.
 
 ## Runtime Workload Configuration

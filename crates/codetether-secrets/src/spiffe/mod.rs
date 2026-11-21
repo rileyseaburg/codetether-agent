@@ -28,6 +28,8 @@ mod spiffe_login;
 mod sync_file;
 #[cfg(test)]
 mod tests;
+#[cfg(all(test, unix))]
+mod wire_tests;
 mod workload;
 #[cfg(unix)]
 mod workload_bundles;

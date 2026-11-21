@@ -28,7 +28,7 @@ pub(super) async fn fetch(
                 audience: vec![audience.to_owned()],
                 spiffe_id: spiffe_id.unwrap_or_default().to_owned(),
             }),
-            PathAndQuery::from_static("/spiffe.workload.SpiffeWorkloadAPI/FetchJWTSVID"),
+            PathAndQuery::from_static(super::proto::FETCH_JWT_SVID),
             ProstCodec::default(),
         )
         .await

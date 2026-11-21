@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.86"
+version = "4.7.6-dev.88"
 dependencies = [
  "anyhow",
  "arboard",
@@ -8358,6 +8358,7 @@ name = "codetether-secrets"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
  "base64 0.23.1",
  "codetether-provenance",
  "directories 6.0.0",

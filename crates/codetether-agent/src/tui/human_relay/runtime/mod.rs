@@ -15,19 +15,26 @@ tokio::task_local! {
 
 /// Bind a foreground turn future to a Human Relay session scope.
 ///
+/// Heap-allocate the prompt before constructing task-local wrappers. Prompt
+/// futures are large; copying them through nested async scope frames can exceed
+/// the default thread stack even before the first poll.
+///
 /// # Arguments
 /// * `session` — Exact session identifier owned by the TUI.
 /// * `future` — Turn future to execute.
 ///
 /// # Returns
 /// The wrapped future's output.
-pub async fn scope<T>(session: String, future: impl Future<Output = T>) -> T {
-    SESSION.scope(session, future).await
+pub fn scope<T>(session: String, future: impl Future<Output = T>) -> impl Future<Output = T> {
+    SESSION.scope(session, Box::pin(future))
 }
 
 /// Bind both `codetether_question` and Human Relay scopes for a TUI prompt run.
-pub async fn scope_with_question<T>(session: String, future: impl Future<Output = T>) -> T {
-    codetether_question::runtime::scope(session.clone(), scope(session, future)).await
+pub fn scope_with_question<T>(
+    session: String,
+    future: impl Future<Output = T>,
+) -> impl Future<Output = T> {
+    codetether_question::runtime::scope(session.clone(), scope(session, future))
 }
 
 /// Whether the current task runs inside an attached TUI Human Relay scope.
