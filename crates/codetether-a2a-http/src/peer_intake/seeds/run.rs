@@ -33,17 +33,25 @@ pub async fn discovery_loop(
     resolve_path: fn() -> Option<PathBuf>,
 ) {
     let discovered = Arc::new(Mutex::new(HashSet::<String>::new()));
+    let mut tracked = tracked::Tracked::default();
     let mut ticker = tokio::time::interval(Duration::from_secs(interval_secs));
 
     loop {
         ticker.tick().await;
 
         for peer_seed in &peers {
-            let discovered_card = probe(peer_seed, &agent_name).await;
-
-            let Some((endpoint, card)) = discovered_card else {
+            let Some((endpoint, card)) = probe(peer_seed, &agent_name).await else {
+                if let Some((name, endpoint)) = tracked.missed(peer_seed) {
+                    expire(&bus, &discovered, &name, &endpoint, &agent_name).await;
+                }
                 continue;
             };
+            // A restarted peer answers under a new card name: swap the roster
+            // entry without re-introducing (the endpoint is unchanged).
+            if let Some(old) = tracked.seen(peer_seed, &card.name, &endpoint) {
+                presence::retire(&bus, &old);
+                presence::emit_discovered(&bus, &card.name, &endpoint);
+            }
 
             register(
                 &bus,

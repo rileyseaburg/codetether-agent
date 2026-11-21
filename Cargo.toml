@@ -186,6 +186,7 @@ members = [
     "crates/codetether-provider-anthropic",
     "crates/codetether-provider-deepseek",
     "crates/codetether-provider-google",
+    "crates/codetether-provider-gemini-cli",
     "crates/codetether-provider-gemini-web",
     "crates/codetether-provider-glm5",
     "crates/codetether-provider-moonshot",

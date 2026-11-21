@@ -22,6 +22,9 @@ macro_rules! __session_title_selection {
                 else {
                     return self.generate_title().await;
                 };
+                if name == "human-relay" {
+                    return self.generate_title().await;
+                }
                 let Some(provider) = registry.get(name) else {
                     return self.generate_title().await;
                 };

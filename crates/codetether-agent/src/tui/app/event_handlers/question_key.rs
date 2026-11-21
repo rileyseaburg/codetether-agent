@@ -9,6 +9,14 @@ pub(in crate::tui::app::event_handlers) fn handle(app: &mut App, key: KeyEvent) 
     let id = app.state.session_id.as_deref();
     let redraw = &mut app.state.needs_redraw;
     let last_event = &mut app.state.watchdog.last_event_at;
+    if crate::tui::human_relay::view::handle_key(
+        id,
+        key,
+        || *redraw = true,
+        || *last_event = Some(std::time::Instant::now()),
+    ) {
+        return true;
+    }
     codetether_question_view::handle_key(
         id,
         key,
@@ -17,7 +25,9 @@ pub(in crate::tui::app::event_handlers) fn handle(app: &mut App, key: KeyEvent) 
     )
 }
 pub(super) fn paste(app: &mut App, text: &str) -> bool {
-    let handled = codetether_question_view::paste(app.state.session_id.as_deref(), text);
+    let id = app.state.session_id.as_deref();
+    let handled =
+        crate::tui::human_relay::view::paste(id, text) || codetether_question_view::paste(id, text);
     app.state.needs_redraw |= handled;
     handled
 }

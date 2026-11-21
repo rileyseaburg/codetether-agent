@@ -29,6 +29,7 @@ pub fn default_model_for_provider(provider: &str) -> String {
         "openrouter" => "z-ai/glm-5".to_string(),
         "novita" => "qwen/qwen3.5-35b-a3b".to_string(),
         "github-copilot" | "github-copilot-enterprise" => "gpt-5-mini".to_string(),
+        "human-relay" => "human-relay".to_string(),
         _ => "gpt-4o".to_string(),
     }
 }

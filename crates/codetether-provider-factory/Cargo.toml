@@ -17,6 +17,7 @@ codetether-bedrock-auth = { path = "../codetether-bedrock-auth", version = "0.1.
 codetether-provider-codex = { path = "../codetether-provider-codex", version = "0.1.0" }
 codetether-provider-vertex-glm = { path = "../codetether-provider-vertex-glm", version = "0.1.0" }
 codetether-provider-vertex-anthropic = { path = "../codetether-provider-vertex-anthropic", version = "0.1.0" }
+codetether-provider-gemini-cli = { path = "../codetether-provider-gemini-cli", version = "0.1.0" }
 codetether-provider-gemini-web = { path = "../codetether-provider-gemini-web", version = "0.1.0" }
 codetether-provider-openai = { path = "../codetether-provider-openai", version = "0.1.0" }
 codetether-provider-glm5 = { path = "../codetether-provider-glm5", version = "0.1.0" }

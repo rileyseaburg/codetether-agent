@@ -14,6 +14,8 @@ impl Default for SecretsManager {
             path: "codetether/providers".to_string(),
             k8s_auth: None,
             approle_auth: None,
+            spiffe_auth: None,
+            spiffe_report: Arc::default(),
             auth_refresh_lock: Arc::default(),
             token_file: None,
             renewal: Arc::default(),

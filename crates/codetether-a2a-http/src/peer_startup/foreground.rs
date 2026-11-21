@@ -42,10 +42,14 @@ pub async fn serve_foreground(
     let lan_tasks = prep.lan_tasks;
     let _mdns_handle = prep.mdns_handle; // dropped at end of fn → unregisters
 
-    axum::serve(prep.listener, prep.router)
+    // Record the advertised name so prompts and the agent roster can tell
+    // this process apart from its peers, matching background startup.
+    codetether_a2a_discovery::local_identity::activate(&agent_name);
+    let served = axum::serve(prep.listener, prep.router)
         .with_graceful_shutdown(shutdown)
         .await
-        .context("Spawned A2A server failed")?;
+        .context("Spawned A2A server failed");
+    crate::peer_handle::release(&agent_name);
 
     discovery_task.abort();
     if let Some(t) = mdns_intake_task {
@@ -55,5 +59,5 @@ pub async fn serve_foreground(
         task.abort();
     }
     tracing::info!(target: "codetether_agent::a2a::spawn", agent = %agent_name, "Spawned A2A agent shut down");
-    Ok(())
+    served
 }

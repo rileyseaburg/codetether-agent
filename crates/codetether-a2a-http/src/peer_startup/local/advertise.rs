@@ -1,4 +1,4 @@
-//! Advertise mDNS and start intake only when advertisement succeeds.
+//! Start the shared peer intake, then advertise over mDNS when available.
 use super::*;
 pub(super) fn start(
     bus: &Arc<AgentBus>,
@@ -12,32 +12,31 @@ pub(super) fn start(
     auto_introduce: bool,
     hooks: StartupHooks,
 ) -> (Option<mdns::MdnsHandle>, Option<JoinHandle<()>>) {
-    match mdns::announce_and_browse(
-        &agent_name,
+    // The intake serves both mDNS and UDP broadcast discovery, so it must
+    // run even when mDNS fails; otherwise UDP beacons are never consumed.
+    let intake = tokio::spawn(mdns_intake_loop(
+        Arc::clone(bus),
+        peer_rx,
+        public_url.clone(),
+        agent_name.clone(),
+        auto_introduce,
+        hooks.ledger_path,
+    ));
+    let handle = mdns::announce_and_browse(
+        agent_name,
         effective_port,
         mdns_bind_addrs,
-        &collaboration_token,
+        collaboration_token,
         peer_tx,
         hooks.application_version,
-    ) {
-        Ok(handle) => {
-            let intake = tokio::spawn(mdns_intake_loop(
-                Arc::clone(&bus),
-                peer_rx,
-                public_url.clone(),
-                agent_name.clone(),
-                auto_introduce,
-                hooks.ledger_path,
-            ));
-            (Some(handle), Some(intake))
-        }
-        Err(e) => {
-            tracing::warn!(target: "codetether_agent::a2a::spawn",
-                agent = %agent_name,
-                error = %e,
-                "mDNS unavailable; falling back to explicit --peer seeds only"
-            );
-            (None, None)
-        }
-    }
+    )
+    .inspect_err(|error| {
+        tracing::warn!(target: "codetether_agent::a2a::spawn",
+            agent = %agent_name,
+            %error,
+            "mDNS unavailable; relying on LAN broadcast and explicit --peer seeds"
+        );
+    })
+    .ok();
+    (handle, Some(intake))
 }

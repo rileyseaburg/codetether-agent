@@ -26,6 +26,7 @@ pub mod copilot;
 pub use codetether_provider_deepseek as deepseek;
 mod fallback_policy;
 pub use codetether_provider_core::limits;
+pub use codetether_provider_gemini_cli as gemini_cli;
 pub use codetether_provider_gemini_web as gemini_web;
 pub use codetether_provider_glm5 as glm5;
 pub use codetether_provider_google as google;

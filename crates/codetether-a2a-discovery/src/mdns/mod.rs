@@ -27,6 +27,8 @@ mod event;
 mod handle;
 #[path = "hostname.rs"]
 mod hostname;
+#[path = "known.rs"]
+mod known;
 #[path = "peer.rs"]
 mod peer;
 #[path = "resolved.rs"]

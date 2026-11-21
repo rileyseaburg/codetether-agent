@@ -34,5 +34,6 @@ pub async fn execute(args: AuthArgs, application_version: &str) -> Result<()> {
         AuthCommand::Login(login_args) => {
             codetether_user_auth_cli::login(login_args, application_version).await
         }
+        AuthCommand::Antigravity(args) => crate::antigravity_auth::authenticate(args).await,
     }
 }

@@ -1,5 +1,8 @@
 //! Authentication args responsibilities.
-use crate::{CodexAuthArgs, CookieAuthArgs, CopilotAuthArgs, LoginAuthArgs, RegisterAuthArgs};
+use crate::{
+    AntigravityAuthArgs, CodexAuthArgs, CookieAuthArgs, CopilotAuthArgs, LoginAuthArgs,
+    RegisterAuthArgs,
+};
 use clap::{Parser, Subcommand};
 
 /// Parsed authentication command.
@@ -46,4 +49,7 @@ pub enum AuthCommand {
 
     /// Login to a CodeTether server with email/password
     Login(LoginAuthArgs),
+
+    /// Authenticate Google Antigravity / Gemini with OAuth
+    Antigravity(AntigravityAuthArgs),
 }

@@ -1,3 +1,6 @@
+// Nested tool-dispatch futures exceed the default compiler query-depth limit.
+#![recursion_limit = "256"]
+
 //! Perpetual cognition runtime for persona swarms.
 //!
 //! Personas think on a fixed cadence, rotating through observe, reflect, test,

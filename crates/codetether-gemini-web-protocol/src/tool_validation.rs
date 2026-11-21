@@ -1,6 +1,8 @@
 //! Request-scoped validation of model-emitted tool calls.
 
 mod batch_guard;
+#[path = "tool_validation/extension_guard.rs"]
+pub mod extension_guard;
 #[path = "tool_validation/mimicry.rs"]
 pub mod mimicry;
 mod schema;
@@ -31,6 +33,7 @@ pub fn extract(
         .collect::<Result<Vec<_>>>()?;
     batch_guard::validate(&validated)?;
     session_guard::validate(&validated, messages)?;
+    extension_guard::validate(&cleaned, &validated)?;
     Ok((cleaned, validated))
 }
 

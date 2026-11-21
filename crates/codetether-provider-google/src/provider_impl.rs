@@ -11,8 +11,7 @@ impl Provider for GoogleProvider {
         false
     }
     async fn list_models(&self) -> Result<Vec<ModelInfo>> {
-        self.validate_api_key()?;
-        Ok(crate::catalog::models())
+        self.discover_models(GOOGLE_MODELS_URL).await
     }
     async fn complete(&self, request: CompletionRequest) -> Result<CompletionResponse> {
         tracing::debug!(

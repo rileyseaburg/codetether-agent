@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 mod aliases;
 mod operations;
 mod record;
-pub use operations::{get, list, register, remove};
+pub use operations::{clear, get, list, register, remove};
 pub use record::PeerRoute;
 
 static ROUTES: LazyLock<DashMap<String, PeerRoute>> = LazyLock::new(DashMap::new);

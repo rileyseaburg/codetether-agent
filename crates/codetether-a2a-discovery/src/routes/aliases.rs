@@ -15,6 +15,10 @@ pub(super) fn resolve(identity: &str) -> Option<String> {
     ALIASES.get(identity).map(|route| route.clone())
 }
 
+pub(super) fn clear() {
+    ALIASES.clear();
+}
+
 pub(super) fn remove_route(route_name: &str) {
     ALIASES.retain(|_, route| route != route_name);
 }

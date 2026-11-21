@@ -11,6 +11,10 @@ use anyhow::{Context, Result};
 pub fn configured() -> Result<Option<super::super::VaultConfig>> {
     if std::env::var("CODETETHER_VAULT_SOURCE").as_deref() == Ok("env")
         || std::env::var("VAULT_ROLE").is_ok_and(|role| !role.trim().is_empty())
+        || matches!(
+            std::env::var("VAULT_AUTH_METHOD").as_deref(),
+            Ok("approle" | "spiffe")
+        )
     {
         return Ok(None);
     }

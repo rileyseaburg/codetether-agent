@@ -26,6 +26,8 @@ pub struct RemoteSnapshot {
     pub is_processing: bool,
     /// Whether the most recent request failed.
     pub failed: bool,
+    /// Whether discovery still holds a callable route for the peer.
+    pub reachable: bool,
 }
 
 /// Marks an observed remote turn failed if its future is cancelled.
@@ -43,6 +45,7 @@ impl From<&RemoteTurn> for RemoteSnapshot {
             message_count: turn.messages.len(),
             is_processing: turn.is_processing,
             failed: turn.failed,
+            reachable: codetether_a2a_discovery::routes::get(&turn.name).is_some(),
         }
     }
 }

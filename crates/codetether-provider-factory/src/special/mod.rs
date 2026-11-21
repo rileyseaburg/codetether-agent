@@ -6,6 +6,8 @@ mod dispatch_vertex_glm;
 pub(super) use dispatch_vertex_glm::dispatch_vertex_glm;
 mod dispatch_vertex_anthropic;
 pub(super) use dispatch_vertex_anthropic::dispatch_vertex_anthropic;
+mod dispatch_gemini_cli;
+pub(super) use dispatch_gemini_cli::dispatch_gemini_cli;
 mod dispatch_gemini_web;
 pub(super) use dispatch_gemini_web::dispatch_gemini_web;
 mod dispatch_local_cuda;

@@ -27,6 +27,7 @@ fn rules_teach_the_live_proven_sequential_executor_contract() {
     assert!(RULES.contains("real external tool executor"));
     assert!(RULES.contains("exactly one raw <tool_call> block, then STOP"));
     assert!(RULES.contains("Wait for the executor's real <tool_result>"));
+    assert!(RULES.contains("Never invoke built-in Google extensions"));
     assert!(!RULES.contains("Emit zero to eight"));
 }
 

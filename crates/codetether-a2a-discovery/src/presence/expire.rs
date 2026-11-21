@@ -25,14 +25,7 @@ pub async fn expire_loop(bus: Arc<AgentBus>, liveness: Arc<Mutex<PeerLiveness>>)
             l.expire(MDNS_PEER_TTL)
         };
         for card_name in expired {
-            crate::routes::remove(&card_name);
-            bus.registry.deregister(&card_name);
-            bus.handle("a2a-discovery").send(
-                "broadcast",
-                BusMessage::AgentShutdown {
-                    agent_id: card_name.clone(),
-                },
-            );
+            retire(&bus, &card_name);
             tracing::info!(target: "codetether_agent::a2a::mdns_liveness", peer_name = %card_name, "A2A peer aged out (mDNS TTL expired)");
         }
     }

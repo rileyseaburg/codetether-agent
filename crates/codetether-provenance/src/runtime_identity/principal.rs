@@ -48,9 +48,11 @@ pub fn runtime_persona_id() -> Option<String> {
     environment("CODETETHER_PERSONA_ID")
 }
 
-/// SPIFFE ID from `CODETETHER_SPIFFE_ID` or `SPIFFE_ID`, when set.
+/// SPIFFE ID from `CODETETHER_SPIFFE_ID`, `SPIFFE_ID`, or SPIRE sync.
 pub fn runtime_spiffe_id() -> Option<String> {
-    environment("CODETETHER_SPIFFE_ID").or_else(|| environment("SPIFFE_ID"))
+    environment("CODETETHER_SPIFFE_ID")
+        .or_else(|| environment("SPIFFE_ID"))
+        .or_else(super::spiffe::synced_spiffe_id)
 }
 
 fn environment(name: &str) -> Option<String> {

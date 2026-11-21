@@ -40,6 +40,8 @@ const CODEX_CALLBACK_TIMEOUT_SECS: u64 = 300;
 
 const CODEX_CALLBACK_TIMEOUT_SSH_SECS: u64 = 15;
 
+mod antigravity;
+mod antigravity_auth;
 mod codex_account;
 mod codex_browser;
 mod codex_callback;
@@ -50,3 +52,5 @@ mod codex_report;
 mod copilot_instructions;
 mod copilot_save;
 mod copilot_target;
+
+pub use antigravity::AntigravityAuthArgs;

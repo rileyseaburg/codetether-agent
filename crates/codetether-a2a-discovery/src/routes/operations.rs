@@ -25,6 +25,19 @@ pub fn remove(name: &str) {
     aliases::remove_route(name);
 }
 
+/// Removes every learned route and alias when the local endpoint stops.
+///
+/// # Examples
+///
+/// ```rust
+/// codetether_a2a_discovery::routes::clear();
+/// assert!(codetether_a2a_discovery::routes::list().is_empty());
+/// ```
+pub fn clear() {
+    ROUTES.clear();
+    aliases::clear();
+}
+
 /// Returns the current route for an agent name.
 pub fn get(name: &str) -> Option<PeerRoute> {
     direct(name).or_else(|| aliases::resolve(name).and_then(|route| direct(&route)))

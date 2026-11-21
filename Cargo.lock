@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.75"
+version = "4.7.6-dev.86"
 dependencies = [
  "anyhow",
  "arboard",
@@ -1665,6 +1665,7 @@ dependencies = [
  "codetether-provider-core",
  "codetether-provider-deepseek",
  "codetether-provider-factory",
+ "codetether-provider-gemini-cli",
  "codetether-provider-gemini-web",
  "codetether-provider-glm5",
  "codetether-provider-google",
@@ -2569,8 +2570,10 @@ dependencies = [
  "codetether-oauth-callback",
  "codetether-provider-codex",
  "codetether-provider-copilot",
+ "codetether-provider-gemini-cli",
  "codetether-secrets",
  "codetether-user-auth-cli",
+ "dirs",
  "reqwest 0.13.4",
  "serde_json",
  "tokio",
@@ -6113,6 +6116,7 @@ dependencies = [
  "codetether-provider-core",
  "codetether-provider-deepseek",
  "codetether-provider-factory",
+ "codetether-provider-gemini-cli",
  "codetether-provider-gemini-web",
  "codetether-provider-glm5",
  "codetether-provider-google",
@@ -7045,6 +7049,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "codetether-codex-protocol",
  "codetether-provider-core",
  "codetether-util",
  "futures",
@@ -7101,6 +7106,7 @@ dependencies = [
  "codetether-provider-copilot",
  "codetether-provider-core",
  "codetether-provider-deepseek",
+ "codetether-provider-gemini-cli",
  "codetether-provider-gemini-web",
  "codetether-provider-glm5",
  "codetether-provider-google",
@@ -7117,6 +7123,27 @@ dependencies = [
  "futures",
  "serde_json",
  "tracing",
+]
+
+[[package]]
+name = "codetether-provider-gemini-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "base64 0.23.1",
+ "bytes",
+ "codetether-provider-core",
+ "dirs",
+ "futures",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -7161,6 +7188,7 @@ dependencies = [
  "reqwest 0.13.4",
  "serde",
  "serde_json",
+ "tokio",
  "tracing",
 ]
 
@@ -8330,14 +8358,22 @@ name = "codetether-secrets"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "axum",
+ "base64 0.23.1",
+ "codetether-provenance",
  "directories 6.0.0",
+ "hyper-util",
+ "jsonwebtoken",
  "parking_lot",
+ "prost",
  "reqwest 0.13.4",
  "serde",
  "serde_json",
  "tempfile",
  "tokio",
+ "tokio-stream",
+ "tonic",
+ "tonic-prost",
+ "tower",
  "tracing",
  "vaultrs",
  "windows",

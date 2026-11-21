@@ -10,6 +10,7 @@ license = "MIT"
 anyhow = "1.0.104"
 async-trait = "0.1.92"
 codetether-provider-core = { path = "../codetether-provider-core", version = "0.1.0" }
+codetether-codex-protocol = { path = "../codetether-codex-protocol", version = "0.1.0" }
 codetether-util = { path = "../codetether-util", version = "0.1.0" }
 futures = "0.3.34"
 reqwest = { version = "0.13.2", default-features = false, features = ["json", "stream", "rustls"] }

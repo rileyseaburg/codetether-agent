@@ -17,6 +17,7 @@ pub(super) async fn run(method: Login) -> Result<()> {
             no_browser,
         } => super::oidc::login(&profile.address, &mount, &role, no_browser).await?,
         Login::Device(args) => super::device::login(&profile.address, &args).await?,
+        Login::Spiffe(args) => super::spiffe::login(&profile.address, &args).await?,
     };
     let facts = login::validate::token(&profile.address, &candidate).await?;
     profile.token = Some(candidate);

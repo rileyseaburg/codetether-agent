@@ -5,5 +5,5 @@ codetether_session_runtime::declare_frontend_prompt_run!(
     crate::session::ImageAttachment,
     crate::session::SessionEvent,
     crate::provider::ProviderRegistry;
-    codetether_question::runtime::scope,
+    crate::tui::human_relay::runtime::scope_with_question,
 );

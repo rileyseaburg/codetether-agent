@@ -17,8 +17,10 @@ codetether-device-auth = { path = "../codetether-device-auth", version = "0.1.0"
 codetether-oauth-callback = { path = "../codetether-oauth-callback", version = "0.1.0" }
 codetether-provider-codex = { path = "../codetether-provider-codex", version = "0.1.0" }
 codetether-provider-copilot = { path = "../codetether-provider-copilot", version = "0.1.0" }
+codetether-provider-gemini-cli = { path = "../codetether-provider-gemini-cli", version = "0.1.0" }
 codetether-secrets = { path = "../codetether-secrets", version = "0.1.0" }
 codetether-user-auth-cli = { path = "../codetether-user-auth-cli", version = "0.1.0" }
+dirs = "6"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde_json = "1"
 tokio = { version = "1", features = ["time"] }

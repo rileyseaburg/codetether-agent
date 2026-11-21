@@ -51,6 +51,9 @@ pub fn usage_hint(cmd: &str) -> Option<&'static str> {
         "/ralph" => Some("/ralph <subcommand>  — run/submit/status"),
         "/forage" => Some("/forage [execute] [N]  — scan OKRs, optionally run top N"),
         "/model" => Some("/model <name>  — switch LLM model"),
+        "/human-relay" | "/hr" => {
+            Some("/human-relay [chatgpt|claude-web]  — copy/paste prompts via Web AI")
+        }
         "/focus" => Some("/focus <agent>  — switch to agent's chat"),
         "/ls" | "/list" => Some("/ls  — list spawned agents"),
         "/rm" | "/remove" => Some("/rm [agent]  — undo turn, or remove agent"),

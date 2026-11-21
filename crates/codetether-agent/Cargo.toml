@@ -1,6 +1,6 @@
 [package]
 name = "codetether-agent"
-version = "4.7.6-dev.75"
+version = "4.7.6-dev.86"
 
 
 edition = "2024"
@@ -269,6 +269,7 @@ codetether-provider-copilot = { path = "../codetether-provider-copilot", version
 codetether-provider-anthropic = { path = "../codetether-provider-anthropic", version = "0.1.0" }
 codetether-provider-deepseek = { path = "../codetether-provider-deepseek", version = "0.1.0" }
 codetether-provider-google = { path = "../codetether-provider-google", version = "0.1.0" }
+codetether-provider-gemini-cli = { path = "../codetether-provider-gemini-cli", version = "0.1.0" }
 codetether-provider-gemini-web = { path = "../codetether-provider-gemini-web", version = "0.1.0" }
 codetether-provider-glm5 = { path = "../codetether-provider-glm5", version = "0.1.0" }
 codetether-provider-moonshot = { path = "../codetether-provider-moonshot", version = "0.1.0" }

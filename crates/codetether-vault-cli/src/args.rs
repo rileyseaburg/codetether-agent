@@ -31,6 +31,8 @@ pub(crate) enum Action {
         #[command(subcommand)]
         method: Login,
     },
+    /// Inspect live SPIFFE workload identity and SPIRE server bundle synchronization.
+    Spiffe(super::spiffe_args::SpiffeStatusArgs),
     /// Remove the saved local credential (does not revoke an external token).
     Logout,
 }
@@ -54,4 +56,6 @@ pub(crate) enum Login {
     },
     /// IdP device authorization followed by exchange through a Vault JWT role.
     Device(super::device_args::DeviceArgs),
+    /// Exchange a SPIRE-synced SPIFFE JWT-SVID through Vault's `spiffe` auth mount.
+    Spiffe(super::spiffe_args::SpiffeLoginArgs),
 }

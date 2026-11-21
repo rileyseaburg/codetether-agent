@@ -14,7 +14,8 @@ impl ProviderRegistry {
     /// ```
     pub fn register(&mut self, provider: Arc<dyn Provider>) {
         let name = provider.name().to_string();
-        let wrapped = codetether_provider_metrics::MetricsProvider::wrap(provider);
+        let wrapped: Arc<dyn Provider> =
+            codetether_provider_metrics::MetricsProvider::wrap(provider);
         self.providers.insert(name, wrapped);
     }
 

@@ -61,6 +61,12 @@ pub fn dispatch<H: crate::Host>(
     if matches!(provider_id, "openai-codex" | "codex" | "chatgpt") {
         return crate::special::codex::dispatch(secrets);
     }
+    if matches!(
+        provider_id,
+        "gemini-cli" | "gemini_cli" | "google-gemini-cli" | "code-assist"
+    ) {
+        return crate::special::dispatch_gemini_cli(secrets);
+    }
     if provider_id == "gemini-web" {
         return crate::special::dispatch_gemini_web(secrets);
     }

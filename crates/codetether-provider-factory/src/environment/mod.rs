@@ -7,10 +7,12 @@ use codetether_bedrock_auth::{AwsCredentials, DEFAULT_REGION};
 use codetether_provider_core::Provider;
 use std::sync::Arc;
 mod entries;
+mod register_gemini_cli;
 mod register_glm5;
 mod register_huggingface;
 mod register_local_cuda;
 mod usai_base_url_from_env;
+use register_gemini_cli::register_gemini_cli;
 use register_glm5::register_glm5;
 use register_huggingface::register_huggingface;
 use register_local_cuda::register_local_cuda;
@@ -56,6 +58,7 @@ pub fn register_env_fallbacks<H: crate::Host>(registry: &mut impl Registry) {
 
     register_huggingface(registry);
     register_glm5(registry);
+    register_gemini_cli(registry);
     register_local_cuda::<H>(registry);
     crate::bonsai::environment(registry);
 }

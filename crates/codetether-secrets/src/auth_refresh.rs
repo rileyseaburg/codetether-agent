@@ -1,23 +1,12 @@
 //! Reauthenticate rejected clients and restart lease maintenance.
-//!
-//! AppRole and Kubernetes workloads log in again without interactive prompts.
-//! Hosts that set `VAULT_TOKEN_FILE` re-read the externally rotated token
-//! instead. Without any source, the current client is returned unchanged.
 
-use crate::SecretsManager;
+use crate::{SecretsManager, auth_refresh_check::token_client};
 use anyhow::Result;
 use std::sync::Arc;
-use vaultrs::{
-    client::{VaultClient, VaultClientSettingsBuilder},
-    error::ClientError,
-};
+use vaultrs::client::VaultClient;
 
 impl SecretsManager {
     /// Replace a rejected client from the configured refresh source.
-    ///
-    /// Concurrent callers share one refresh: if another caller already
-    /// replaced `rejected`, its client is returned. Callers retry once and fail
-    /// if the replacement is rejected again.
     pub(super) async fn refresh_auth(
         &self,
         rejected: &Arc<VaultClient>,
@@ -28,7 +17,11 @@ impl SecretsManager {
         {
             return Ok(Some(current));
         }
-        let (client, method) = if let Some(auth) = self.approle_auth.as_deref() {
+        let (client, method) = if let Some(auth) = self.spiffe_auth.as_deref() {
+            let (client, report) = auth.login().await?;
+            *self.spiffe_report.write() = Some(report);
+            (client, "spiffe")
+        } else if let Some(auth) = self.approle_auth.as_deref() {
             (auth.login().await?, "approle")
         } else if let Some(auth) = self.k8s_auth.as_deref() {
             tracing::warn!("Vault token was rejected; refreshing Kubernetes auth token");
@@ -46,27 +39,4 @@ impl SecretsManager {
         tracing::info!(auth_method = method, "Refreshed Vault token");
         Ok(Some(client))
     }
-
-    pub(super) fn should_refresh_vault_token(err: &ClientError) -> bool {
-        match err {
-            ClientError::APIError { code, errors } => {
-                *code == 403
-                    || errors.iter().any(|msg| {
-                        let msg = msg.to_ascii_lowercase();
-                        msg.contains("invalid token") || msg.contains("permission denied")
-                    })
-            }
-            _ => false,
-        }
-    }
-}
-
-fn token_client(address: &str, token: &str) -> Result<VaultClient> {
-    use anyhow::Context;
-    let settings = VaultClientSettingsBuilder::default()
-        .address(address)
-        .token(token)
-        .build()
-        .context("Failed to build Vault client settings")?;
-    VaultClient::new(settings).context("Failed to create Vault client")
 }

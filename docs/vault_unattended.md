@@ -46,3 +46,6 @@ This updates CodeTether's in-process client, not the shell's `VAULT_TOKEN` or th
 standalone Vault CLI token cache. Shell `vault` commands may still use a different
 credential. These changes require an updated CodeTether binary and restart; they
 do not upgrade an already-running agent or resolve Monarch's server-side 403.
+
+For SPIRE-attested workloads (`VAULT_AUTH_METHOD=spiffe`), see
+[SPIFFE Vault Authentication and SPIRE Synchronization](vault_spiffe.md).

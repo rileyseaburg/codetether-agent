@@ -1,3 +1,6 @@
+// Nested registration futures exceed the default compiler query-depth limit.
+#![recursion_limit = "256"]
+
 //! Native worker startup state, registration and workspace synchronization.
 //!
 //! [register_worker] submits the shared A2A payload using cached native provider

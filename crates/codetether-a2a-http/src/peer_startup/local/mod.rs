@@ -1,6 +1,6 @@
 //! Local peer advertisement and discovery startup.
 //!
-//! UDP discovery starts first; successful mDNS startup owns the shared intake.
+//! UDP discovery starts first; the shared intake runs whether or not mDNS starts.
 use super::*;
 mod advertise;
 mod run;

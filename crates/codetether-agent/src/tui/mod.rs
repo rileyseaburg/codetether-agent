@@ -2,10 +2,11 @@ pub mod app;
 pub use codetether_clipboard::winapi as clipboard_winapi;
 pub use codetether_native_tui::chat;
 pub use codetether_native_tui::constants;
-pub use codetether_terminal_clipboard as clipboard;
-pub use codetether_terminal_clipboard as clipboard_ssh;
-pub use codetether_terminal_clipboard as clipboard_text;
+pub use codetether_terminal_clipboard::{
+    self as clipboard, self as clipboard_ssh, self as clipboard_text,
+};
 pub mod help;
+pub mod human_relay;
 pub use codetether_tui_style::input_preview as input;
 pub mod latency;
 pub use codetether_native_tui::lsp;
@@ -32,13 +33,10 @@ pub use codetether_view_retention::agent as agent_detail_retain;
 pub use codetether_view_retention::agent_update as agent_detail_update;
 pub use codetether_view_retention::bus as bus_log_payload;
 pub mod forage_run;
-pub use codetether_git_view as git_branch;
-pub use codetether_git_view as git_capture;
-pub use codetether_git_view as git_diff;
-pub use codetether_git_view as git_lines;
-pub use codetether_git_view as git_log;
-pub use codetether_git_view as git_style;
-pub use codetether_git_view::standard as git_view;
+pub use codetether_git_view::{
+    self as git_branch, self as git_capture, self as git_diff, self as git_lines, self as git_log,
+    self as git_style, standard as git_view,
+};
 pub use codetether_message_formatter as message_formatter;
 pub use codetether_ralph_view as ralph_view;
 pub use codetether_view_retention as retained_payload;

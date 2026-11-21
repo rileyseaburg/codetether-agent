@@ -16,6 +16,6 @@ impl Drop for A2APeerHandle {
             task.abort();
         }
         self.lan_tasks.iter().for_each(JoinHandle::abort);
-        local_identity::deactivate(&self.agent_name);
+        release(&self.agent_name);
     }
 }

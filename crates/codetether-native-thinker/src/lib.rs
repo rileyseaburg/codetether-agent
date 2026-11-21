@@ -1,3 +1,5 @@
+#![recursion_limit = "256"]
+
 //! Native thinker services, belief extraction and local-router selection.
 //!
 //! [ThinkerClient] shares the native provider registry. [beliefs] exposes

@@ -26,6 +26,7 @@ pub use identity::git_identity_env_vars;
 pub use identity::{git_author_email, git_author_name};
 pub use runtime_identity::RuntimePrincipal;
 pub use runtime_identity::bind_runtime_agent_identity;
+pub use runtime_identity::bind_runtime_spiffe_id;
 pub use runtime_identity::{ensure_runtime_agent_identity, runtime_agent_identity};
 pub use runtime_identity::{runtime_persona_id, runtime_spiffe_id};
 pub use signature::sign_provenance;

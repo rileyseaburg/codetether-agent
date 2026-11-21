@@ -1,7 +1,7 @@
 //! First-class Vault management without a model or initialized provider registry.
 //!
-//! Use `vault url`, `vault login token|oidc|device`, `vault status`, and `vault logout`.
-//! Device login requires an IdP public client and a Vault JWT-type application role.
+//! Use `vault url`, `vault login token|oidc|device|spiffe`, `vault spiffe`,
+//! `vault status`, and `vault logout`.
 
 mod args;
 mod device;
@@ -10,6 +10,11 @@ pub(crate) mod help;
 mod login;
 mod oidc;
 mod settings;
+mod spiffe;
+mod spiffe_args;
+mod spiffe_source;
+#[cfg(test)]
+mod spiffe_tests;
 mod status;
 mod terminal_guard;
 mod token_event;
@@ -37,6 +42,7 @@ pub async fn execute(args: VaultArgs) -> anyhow::Result<()> {
         args::Action::Status => status::status().await,
         args::Action::Url { address } => settings::url(&address),
         args::Action::Logout => settings::logout(),
+        args::Action::Spiffe(args) => spiffe::status(&args).await,
         args::Action::Login { method } => login::run(method).await,
     };
     result.context(help::WORKFLOW)

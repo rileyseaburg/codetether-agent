@@ -3,10 +3,12 @@
 mod configuration;
 mod principal;
 mod read;
+mod spiffe;
 mod store;
 mod write;
 use configuration::configured_identity;
 pub use principal::{RuntimePrincipal, runtime_persona_id, runtime_spiffe_id};
+pub use spiffe::bind_runtime_spiffe_id;
 use std::sync::OnceLock;
 
 static IDENTITY: OnceLock<String> = OnceLock::new();

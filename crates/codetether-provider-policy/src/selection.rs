@@ -28,5 +28,10 @@ pub fn choose_default_provider<'a>(providers: &'a [&'a str]) -> Option<&'a str> 
             return Some(found);
         }
     }
-    providers.iter().copied().min()
+    providers
+        .iter()
+        .copied()
+        .filter(|p| *p != "human-relay")
+        .min()
+        .or_else(|| providers.iter().copied().min())
 }

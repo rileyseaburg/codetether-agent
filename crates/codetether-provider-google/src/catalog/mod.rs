@@ -1,4 +1,4 @@
-//! Ordered Google model catalog.
+//! Supplemental metadata for known models, not an availability allowlist.
 use crate::*;
 mod gemini_2;
 mod gemini_25;

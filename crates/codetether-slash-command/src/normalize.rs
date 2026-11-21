@@ -27,6 +27,7 @@ pub fn normalize_slash_command(input: &str) -> String {
         "/b" | "/buslog" | "/logs" => "/bus".to_string(),
         "/p" => "/protocol".to_string(),
         "/m" => "/model".to_string(),
+        "/hr" => "/human-relay".to_string(),
         "/set" => "/settings".to_string(),
         "/sym" => "/symbols".to_string(),
         other => other.to_string(),
