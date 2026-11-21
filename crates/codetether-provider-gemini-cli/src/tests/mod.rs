@@ -4,4 +4,5 @@ mod headers_tests;
 mod live_tests;
 mod request_tests;
 mod response_tests;
+mod signature_tests;
 mod tools_tests;
