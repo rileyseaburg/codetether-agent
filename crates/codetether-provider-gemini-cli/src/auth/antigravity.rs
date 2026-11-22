@@ -9,8 +9,6 @@ use std::io::{self, Write};
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const REDIRECT_URI: &str = "https://antigravity.google/oauth-callback";
-const CLIENT_ID: &str = "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
-const CLIENT_SECRET: &str = "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
 
 #[derive(Deserialize)]
 struct ExchangeResponse {
@@ -48,11 +46,20 @@ https://www.googleapis.com/auth/aicode openid"
 }
 
 pub fn authorization_url(verifier: &str, state: &str) -> Result<String> {
+    let oauth = crate::config::antigravity_client()?;
+    authorization_url_with_client(&oauth, verifier, state)
+}
+
+pub(super) fn authorization_url_with_client(
+    oauth: &crate::config::OAuthClient,
+    verifier: &str,
+    state: &str,
+) -> Result<String> {
     let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
     let mut url = reqwest::Url::parse(AUTH_URL)?;
     url.query_pairs_mut()
         .append_pair("access_type", "offline")
-        .append_pair("client_id", CLIENT_ID)
+        .append_pair("client_id", oauth.id.as_str())
         .append_pair("code_challenge", &challenge)
         .append_pair("code_challenge_method", "S256")
         .append_pair("prompt", "consent")
@@ -64,11 +71,12 @@ pub fn authorization_url(verifier: &str, state: &str) -> Result<String> {
 }
 
 pub async fn exchange_code(code: &str, verifier: &str) -> Result<GeminiCliCredentials> {
+    let oauth = crate::config::antigravity_client()?;
     let resp = reqwest::Client::new()
         .post(TOKEN_URL)
         .form(&[
-            ("client_id", CLIENT_ID),
-            ("client_secret", CLIENT_SECRET),
+            ("client_id", oauth.id.as_str()),
+            ("client_secret", oauth.secret.as_str()),
             ("code", code),
             ("code_verifier", verifier),
             ("redirect_uri", REDIRECT_URI),
@@ -88,7 +96,8 @@ pub async fn exchange_code(code: &str, verifier: &str) -> Result<GeminiCliCreden
             .map(|s| super::super::auth::refresh::now_millis().saturating_add(s * 1000)),
         token_type: parsed.token_type,
         scope: parsed.scope,
-        client_id: Some(CLIENT_ID.to_string()),
+        client_id: Some(oauth.id),
+        client_secret: Some(oauth.secret),
         ..Default::default()
     })
 }

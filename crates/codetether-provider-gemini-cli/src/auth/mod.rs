@@ -76,3 +76,6 @@ impl std::fmt::Debug for GeminiCliCredentials {
             .finish()
     }
 }
+
+#[cfg(test)]
+mod antigravity_tests;

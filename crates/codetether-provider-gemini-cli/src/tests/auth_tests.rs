@@ -41,6 +41,8 @@ async fn refreshes_expired_token_loads_project_and_completes() {
         access_token: Some("stale-tok".into()),
         refresh_token: Some("ref-tok".into()),
         expiry_date: Some(1),
+        client_id: Some("fixture-client".into()),
+        client_secret: Some("fixture-secret".into()),
         ..Default::default()
     };
     let provider = GeminiCliProvider::with_options(
@@ -75,6 +77,8 @@ async fn refreshes_expired_token_loads_project_and_completes() {
     let seen = handle.await.unwrap();
     assert_eq!(seen.len(), 3);
     assert!(seen[0].contains("grant_type=refresh_token"));
+    assert!(seen[0].contains("client_id=fixture-client"));
+    assert!(seen[0].contains("client_secret=fixture-secret"));
     assert!(
         seen[1]
             .to_ascii_lowercase()

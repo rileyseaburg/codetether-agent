@@ -81,10 +81,11 @@ pub fn load_from_env_or_cache() -> Result<(GeminiCliCredentials, Option<PathBuf>
     }
     if let Some(home) = dirs::home_dir() {
         let antigravity_path = home.join(".gemini").join("jetski-standalone-oauth-token");
-        if antigravity_path.is_file()
-            && let Ok(creds) = load_antigravity_cache(&antigravity_path)
-        {
-            return Ok((creds, Some(antigravity_path)));
+        if antigravity_path.is_file() {
+            return Ok((
+                load_antigravity_cache(&antigravity_path)?,
+                Some(antigravity_path),
+            ));
         }
     }
     let path = default_creds_path().context("Could not determine home directory")?;
@@ -111,6 +112,7 @@ pub fn load_antigravity_cache(path: &Path) -> Result<GeminiCliCredentials> {
 
     let raw = std::fs::read_to_string(path)?;
     let cache: Cache = serde_json::from_str(&raw)?;
+    let oauth = crate::config::antigravity_client()?;
     let creds = GeminiCliCredentials {
         access_token: cache.token.access_token,
         refresh_token: cache.token.refresh_token,
@@ -119,7 +121,8 @@ pub fn load_antigravity_cache(path: &Path) -> Result<GeminiCliCredentials> {
             .expires_in
             .map(|secs| super::refresh::now_millis().saturating_add(secs * 1000)),
         token_type: cache.token.token_type,
-        client_id: Some(crate::config::ANTIGRAVITY_CLIENT_ID.to_string()),
+        client_id: Some(oauth.id),
+        client_secret: Some(oauth.secret),
         ..Default::default()
     };
     if !creds.has_usable_token() {

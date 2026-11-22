@@ -34,24 +34,13 @@ pub(crate) async fn refresh_access_token(
         .as_deref()
         .filter(|s| !s.trim().is_empty())
         .context("Gemini CLI access token expired and no refresh_token is available")?;
-    let client_id = creds
-        .client_id
-        .as_deref()
-        .unwrap_or(config::OAUTH_CLIENT_ID);
-    let mut form = vec![
-        ("client_id", client_id),
+    let oauth = config::refresh_client(creds.client_id.as_deref(), creds.client_secret.as_deref())?;
+    let form = [
+        ("client_id", oauth.id.as_str()),
+        ("client_secret", oauth.secret.as_str()),
         ("refresh_token", refresh_token),
         ("grant_type", "refresh_token"),
     ];
-    if client_id == crate::config::ANTIGRAVITY_CLIENT_ID {
-        form.push(("client_secret", crate::config::ANTIGRAVITY_CLIENT_SECRET));
-    } else {
-        let client_secret = creds
-            .client_secret
-            .as_deref()
-            .unwrap_or(config::OAUTH_CLIENT_SECRET);
-        form.push(("client_secret", client_secret));
-    }
     let resp = client
         .post(token_url)
         .form(&form)

@@ -12,13 +12,6 @@ pub const OAUTH_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 /// Google OAuth2 authorization endpoint used for interactive login.
 pub const OAUTH_AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 
-/// Installed-application OAuth Client ID from `google-gemini/gemini-cli`.
-pub const OAUTH_CLIENT_ID: &str =
-    "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
-
-/// Installed-application OAuth Client Secret from `google-gemini/gemini-cli`.
-pub const OAUTH_CLIENT_SECRET: &str = "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
-
 /// OAuth scopes requested by `google-gemini/gemini-cli`.
 pub const OAUTH_SCOPES: &[&str] = &[
     "https://www.googleapis.com/auth/cloud-platform",
@@ -28,13 +21,6 @@ pub const OAUTH_SCOPES: &[&str] = &[
 
 /// Default Antigravity CLI version advertised in the `User-Agent` header.
 pub const DEFAULT_CLI_VERSION: &str = "1.5.14";
-
-/// Public OAuth client ID used by Antigravity CLI.
-pub const ANTIGRAVITY_CLIENT_ID: &str =
-    "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
-
-/// Antigravity OAuth Client Secret.
-pub const ANTIGRAVITY_CLIENT_SECRET: &str = "REMOVED_OAUTH_APPLICATION_CREDENTIAL";
 
 /// Resolve the Code Assist endpoint from `CLOUD_CODE_URL`, `CODE_ASSIST_ENDPOINT`, or default.
 ///
@@ -60,3 +46,6 @@ pub fn resolve_api_version() -> String {
         .filter(|v| !v.trim().is_empty())
         .unwrap_or_else(|| CODE_ASSIST_API_VERSION.to_string())
 }
+
+mod oauth;
+pub(crate) use oauth::{OAuthClient, antigravity_client, refresh_client};
