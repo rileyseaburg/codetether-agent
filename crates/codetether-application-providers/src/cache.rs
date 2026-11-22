@@ -39,8 +39,15 @@ impl<H: Application> RegistryCache<H> {
     /// # Ok(()) }
     /// ```
     pub async fn get(&self) -> anyhow::Result<Arc<ProviderRegistry<H>>> {
+        if let Some(registry) = self.0.get() {
+            return Ok(registry.clone());
+        }
+        let registry = ProviderRegistry::<H>::shared_from_vault().await?;
+        if H::cache().get().is_none() {
+            return Ok(registry);
+        }
         self.0
-            .get_or_try_init(ProviderRegistry::<H>::shared_from_vault)
+            .get_or_try_init(|| async { Ok::<_, anyhow::Error>(registry) })
             .await
             .cloned()
     }

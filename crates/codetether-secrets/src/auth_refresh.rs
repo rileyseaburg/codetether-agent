@@ -17,7 +17,9 @@ impl SecretsManager {
         {
             return Ok(Some(current));
         }
-        let (client, method) = if let Some(auth) = self.spiffe_auth.as_deref() {
+        let (client, method) = if self.saved_login {
+            (self.refresh_saved_login().await?, "saved_login")
+        } else if let Some(auth) = self.spiffe_auth.as_deref() {
             let (client, report) = auth.login().await?;
             *self.spiffe_report.write() = Some(report);
             (client, "spiffe")

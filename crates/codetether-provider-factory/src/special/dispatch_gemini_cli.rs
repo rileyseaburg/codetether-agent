@@ -18,12 +18,9 @@ pub(crate) fn dispatch_gemini_cli(secrets: &ProviderSecrets) -> Option<Arc<dyn P
     let access_token = extra_str(secrets, "access_token")
         .or_else(|| secrets.api_key.clone().filter(|k| !k.trim().is_empty()));
     let refresh_token = extra_str(secrets, "refresh_token");
-    let expiry_date = secrets
-        .extra
-        .get("expiry_date")
-        .and_then(|v| v.as_u64());
-    let project_id = extra_str(secrets, "project_id")
-        .or_else(|| extra_str(secrets, "cloudaicompanion_project"));
+    let expiry_date = secrets.extra.get("expiry_date").and_then(|v| v.as_u64());
+    let project_id =
+        extra_str(secrets, "project_id").or_else(|| extra_str(secrets, "cloudaicompanion_project"));
     let creds = GeminiCliCredentials {
         access_token,
         refresh_token,

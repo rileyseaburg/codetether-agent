@@ -16,13 +16,14 @@ mod manager;
 mod provider;
 mod renewal;
 mod retry;
+mod saved_login_refresh;
 pub mod spiffe;
 mod token_file;
 mod token_file_manager;
 pub use config::VaultConfig;
 pub use global::{
-    get_api_key, get_provider_secrets, has_api_key, init_from_manager, init_secrets_manager,
-    secrets_manager, set_provider_secrets, verify_reachable,
+    ensure_secrets_manager, get_api_key, get_provider_secrets, has_api_key, init_from_manager,
+    init_secrets_manager, secrets_manager, set_provider_secrets, verify_reachable,
 };
 pub(crate) use manager::KubernetesAuthConfig;
 pub use manager::SecretsManager;

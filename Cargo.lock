@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.90"
+version = "4.7.6-dev.91"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2308,6 +2308,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "axum",
  "codetether-a2a-worker-core",
  "codetether-autochat-core",
  "codetether-bedrock-auth",
@@ -2349,6 +2350,7 @@ dependencies = [
  "codetether-vectordb",
  "reqwest 0.13.4",
  "serde_json",
+ "tempfile",
  "tokio",
 ]
 

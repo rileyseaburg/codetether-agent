@@ -21,6 +21,7 @@ impl<H: Application> ProviderRegistry<H> {
     }
     /// Load the registry once and reuse the application's cache for subsequent calls.
     /// Failed initialization leaves the cache empty so a later call can retry.
+    /// Unconfigured fallback-only loads are not cached, allowing later login.
     /// # Errors
     /// Propagates the underlying initialization error.
     /// # Arguments
@@ -34,6 +35,15 @@ impl<H: Application> ProviderRegistry<H> {
     /// # Ok(()) }
     /// ```
     pub async fn shared_from_vault() -> Result<Arc<Self>> {
+        if let Some(registry) = H::cache().get() {
+            return Ok(registry.clone());
+        }
+        if codetether_secrets::ensure_secrets_manager()
+            .await?
+            .is_none()
+        {
+            return Self::from_vault().await.map(Arc::new);
+        }
         H::cache()
             .get_or_try_init(|| async { Self::from_vault().await.map(Arc::new) })
             .await

@@ -19,4 +19,6 @@ pub fn router<H: GoalHost, S: Clone + Send + Sync + 'static>() -> axum::Router<S
     )
 }
 #[cfg(test)]
+mod error_tests;
+#[cfg(test)]
 mod tests;

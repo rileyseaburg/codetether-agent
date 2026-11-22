@@ -28,4 +28,6 @@ pub struct SecretsManager {
     pub(crate) auth_refresh_lock: Arc<tokio::sync::Mutex<()>>,
     pub(crate) token_file: Option<Arc<crate::token_file::TokenFileAuth>>,
     pub(crate) renewal: Arc<renewal::Monitor>,
+    /// Re-read the selected on-disk login after rejection, not inherited tokens.
+    pub(crate) saved_login: bool,
 }

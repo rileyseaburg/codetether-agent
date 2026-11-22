@@ -32,11 +32,8 @@ pub(super) async fn collect<R: BufRead, W: Write>(
     } else {
         &method
     };
-    let mount = ui.ask("Vault authentication mount", mount_default)?;
-    let role = ui.ask(
-        "Vault role supplied by your administrator",
-        if same { get("role") } else { "" },
-    )?;
+    let (mount, role) =
+        super::role::collect(ui, mount_default, if same { get("role") } else { "" })?;
     let auth = match method.as_str() {
         "spiffe" => super::spiffe::collect(ui, defaults, mount, role).await?,
         "device" => IdentityAuth::Device {

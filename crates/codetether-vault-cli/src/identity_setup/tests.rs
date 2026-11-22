@@ -1,5 +1,6 @@
 //! Offline tests for guided answers, generated declarations and prompt safety.
 mod lifecycle;
+mod validation;
 pub(crate) use lifecycle::{check_activation, check_confirmation_flow};
 
 use super::{defaults::Defaults, form, persist, prompt::Prompt};

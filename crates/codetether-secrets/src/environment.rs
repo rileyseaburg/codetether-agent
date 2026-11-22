@@ -29,7 +29,9 @@ impl SecretsManager {
             return Self::from_approle(auth, mount, path).await;
         }
         if let Some(profile) = super::login::selected()? {
-            return profile.authenticate(mount, path).await;
+            let mut manager = profile.authenticate(mount, path).await?;
+            manager.saved_login = true;
+            return Ok(manager);
         }
         let address =
             std::env::var("VAULT_ADDR").context("VAULT_ADDR not set; run codetether vault url")?;

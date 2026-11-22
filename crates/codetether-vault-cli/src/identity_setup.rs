@@ -3,7 +3,9 @@ mod defaults;
 mod finish;
 mod form;
 mod persist;
+mod pins;
 mod prompt;
+mod role;
 mod spiffe;
 #[cfg(test)]
 pub(crate) mod tests;

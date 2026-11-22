@@ -7,7 +7,8 @@ impl SecretsManager {
     /// List all providers that have secrets configured
     ///
     /// # Errors
-    /// Returns an error if Kubernetes reauthentication fails; ordinary listing failures return an empty list.
+    /// Returns authentication, transport, and server failures. Only a missing
+    /// provider prefix (HTTP 404) is an empty catalog, never a rejected login.
     ///
     /// # Examples
     /// ```
@@ -33,9 +34,15 @@ impl SecretsManager {
         match result {
             Ok(keys) => Ok(keys),
             Err(vaultrs::error::ClientError::APIError { code: 404, .. }) => Ok(Vec::new()),
-            Err(e) => {
-                tracing::warn!("Failed to list providers: {}", e);
-                Ok(Vec::new())
+            Err(error) => {
+                let status = match error {
+                    vaultrs::error::ClientError::APIError { code, .. } => format!("HTTP {code}"),
+                    _ => "transport or response error".into(),
+                };
+                anyhow::bail!(
+                    "Vault provider discovery failed ({status}); check `codetether vault status` \
+                     and renew the selected login with `codetether vault login` if needed"
+                )
             }
         }
     }

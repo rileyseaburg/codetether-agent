@@ -14,6 +14,17 @@ from a hostname. For SPIFFE, you may explicitly allow inspection of the selected
 local source to discover its enrolled identity; existing pins are enforced.
 An enrolled `codetether.io` identity is not silently changed to `codetether.run`.
 
+The trust domain is the authority in the enrolled SPIFFE ID, not the Vault URL
+or your website domain. For example, `spiffe://codetether.io/dev/hosts/host/agent`
+requires `codetether.io`. After inspection, inconsistent domain or ID answers
+are explained and re-prompted. To use `codetether.run` instead, cancel and obtain
+that enrollment and its corresponding source from your administrator; editing
+the answers cannot migrate an identity. Invalid mounts and administrator role
+names (`admin`, `root`, `superadmin`) are also re-prompted. Supply an existing
+least-privileged workload role, not an example guessed from this guide.
+If setup stops before saving a verified login, the startup setup notice remains
+expected. Source inspection and `bundle_synced=true` do not prove Vault access.
+
 Review the generated configuration and confirm creation of `customer-identity.toml`.
 Then choose whether to authenticate and save it as your CodeTether configuration.
 A successful login needs no separate import. Declining login leaves your current

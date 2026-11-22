@@ -41,6 +41,7 @@ pub(super) async fn collect<R: BufRead, W: Write>(
     };
     let mut domain = get("trust_domain").to_owned();
     let mut id = get("spiffe_id").to_owned();
+    let mut inspected = false;
     if ui.confirm("Inspect this local source to discover its enrolled identity? (Does not configure Vault trust)")? {
         let pin = |s: &str| if s.is_empty() { None } else { Some(s.to_owned()) };
         let domain_pin = pin(&domain);
@@ -52,9 +53,9 @@ pub(super) async fn collect<R: BufRead, W: Write>(
         ui.say(&format!("Observed identity: {} (bundle_synced={}). This does not prove Vault access.", report.spiffe_id, report.bundle_synced))?;
         domain = report.trust_domain;
         id = report.spiffe_id;
+        inspected = true;
     }
-    let trust_domain = ui.ask("Confirm expected trust domain", &domain)?;
-    let spiffe_id = ui.ask("Confirm exact enrolled SPIFFE ID", &id)?;
+    let (trust_domain, spiffe_id) = super::pins::collect(ui, &domain, &id, inspected)?;
     Ok(IdentityAuth::Spiffe {
         settings: SavedSpiffe {
             role,

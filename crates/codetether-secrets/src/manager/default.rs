@@ -19,6 +19,7 @@ impl Default for SecretsManager {
             auth_refresh_lock: Arc::default(),
             token_file: None,
             renewal: Arc::default(),
+            saved_login: false,
         }
     }
 }

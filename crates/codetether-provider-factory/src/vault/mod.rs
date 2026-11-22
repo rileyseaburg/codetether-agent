@@ -1,6 +1,6 @@
 //! Vault loading, concurrent secret fetches and permitted fallback registration.
 use crate::{Registry, fallback_policy};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use codetether_bedrock_auth::AwsCredentials;
 mod register;
 /// Populate a registry from Vault before considering environment fallbacks.
@@ -9,8 +9,8 @@ mod register;
 /// * `registry` — Provider collection receiving Vault providers first.
 ///
 /// # Returns
-/// Success after discovery and allowed fallbacks; individual fetch/constructor
-/// failures are logged and skipped.
+/// Success after discovery and allowed fallbacks; constructor failures are
+/// logged and skipped. Failed reads cannot create a cached partial catalog.
 ///
 /// # Errors
 /// Returns Vault provider-list discovery failures.
@@ -24,7 +24,7 @@ mod register;
 pub async fn populate_from_vault<H: crate::Host>(registry: &mut impl Registry) -> Result<()> {
     let disable_env = fallback_policy::env_fallback_disabled();
 
-    if let Some(mgr) = codetether_secrets::secrets_manager() {
+    if let Some(mgr) = codetether_secrets::ensure_secrets_manager().await? {
         // Proactively assess the stored Bedrock key: if it is expired or
         // near expiry and SSO refresh metadata exists, silently re-mint
         // and re-save it before any provider is built. No-op otherwise.
@@ -38,13 +38,15 @@ pub async fn populate_from_vault<H: crate::Host>(registry: &mut impl Registry) -
         // serialize them. With ~10 providers this turns ~10 * RTT
         // latency into ~1 * RTT.
         let fetches = providers.into_iter().map(|pid| async move {
-            let secrets = mgr.get_provider_secrets(&pid).await;
+            let secrets = mgr.read_provider_secrets(&pid).await;
             (pid, secrets)
         });
         let results = futures::future::join_all(fetches).await;
 
         for (pid, secrets) in results {
-            register::provider::<H>(registry, pid, secrets);
+            let secrets = secrets
+                .with_context(|| format!("Vault provider configuration unreadable for '{pid}'"))?;
+            register::provider::<H>(registry, pid, Ok(secrets));
         }
     } else {
         tracing::warn!("Vault not configured, no providers loaded from Vault");

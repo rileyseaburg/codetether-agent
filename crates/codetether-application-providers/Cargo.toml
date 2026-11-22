@@ -51,3 +51,7 @@ codetether-memory-tool = { path = "../codetether-memory-tool", version = "0.1.0"
 codetether-vectordb = { path = "../codetether-vectordb", version = "0.1.0" }
 codetether-search = { path = "../codetether-search", version = "0.1.0" }
 codetether-indexer = { path = "../codetether-indexer", version = "0.1.0" }
+
+[dev-dependencies]
+axum = "0.8"
+tempfile = "3"

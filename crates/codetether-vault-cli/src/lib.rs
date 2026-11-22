@@ -58,7 +58,8 @@ pub async fn execute(args: VaultArgs) -> anyhow::Result<()> {
         args::Action::Spiffe(args) => spiffe::status(&args).await,
         args::Action::Identity {
             action: identity::Action::Setup(args),
-        } => identity_setup::execute(args).await,
+        } => return identity_setup::execute(args).await
+            .context("Guided identity setup failed; review the cause below. Retry with codetether vault identity setup. This wizard cannot change SPIRE enrollment or Vault trust."),
         args::Action::Identity { action } => identity::execute(action),
         args::Action::Login { method, no_browser } => match method {
             Some(method) => login::run(method).await,
