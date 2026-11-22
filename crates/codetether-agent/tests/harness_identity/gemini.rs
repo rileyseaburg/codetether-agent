@@ -20,7 +20,8 @@ fn gemini_web_fallback_identity_matches_its_transport_default() {
 
 #[test]
 fn gemini_web_metrics_wrapper_preserves_fallback_and_model_switches() {
-    let provider = MetricsProvider::wrap(Arc::new(GeminiWebProvider::new(String::new()).unwrap()));
+    let provider: Arc<dyn Provider> = Arc::new(GeminiWebProvider::new(String::new()).unwrap());
+    let provider = MetricsProvider::wrap(provider);
     for (requested, resolved) in [
         ("unknown", "gemini-web-fast"),
         ("gemini-web-pro", "gemini-web-pro"),

@@ -26,7 +26,9 @@ macro_rules! declare_frontend_prompt_run {
         ) -> anyhow::Result<()> {
             $scope(
                 session.id.clone(),
-                session.prompt_with_events_and_images(prompt, images, event_tx, registry),
+                // Keep the large prompt state machine out of the enclosing
+                // executor/select futures and their stack-local moves.
+                Box::pin(session.prompt_with_events_and_images(prompt, images, event_tx, registry)),
             )
             .await?;
             session.metadata.directory = original_dir;

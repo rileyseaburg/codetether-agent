@@ -15,6 +15,8 @@ mod view;
 #[path = "runtime_completion_tests.rs"]
 mod completion_tests;
 #[cfg(test)]
+mod future_size_tests;
+#[cfg(test)]
 mod tests;
 
 #[cfg(not(test))]

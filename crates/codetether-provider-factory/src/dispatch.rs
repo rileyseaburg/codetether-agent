@@ -12,7 +12,7 @@ use std::sync::Arc;
 macro_rules! try_register {
     ($expr:expr, $name:expr) => {
         match $expr {
-            Ok(p) => return Some(Arc::new(p) as Arc<dyn Provider>),
+            Ok(p) => return Some(Arc::new(p)),
             Err(e) => {
                 tracing::warn!("Failed to init {}: {}", $name, e);
                 return None;
