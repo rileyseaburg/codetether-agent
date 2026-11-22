@@ -17,6 +17,7 @@ impl Default for Config {
             permission_profile: None,
             requirements: Default::default(),
             providers: HashMap::new(),
+            mcp: Default::default(),
             agents: AgentsConfig::default(),
             permissions: PermissionConfig::default(),
             a2a: A2aConfig::default(),

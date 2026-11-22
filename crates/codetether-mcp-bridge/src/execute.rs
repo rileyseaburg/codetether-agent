@@ -7,17 +7,21 @@ pub(super) async fn run<H: Host>(args: Value) -> Result<ToolResult> {
     let action = args["action"]
         .as_str()
         .ok_or_else(|| anyhow::anyhow!("Missing 'action' parameter"))?;
-    let command = args["command"]
-        .as_str()
-        .ok_or_else(|| anyhow::anyhow!("Missing 'command' parameter"))?;
-
-    // Parse command into parts
-    let parts: Vec<&str> = command.split_whitespace().collect();
-    if parts.is_empty() {
-        return Ok(ToolResult::error("Empty command"));
+    if action == "list_servers" {
+        return super::resolve::list::<H>(&args).await;
     }
-
-    let (cmd, cmd_args) = (parts[0], parts[1..].to_vec());
+    if !matches!(
+        action,
+        "list_tools" | "call_tool" | "list_resources" | "read_resource"
+    ) {
+        return Ok(ToolResult::error(format!("Unknown action: {action}")));
+    }
+    let (command, arguments) = match super::resolve::command::<H>(&args).await {
+        Ok(command) => command,
+        Err(error) => return Ok(ToolResult::error(error.to_string())),
+    };
+    let cmd = command.as_str();
+    let cmd_args: Vec<&str> = arguments.iter().map(String::as_str).collect();
     let approval_id = args["approval_id"].as_str();
     if let Some(blocked) = super::policy::blocked::<H>(cmd, &cmd_args, approval_id).await {
         return Ok(blocked);

@@ -17,6 +17,19 @@ use codetether_mcp_connections::{ConnectionClient, Connections};
 pub async fn execute<C: ConnectionClient>(registry: &Connections<C>, raw: &str) -> CommandOutput {
     let rest = raw.trim();
     let mut output = CommandOutput::default();
+    if rest == "configured" {
+        match C::configured_servers(None)
+            .await
+            .and_then(|servers| serde_json::to_string_pretty(&servers).map_err(Into::into))
+        {
+            Ok(text) => {
+                output.status = "Configured MCP servers (not connected)".into();
+                output.message = Some(text);
+            }
+            Err(error) => output.status = format!("MCP configuration error: {error}"),
+        }
+        return output;
+    }
     if let Some(value) = rest.strip_prefix("connect ") {
         crate::connect::run(registry, value, &mut output).await;
     } else if rest == "servers" {
@@ -26,7 +39,7 @@ pub async fn execute<C: ConnectionClient>(registry: &Connections<C>, raw: &str) 
     } else if let Some(value) = rest.strip_prefix("call ") {
         crate::call::run(registry, value, &mut output).await;
     } else {
-        output.status = "Usage: /mcp connect <name> <command...> | /mcp servers | /mcp tools [server] | /mcp call <server> <tool> [json]".to_string();
+        output.status = "Usage: /mcp configured | /mcp connect <name> [command...] | /mcp servers | /mcp tools [server] | /mcp call <server> <tool> [json]".to_string();
     }
     output
 }

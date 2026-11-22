@@ -1,5 +1,4 @@
 //! Connect a named server, replacing an existing client with the same name.
-use super::Connection;
 use super::{ConnectionClient, Connections};
 use anyhow::{Result, anyhow};
 impl<C: ConnectionClient> Connections<C> {
@@ -24,21 +23,6 @@ impl<C: ConnectionClient> Connections<C> {
             return Err(anyhow!("Empty MCP command"));
         }
 
-        let client = C::connect_subprocess(parts[0], &parts[1..]).await?;
-        let tool_count = client.tools().await.len();
-
-        let mut connections = self.connections.write().await;
-        if let Some(existing) = connections.iter_mut().find(|conn| conn.name == name) {
-            existing.command = command.to_string();
-            existing.client = client;
-            return Ok(tool_count);
-        }
-
-        connections.push(Connection {
-            name: name.to_string(),
-            command: command.to_string(),
-            client,
-        });
-        Ok(tool_count)
+        self.connect_parts(name, parts[0], &parts[1..]).await
     }
 }

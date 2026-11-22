@@ -11,14 +11,14 @@ use clap::Parser;
 #[derive(Parser, Debug)]
 pub struct McpArgs {
     /// Action to perform
-    #[arg(value_parser = ["serve", "connect", "list-tools", "call"])]
+    #[arg(value_parser = ["serve", "connect", "list-servers", "list-tools", "call"])]
     pub action: String,
 
     /// Command to spawn for connecting to MCP server (flag form)
     #[arg(short, long)]
     pub command: Option<String>,
 
-    /// Server name for registry
+    /// Saved server name from [mcp.servers] (instead of an explicit command)
     #[arg(long)]
     pub server_name: Option<String>,
 

@@ -7,6 +7,19 @@ use std::future::Future;
 /// # Implementors
 /// Applications supply their package version and existing process/tool policy.
 pub trait Application: Send + Sync + 'static {
+    /// Load named MCP definitions without starting any processes.
+    /// # Errors
+    /// Returns configuration read or parse errors.
+    fn configured_servers(
+        _workspace: Option<&std::path::Path>,
+    ) -> impl Future<
+        Output = Result<
+            std::collections::BTreeMap<String, codetether_mcp_core::config::ServerConfig>,
+        >,
+    > + Send {
+        async { Ok(Default::default()) }
+    }
+
     /// Version advertised in the MCP initialization request.
     fn version() -> &'static str;
     /// Authorize a subprocess before any process or connection is created.

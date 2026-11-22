@@ -8,6 +8,7 @@
 //! assert_eq!(request.jsonrpc, "2.0");
 //! assert_eq!(request.method, "tools/list");
 //! ```
+pub mod config;
 mod message;
 pub mod tool_result;
 pub mod types;

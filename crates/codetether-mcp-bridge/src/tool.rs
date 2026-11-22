@@ -16,6 +16,7 @@ impl<H: Host> Tool for McpBridgeTool<H> {
 
     fn description(&self) -> &str {
         "Connect to an MCP (Model Context Protocol) server and invoke its tools. \
+         Use 'list_servers' to discover saved [mcp.servers] definitions, then select by 'server'. \
          Actions: 'list_tools' to discover available tools from an MCP server, \
          'call_tool' to invoke a specific tool, 'list_resources' to list available resources, \
          'read_resource' to read a resource by URI."

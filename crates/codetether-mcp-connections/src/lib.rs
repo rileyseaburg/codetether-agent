@@ -5,7 +5,9 @@
 //! calls through RegistryClient's existing authorization implementation.
 mod call;
 mod client;
+mod configured;
 mod connect;
+mod connect_parts;
 mod connection;
 mod construct;
 mod servers;

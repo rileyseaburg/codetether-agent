@@ -12,6 +12,7 @@ mod list_resources;
 mod list_tools;
 pub mod policy;
 mod read_resource;
+mod resolve;
 mod resources;
 mod schema;
 mod tool;

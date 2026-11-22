@@ -15,7 +15,8 @@ use serde_json::{Value, json};
 /// assert_eq!(args["command"], "npx server");
 /// ```
 pub fn policy_args(command: &str, args: &[&str], approval_id: Option<&str>) -> Value {
-    let mut policy_args = json!({ "command": rendered(command, args) });
+    let mut policy_args = json!({ "command": rendered(command, args),
+        "executable": command, "argv": args });
     if let Some(approval_id) = approval_id.filter(|id| !id.trim().is_empty()) {
         policy_args["approval_id"] = json!(approval_id);
     }

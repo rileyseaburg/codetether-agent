@@ -6,12 +6,16 @@ pub(super) fn parameters() -> Value {
         "properties": {
             "action": {
                 "type": "string",
-                "description": "Action to perform: list_tools, call_tool, list_resources, read_resource",
-                "enum": ["list_tools", "call_tool", "list_resources", "read_resource"]
+                "description": "Discover configured servers or use external MCP tools/resources",
+                "enum": ["list_servers", "list_tools", "call_tool", "list_resources", "read_resource"]
+            },
+            "server": {
+                "type": "string",
+                "description": "Saved name from [mcp.servers] in CodeTether TOML config, reloaded on each call. Use instead of command."
             },
             "command": {
                 "type": "string",
-                "description": "Command to spawn the MCP server process (e.g. 'npx -y @modelcontextprotocol/server-filesystem /path'). Required for list_tools and list_resources."
+                "description": "Explicit MCP subprocess command; use instead of server. Not needed for list_servers."
             },
             "tool_name": {
                 "type": "string",
@@ -26,6 +30,6 @@ pub(super) fn parameters() -> Value {
                 "description": "URI of the resource to read (for read_resource)"
             }
         },
-        "required": ["action", "command"]
+        "required": ["action"]
     })
 }

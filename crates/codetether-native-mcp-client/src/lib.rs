@@ -5,6 +5,7 @@
 //! can use [approval], [tool_policy] and [fallback_run_command] without depending
 //! on a concrete application registry.
 mod client;
+mod configured;
 pub use client::{McpClient, McpRegistry};
 #[doc(hidden)]
 pub mod approval;
@@ -23,3 +24,6 @@ pub use mcp_tools::{McpToolManager, McpToolWrapper};
 
 /// Native authorized connection registry for terminal and application consumers.
 pub mod connections;
+
+#[cfg(test)]
+mod configured_tests;

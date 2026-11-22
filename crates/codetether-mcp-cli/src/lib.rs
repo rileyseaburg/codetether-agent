@@ -3,6 +3,7 @@
 //! Host provides built-in tool access and an authorized external client.
 pub mod application;
 mod call;
+mod configured;
 mod connect;
 mod dispatch;
 pub use dispatch::dispatch;

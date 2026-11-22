@@ -20,3 +20,10 @@ mod requirements_tests;
 mod set_value_tests;
 #[path = "tests.rs"]
 mod tests;
+
+#[path = "mcp_invalid_tests.rs"]
+mod mcp_invalid_tests;
+#[path = "mcp_merge_tests.rs"]
+mod mcp_merge_tests;
+#[path = "mcp_roundtrip_tests.rs"]
+mod mcp_roundtrip_tests;

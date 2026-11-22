@@ -45,7 +45,8 @@ pub async fn blocked<H: Host>(
 /// assert_eq!(args["approval_id"],"id");
 /// ```
 pub fn policy_args(command: &str, args: &[&str], approval_id: Option<&str>) -> Value {
-    let mut value = json!({ "command": rendered(command, args) });
+    let mut value = json!({ "command": rendered(command, args),
+        "executable": command, "argv": args });
     if let Some(id) = approval_id.filter(|id| !id.trim().is_empty()) {
         value["approval_id"] = json!(id);
     }

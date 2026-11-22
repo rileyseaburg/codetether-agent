@@ -5,6 +5,12 @@ use serde_json::Value;
 /// Policy used by the public native client and registry aliases.
 pub struct Native;
 impl codetether_mcp_client::Application for Native {
+    async fn configured_servers(
+        workspace: Option<&std::path::Path>,
+    ) -> Result<std::collections::BTreeMap<String, codetether_mcp_core::config::ServerConfig>> {
+        crate::configured::load(workspace).await
+    }
+
     fn version() -> &'static str {
         env!("CARGO_PKG_VERSION")
     }

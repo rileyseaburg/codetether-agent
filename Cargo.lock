@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.88"
+version = "4.7.6-dev.89"
 dependencies = [
  "anyhow",
  "arboard",
@@ -3721,6 +3721,7 @@ name = "codetether-config"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "codetether-mcp-core",
  "codetether-paths",
  "codetether-rlm",
  "codetether-theme",
@@ -6006,6 +6007,7 @@ dependencies = [
  "codetether-mcp-approval",
  "codetether-mcp-bridge",
  "codetether-mcp-client",
+ "codetether-mcp-command",
  "codetether-mcp-connections",
  "codetether-mcp-core",
  "codetether-mcp-fallback",
