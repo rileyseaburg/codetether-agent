@@ -25,7 +25,8 @@ fn parses_spiffe_login_and_spire_sync_inspection_commands() {
     ])
     .unwrap();
     let Some(Action::Login {
-        method: Login::Spiffe(args),
+        method: Some(Login::Spiffe(args)),
+        ..
     }) = login.vault.action
     else {
         panic!("expected spiffe login");

@@ -1,0 +1,25 @@
+# Public settings only: never add tokens, passwords, or client secrets.
+# Replace example values; see docs/customer_identity.md.
+# Import: codetether vault identity set --file <this-file.toml>
+# Login: codetether vault login
+# Generation/import do not enroll a workload, configure trust, or authenticate.
+address = "https://vault.customer.example"
+
+[auth]
+method = "spiffe"
+
+[auth.settings]
+# Existing Vault JWT mount, role, and JWT-SVID audience.
+role = "codetether-agent"
+mount = "spiffe"
+audience = "vault"
+# Actual enrolled identity; neither field changes your SPIRE deployment.
+trust_domain = "customer.example"
+spiffe_id = "spiffe://customer.example/workloads/codetether-agent"
+
+[auth.settings.source]
+# For a rotated JWT-SVID file, use kind = "svid_file" and its absolute path.
+kind = "socket"
+# Filesystem path, not a unix:// URI; ~ and $VARIABLES are not expanded.
+path = "/run/spire/agent.sock"
+# Import clears old credentials; editing this file requires re-import.

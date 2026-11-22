@@ -291,6 +291,11 @@ vendor/   vendored build dependencies used by selected workflows
 
 ## Documentation map
 
+- [Customer identity setup and file generator](docs/customer_identity.md) — run
+  `codetether vault identity setup` to answer questions, generate
+  `customer-identity.toml`, and optionally authenticate and save your configuration.
+  Use `identity init` instead for an offline template.
+
 - [Unix install](docs/install_unix.md)
 - [Windows install](docs/install_windows.md)
 - [Vault CLI](docs/vault_cli.md)

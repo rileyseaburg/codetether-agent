@@ -6,6 +6,7 @@
 //! command selection. The application supplies its own version and memory guards.
 pub mod crash;
 pub mod environment;
+mod identity_notice;
 pub mod lifecycle;
 pub mod logging;
 pub mod native;

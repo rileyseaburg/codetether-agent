@@ -13,7 +13,7 @@ use clap::{Args, Subcommand};
 /// assert!(cli.is_ok());
 /// ```
 #[derive(Args, Debug, Clone)]
-#[command(after_help = super::help::WORKFLOW)]
+#[command(after_help = super::help::IDENTITY)]
 pub struct VaultArgs {
     #[command(subcommand)]
     pub(crate) action: Option<Action>,
@@ -23,18 +23,27 @@ pub struct VaultArgs {
 pub(crate) enum Action {
     /// Show the effective address and credential source, never the token.
     Status,
-    /// Set the active Vault URL, discarding credentials for the previous URL.
+    /// Set the Vault URL; changing it clears credentials and the identity declaration.
     Url { address: String },
-    /// Authenticate and save a validated, non-administrator Vault credential.
-    #[command(after_help = super::help::WORKFLOW)]
+    /// Authenticate using the saved identity, or select an explicit login method.
+    #[command(after_help = super::help::IDENTITY)]
     Login {
         #[command(subcommand)]
-        method: Login,
+        method: Option<Login>,
+        /// Show instructions instead of opening a browser for saved login.
+        #[arg(long)]
+        no_browser: bool,
     },
     /// Inspect live SPIFFE workload identity and SPIRE server bundle synchronization.
     Spiffe(super::spiffe_args::SpiffeStatusArgs),
-    /// Remove the saved local credential (does not revoke an external token).
+    /// Clear saved credentials and identity settings (does not revoke external tokens).
     Logout,
+    /// Import or show public SPIFFE, browser OIDC or device OIDC identity settings.
+    #[command(after_help = super::help::IDENTITY)]
+    Identity {
+        #[command(subcommand)]
+        action: super::identity::Action,
+    },
 }
 /// Explicit login mechanisms; no token is accepted as a command-line argument.
 #[derive(Subcommand, Debug, Clone)]

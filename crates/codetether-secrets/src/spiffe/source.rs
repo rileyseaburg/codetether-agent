@@ -15,7 +15,13 @@ use std::path::PathBuf;
 ///     SpiffeSource::SvidFile(_) => unreachable!(),
 /// }
 /// ```
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(
+    tag = "kind",
+    content = "path",
+    rename_all = "snake_case",
+    deny_unknown_fields
+)]
 pub enum SpiffeSource {
     /// Live SPIRE agent Workload API Unix domain socket (`SpiffeWorkloadAPI`).
     Socket(PathBuf),

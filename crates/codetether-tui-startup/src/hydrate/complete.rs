@@ -37,6 +37,7 @@ pub fn complete<S: Session, H: Host<S>>(
     host.refresh_suggestions();
     host.move_cursor_end();
     super::notice::session_banner::<S>(&outcome, host);
+    super::notice::identity_notice::<S>(host);
     let loaded = outcome.status();
     let policy = host.policy_summary();
     if let Some(policy) = policy.as_deref() {

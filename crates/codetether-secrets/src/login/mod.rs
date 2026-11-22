@@ -6,13 +6,22 @@
 
 mod address;
 mod auth_path;
+mod authenticate;
 mod capabilities;
 mod crypto;
 mod facts;
 mod guarded;
 pub mod http;
+mod identity;
+mod identity_validate;
+pub mod onboarding;
 mod paths;
 mod profile;
+pub use identity::{IdentityAuth, IdentityConfig};
+mod saved_spiffe;
+pub use saved_spiffe::SavedSpiffe;
+mod selection;
+pub use selection::selected;
 mod rejection;
 mod resolve;
 mod save;
@@ -31,6 +40,10 @@ mod tests;
 mod http_fixture;
 #[cfg(test)]
 mod rejection_tests;
+#[cfg(test)]
+mod saved_spiffe_tests;
+#[cfg(test)]
+mod selection_tests;
 #[cfg(test)]
 mod storage_tests;
 #[cfg(test)]

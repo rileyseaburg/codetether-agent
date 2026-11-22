@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.89"
+version = "4.7.6-dev.90"
 dependencies = [
  "anyhow",
  "arboard",
@@ -3185,6 +3185,7 @@ name = "codetether-cli-startup"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "clap",
  "codetether-bonsai-cli",
  "codetether-cli-command",
  "codetether-config",
@@ -10014,6 +10015,8 @@ name = "codetether-vault-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
+ "base64 0.23.1",
  "clap",
  "codetether-models-cli",
  "codetether-secrets",
@@ -10022,7 +10025,9 @@ dependencies = [
  "reqwest 0.13.4",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
+ "toml 1.1.5+spec-1.1.0",
  "which 8.0.6",
 ]
 

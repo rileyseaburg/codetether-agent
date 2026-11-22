@@ -3,24 +3,33 @@
 use super::args::Login;
 use anyhow::Result;
 use codetether_secrets::login;
+#[path = "login_acquire.rs"]
+mod acquire;
 
 pub(super) async fn run(method: Login) -> Result<()> {
-    let mut profile = login::current()?;
+    run_profile(method, login::current()?).await
+}
+
+pub(crate) async fn run_profile(method: Login, mut profile: login::Profile) -> Result<()> {
     eprintln!("Vault server: {}", profile.address);
-    let candidate = match method {
-        Login::Token { stdin } => {
-            tokio::task::spawn_blocking(move || super::token_input::read(stdin)).await??
-        }
-        Login::Oidc {
-            mount,
-            role,
-            no_browser,
-        } => super::oidc::login(&profile.address, &mount, &role, no_browser).await?,
-        Login::Device(args) => super::device::login(&profile.address, &args).await?,
-        Login::Spiffe(args) => super::spiffe::login(&profile.address, &args).await?,
-    };
+    let mut identity = crate::identity_login::declaration(&method);
+    if let Some(auth) = &identity {
+        auth.validate(&profile.address)?;
+    }
+    let (candidate, spiffe) = acquire::run(&profile.address, method).await?;
     let facts = login::validate::token(&profile.address, &candidate).await?;
-    profile.token = Some(candidate);
+    profile.token = if spiffe.is_none() {
+        Some(candidate)
+    } else {
+        None
+    };
+    profile.spiffe = spiffe;
+    if let Some(settings) = &profile.spiffe {
+        identity = Some(login::IdentityAuth::Spiffe {
+            settings: settings.clone(),
+        });
+    }
+    profile.identity = identity;
     login::save(&profile)?;
     println!(
         "{}",
@@ -29,6 +38,7 @@ pub(super) async fn run(method: Login) -> Result<()> {
             "address": profile.address,
             "facts": facts,
             "saved": true,
+            "credential_source": if profile.spiffe.is_some() { "saved_spiffe" } else { "saved_token" },
             "scope": "CodeTether user profile; existing processes and shell environment are unchanged"
         }))?
     );

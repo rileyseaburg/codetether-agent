@@ -26,7 +26,14 @@ pub async fn initialize(command: &Option<Command>, is_tui: bool, git_helper: boo
     }
     match secrets::SecretsManager::from_env().await {
         Ok(manager) => {
-            if manager.is_connected() {
+            if let Some(report) = manager.spiffe_sync_report() {
+                tracing::info!(
+                    source = "spiffe", authenticated = true,
+                    spiffe_id = %report.spiffe_id,
+                    trust_domain = %report.trust_domain,
+                    "Vault authentication verified through SPIRE"
+                );
+            } else if manager.is_connected() {
                 tracing::info!(
                     source = "configured",
                     authenticated = "not_checked",

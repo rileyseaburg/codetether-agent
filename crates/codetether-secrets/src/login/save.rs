@@ -8,6 +8,12 @@ use std::io::Write;
 ///
 /// Returns an error when the profile cannot be encrypted or written.
 pub fn save(profile: &Profile) -> Result<()> {
+    if let Some(identity) = &profile.identity {
+        identity.validate(&profile.address)?;
+    }
+    if let Some(spiffe) = &profile.spiffe {
+        spiffe.auth(&profile.address)?;
+    }
     let file = paths::file()?;
     let parent = file.parent().context("Missing Vault profile directory")?;
     std::fs::create_dir_all(parent)?;

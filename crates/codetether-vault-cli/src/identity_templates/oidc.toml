@@ -1,0 +1,14 @@
+# Public settings only: never add tokens, passwords, or client secrets.
+# Replace example values; see docs/customer_identity.md.
+# Import: codetether vault identity set --file <this-file.toml>
+# Login: codetether vault login
+# Generation/import do not configure Vault trust or authenticate.
+address = "https://vault.customer.example"
+
+[auth]
+method = "oidc"
+# Existing Vault OIDC mount and least-privilege role, set by your admin.
+mount = "customer-oidc"
+role = "codetether"
+# Requires HashiCorp vault CLI. Issuer/client settings belong in Vault.
+# Import clears old credentials; editing this file requires re-import.

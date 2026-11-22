@@ -1,15 +1,12 @@
 //! Non-secret effective login status; workload initialization remains separate.
 use anyhow::Result;
 use codetether_secrets::login;
+#[path = "status_spiffe.rs"]
+mod saved_spiffe;
 
-pub(crate) fn workload_source(method: Option<&str>, role: Option<&str>) -> Option<&'static str> {
-    match method.map(str::trim) {
-        Some("spiffe") => Some("spiffe"),
-        Some("approle") => Some("approle"),
-        _ if role.is_some_and(|val| !val.trim().is_empty()) => Some("kubernetes"),
-        _ => None,
-    }
-}
+#[path = "status_source.rs"]
+mod source;
+pub(crate) use source::workload_source;
 
 pub(super) async fn status() -> Result<()> {
     let env_only = std::env::var("CODETETHER_VAULT_SOURCE").as_deref() == Ok("env");
@@ -31,6 +28,9 @@ pub(super) async fn status() -> Result<()> {
     } else {
         login::current()?
     };
+    if profile.spiffe.is_some() {
+        return saved_spiffe::status(&profile).await;
+    }
     let facts = match &profile.token {
         Some(token) => Some(login::validate::token(&profile.address, token).await?),
         None => None,

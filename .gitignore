@@ -89,3 +89,5 @@ state_v5.py
 .codetether-target/
 .upstream/
 .script/
+# Local CodeTether state, worktrees, diagnostics, and evidence
+.codetether*

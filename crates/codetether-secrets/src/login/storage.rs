@@ -36,6 +36,9 @@ pub fn load() -> Result<Option<Profile>> {
         anyhow::anyhow!("Saved Vault profile is invalid; existing data was preserved")
     })?;
     profile.address = super::normalize(&profile.address)?;
+    if let Some(identity) = &profile.identity {
+        identity.validate(&profile.address)?;
+    }
     Ok(Some(profile))
 }
 

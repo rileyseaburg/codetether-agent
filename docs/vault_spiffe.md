@@ -4,6 +4,71 @@ CodeTether exchanges short-lived SPIFFE JWT-SVIDs minted by the SPIRE server
 (`SpiffeWorkloadAPI`) against HashiCorp Vault's `spiffe` auth
 mount (`auth/spiffe/login`) to obtain renewable Vault client tokens.
 
+For one persistent declaration shared by SPIFFE, browser OIDC, and device OIDC,
+see [Customer identity configuration](customer_identity.md).
+
+## Native saved SPIFFE login (no wrapper required)
+
+With a binary containing native SPIFFE profile support, enroll once:
+
+```sh
+codetether vault login spiffe --role codetether-agent
+codetether vault status
+codetether models --provider openai-codex --json
+codetether tui --no-a2a
+```
+
+Use `--socket unix:///path/to/agent.sock` for a non-default socket. Enrollment
+verifies the Vault token's least-privilege policy before saving the source, role,
+auth mount, audience, and observed trust-domain/identity pins. It does not save
+the short-lived token. Later processes exchange a fresh SVID automatically and
+retain SPIFFE recovery when Vault rejects an expired token. A missing source or
+pin mismatch fails without falling back to an old saved token.
+
+Existing token-only profiles must enroll again once. Explicit workload environment
+settings or `CODETETHER_VAULT_SOURCE=env` still override saved profiles. Logout,
+changing the Vault URL, or logging in with another method clears the saved SPIFFE
+selection. `vault status` verifies saved SPIFFE access; it never prints tokens.
+
+## Wrapper fallback for older binaries
+
+Use the TetherScript-backed launcher for every CodeTether command that needs Vault:
+
+```sh
+bash scripts/spiffe/with-vault-tether.sh models --provider openai-codex --json
+bash scripts/spiffe/with-vault-tether.sh tui --yolo --no-a2a
+```
+
+From another repository, use the absolute path to `scripts/spiffe/with-vault-tether.sh`.
+It preserves your working directory and command arguments. Replace `codetether`
+at the beginning of an OAuth login command with this launcher; then complete a
+fresh OAuth flow normally. Never pass tokens or authorization codes in arguments.
+
+`with-vault.tether` owns environment selection, SPIRE inspection, identity/bundle
+validation, strict pin checks, and launch-plan construction. It runs through the
+installed **standalone** TetherScript CLI, not the embedded plugin runtime.
+The small Bash shim only bootstraps the interpreter, decodes the JSON argv without
+`eval`, and uses `exec` to preserve stdin, TTYs, exit status, and signals. The current
+TetherScript `process_run` captures output, so it cannot directly host the TUI.
+Requirements: Bash, TetherScript, jq, and CodeTether on PATH (override with
+`TETHERSCRIPT_BIN` / `CODETETHER_BIN`). The trusted local policy runs with
+`--access-mode full` for subprocess inspection. The earlier `with-vault.sh` remains
+available as a Bash-only fallback. No rebuild of CodeTether is needed.
+
+The launcher bypasses saved logins, clears stale token overrides, inspects the
+enrolled local SPIRE socket, and pins the resulting identity for the launched
+process. It does not export settings into the parent shell or change deployments.
+Without an explicit domain pin it uses the verified local identity and warns if
+the enrolled domain differs from the desired `codetether.run` namespace. After
+migration, set `VAULT_SPIFFE_TRUST_DOMAIN=codetether.run` to require that domain;
+a mismatch fails rather than silently weakening the pin. Run `--help` for socket,
+role, audience, Vault-address, and executable overrides.
+
+This is for CodeTether's Vault access, not the standalone HashiCorp `vault` CLI.
+`vault spiffe` only inspects SPIRE, and `vault status` in workload mode only reports
+the selected method. Use a command that actually loads Vault-backed providers to
+test access. No short-lived Vault token is persisted by the launcher.
+
 ## Runtime Workload Configuration
 
 Set these environment variables for unattended SPIRE-native workers or pods:

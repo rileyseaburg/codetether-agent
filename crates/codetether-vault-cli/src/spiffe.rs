@@ -1,13 +1,16 @@
 //! Synchronize with SPIRE for Vault login or non-secret status diagnostics.
 
-use super::{
-    spiffe_args::{SpiffeLoginArgs, SpiffeStatusArgs},
-    spiffe_source::resolve_source,
-};
+use super::{spiffe_args::SpiffeLoginArgs, spiffe_source::resolve_source};
 use anyhow::{Context, Result};
 use codetether_secrets::spiffe::SpiffeAuth;
+#[path = "spiffe_inspect.rs"]
+mod inspect;
+pub(super) use inspect::status;
 
-pub(super) async fn login(address: &str, args: &SpiffeLoginArgs) -> Result<String> {
+pub(super) async fn login(
+    address: &str,
+    args: &SpiffeLoginArgs,
+) -> Result<(String, codetether_secrets::login::SavedSpiffe)> {
     let role = args
         .role
         .clone()
@@ -24,7 +27,7 @@ pub(super) async fn login(address: &str, args: &SpiffeLoginArgs) -> Result<Strin
         &role,
         &args.mount,
         &args.audience,
-        source,
+        source.clone(),
         args.trust_domain.as_deref(),
         args.spiffe_id.as_deref(),
     )?;
@@ -33,18 +36,15 @@ pub(super) async fn login(address: &str, args: &SpiffeLoginArgs) -> Result<Strin
         "Synced SPIRE identity: {} (bundle_synced={})",
         report.spiffe_id, report.bundle_synced
     );
-    Ok(token)
-}
-
-pub(super) async fn status(args: &SpiffeStatusArgs) -> Result<()> {
-    let source = resolve_source(args.socket.as_deref(), args.svid_file.as_ref())?;
-    let report = codetether_secrets::spiffe::inspect(
-        &source,
-        &args.audience,
-        args.trust_domain.as_deref(),
-        args.spiffe_id.as_deref(),
-    )
-    .await?;
-    println!("{}", serde_json::to_string_pretty(&report)?);
-    Ok(())
+    Ok((
+        token,
+        codetether_secrets::login::SavedSpiffe {
+            role,
+            mount: args.mount.clone(),
+            audience: args.audience.clone(),
+            source,
+            trust_domain: report.trust_domain,
+            spiffe_id: report.spiffe_id,
+        },
+    ))
 }

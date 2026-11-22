@@ -9,6 +9,7 @@ mod reads;
 mod response;
 mod retry;
 mod serialization;
+mod spiffe_profile;
 mod strict_reads;
 mod token_file;
 mod writes;

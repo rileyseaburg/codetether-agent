@@ -9,6 +9,8 @@ fn saved_vault_profile_round_trips_without_falling_back_after_logout() {
     let mut profile = Profile {
         address: "https://vault.example".into(),
         token: Some("fixture-token".into()),
+        spiffe: None,
+        identity: None,
     };
     save(&profile).unwrap();
     assert_eq!(

@@ -1,14 +1,27 @@
 //! First-class Vault management without a model or initialized provider registry.
 //!
-//! Use `vault url`, `vault login token|oidc|device|spiffe`, `vault spiffe`,
-//! `vault status`, and `vault logout`.
+//! Import public settings with `vault identity set --file PATH`, inspect them
+//! with `vault identity show`, then use `vault login` to reuse the saved method.
+//! Explicit `vault login token|oidc|device|spiffe` commands remain available.
 
 mod args;
 mod device;
 mod device_args;
 pub(crate) mod help;
+#[cfg(test)]
+mod help_tests;
+mod identity;
+mod identity_init;
+#[cfg(test)]
+mod identity_init_tests;
+mod identity_login;
+mod identity_setup;
+#[cfg(test)]
+mod identity_tests;
 mod login;
 mod oidc;
+#[cfg(test)]
+mod profile_tests;
 mod settings;
 mod spiffe;
 mod spiffe_args;
@@ -43,7 +56,14 @@ pub async fn execute(args: VaultArgs) -> anyhow::Result<()> {
         args::Action::Url { address } => settings::url(&address),
         args::Action::Logout => settings::logout(),
         args::Action::Spiffe(args) => spiffe::status(&args).await,
-        args::Action::Login { method } => login::run(method).await,
+        args::Action::Identity {
+            action: identity::Action::Setup(args),
+        } => identity_setup::execute(args).await,
+        args::Action::Identity { action } => identity::execute(action),
+        args::Action::Login { method, no_browser } => match method {
+            Some(method) => login::run(method).await,
+            None => identity_login::run(no_browser).await,
+        },
     };
     result.context(help::WORKFLOW)
 }

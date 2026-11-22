@@ -20,6 +20,8 @@ pub(super) fn url(address: &str) -> Result<()> {
 pub(super) fn logout() -> Result<()> {
     let mut profile = login::current()?;
     profile.token = None;
+    profile.spiffe = None;
+    profile.identity = None;
     login::save(&profile)?;
     println!(
         "Saved Vault credential removed. External tokens were not revoked; existing processes are unchanged."

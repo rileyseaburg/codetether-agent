@@ -9,18 +9,13 @@ use anyhow::{Context, Result};
 ///
 /// Returns an error when the saved profile cannot be read.
 pub fn configured() -> Result<Option<super::super::VaultConfig>> {
-    if std::env::var("CODETETHER_VAULT_SOURCE").as_deref() == Ok("env")
-        || std::env::var("VAULT_ROLE").is_ok_and(|role| !role.trim().is_empty())
-        || matches!(
-            std::env::var("VAULT_AUTH_METHOD").as_deref(),
-            Ok("approle" | "spiffe")
-        )
-    {
-        return Ok(None);
-    }
-    let Some(profile) = super::load()? else {
+    let Some(profile) = super::selected()? else {
         return Ok(None);
     };
+    anyhow::ensure!(
+        profile.spiffe.is_none(),
+        "Use Profile::authenticate for saved SPIFFE authentication"
+    );
     let token = profile
         .token
         .context("Vault login is required; run codetether vault login")?;
@@ -45,6 +40,8 @@ pub fn environment() -> Result<Profile> {
         token: std::env::var("VAULT_TOKEN")
             .ok()
             .filter(|value| !value.trim().is_empty()),
+        spiffe: None,
+        identity: None,
     })
 }
 

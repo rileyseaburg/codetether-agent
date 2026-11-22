@@ -1,0 +1,121 @@
+// Standalone TetherScript SPIFFE launcher policy. Emits a JSON launch plan.
+// with-vault-tether.sh executes that plan without shell evaluation, preserving TTYs.
+// No token is read, printed, or persisted by this script.
+
+fn env_or(name, fallback) {
+    let value = env_get(name).unwrap_or(nil)
+    if value == nil || value == "" { return fallback }
+    return value
+}
+
+fn settings() {
+    let c = map()
+    c["bin"] = env_or("CODETETHER_BIN", "codetether")
+    c["address"] = env_or("VAULT_ADDR", "https://vault.spotlessbinco.com")
+    c["role"] = env_or("VAULT_SPIFFE_ROLE", "codetether-agent")
+    c["mount"] = env_or("VAULT_AUTH_MOUNT", "spiffe")
+    c["audience"] = env_or("VAULT_SPIFFE_AUDIENCE", "vault")
+    c["domain"] = env_or("VAULT_SPIFFE_TRUST_DOMAIN", env_or("SPIFFE_TRUST_DOMAIN", ""))
+    c["identity"] = env_or("VAULT_SPIFFE_ID", env_or("CODETETHER_SPIFFE_ID", ""))
+    let default_socket = "unix://" + env_or("HOME", "") + "/.local/state/codetether/spire-federated/agent.sock"
+    c["socket"] = env_or("VAULT_SPIFFE_SOCKET", env_or("SPIFFE_ENDPOINT_SOCKET", default_socket))
+    return c
+}
+
+fn environment(c) {
+    let args = ["-u", "VAULT_TOKEN", "-u", "VAULT_TOKEN_FILE", "-u", "VAULT_ROLE", "-u", "VAULT_SPIFFE_SVID_FILE"]
+    args.push("VAULT_AUTH_METHOD=spiffe")
+    args.push("CODETETHER_VAULT_SOURCE=env")
+    args.push("VAULT_ADDR=" + c["address"])
+    args.push("VAULT_SPIFFE_ROLE=" + c["role"])
+    args.push("VAULT_AUTH_MOUNT=" + c["mount"])
+    args.push("VAULT_SPIFFE_AUDIENCE=" + c["audience"])
+    args.push("VAULT_SPIFFE_SOCKET=" + c["socket"])
+    args.push("SPIFFE_ENDPOINT_SOCKET=" + c["socket"])
+    return args
+}
+
+fn inspect(c) {
+    assert(c["socket"].starts_with("unix:///"), "SPIRE endpoint must be an absolute unix:/// socket")
+    let path = c["socket"].replace("unix://", "")
+    let socket = process_run("test", ["-S", path], nil, 3000)?
+    assert(socket["success"], "SPIRE socket is missing; start/enroll the local SPIRE agent first")
+    let args = environment(c)
+    args.push(c["bin"])
+    args.push("vault")
+    args.push("spiffe")
+    args.push("--socket")
+    args.push(c["socket"])
+    args.push("--audience")
+    args.push(c["audience"])
+    if c["domain"] != "" {
+        args.push("--trust-domain")
+        args.push(c["domain"])
+    }
+    if c["identity"] != "" {
+        args.push("--spiffe-id")
+        args.push(c["identity"])
+    }
+    let result = process_run("env", args, nil, 15000)?
+    assert(result["success"] && !result["stdout_truncated"], "SPIRE inspection failed; refusing token fallback")
+    let report = json_parse(result["stdout"])
+    assert(type_of(report) == "map", "SPIRE inspection did not return an object")
+    assert(report["bundle_synced"] == true && report["source"] == "spire_workload_api", "SPIRE returned an unverified identity")
+    let domain = report["trust_domain"]
+    let identity = report["spiffe_id"]
+    assert(type_of(domain) == "str" && domain != "", "Missing SPIRE trust domain")
+    assert(type_of(identity) == "str" && identity.starts_with("spiffe://" + domain + "/"), "Invalid SPIRE identity")
+    assert(type_of(report["bundle_trust_domains"]) == "list", "Missing SPIRE trust bundle")
+    let mut bundled = false
+    for item in report["bundle_trust_domains"] {
+        if item == domain { bundled = true }
+    }
+    assert(bundled, "SPIRE trust domain is not in the synchronized bundle")
+    assert(c["domain"] == "" || c["domain"] == domain, "SPIRE trust-domain pin mismatch")
+    assert(c["identity"] == "" || c["identity"] == identity, "SPIRE identity pin mismatch")
+    return Ok(report)
+}
+
+fn plan(input) {
+    let out = map()
+    if input.len() == 0 || input[0] == "--help" || input[0] == "-h" {
+        out["mode"] = "help"
+        out["help"] = "Usage: with-vault-tether.sh [--] <codetether arguments...>\nExample: with-vault-tether.sh tui --no-a2a\nEnvironment: CODETETHER_BIN, VAULT_ADDR, VAULT_SPIFFE_ROLE, VAULT_AUTH_MOUNT, VAULT_SPIFFE_AUDIENCE, VAULT_SPIFFE_SOCKET or SPIFFE_ENDPOINT_SOCKET, VAULT_SPIFFE_TRUST_DOMAIN or SPIFFE_TRUST_DOMAIN, VAULT_SPIFFE_ID or CODETETHER_SPIFFE_ID.\nUses the existing enrolled socket. Explicit pins are enforced; no realm or deployment is changed.\nStandalone TetherScript emits a non-secret launch plan; the shell shim preserves interactive terminal I/O."
+        return Ok(out)
+    }
+    let c = settings()
+    let report = inspect(c)?
+    let args = environment(c)
+    args.push("VAULT_SPIFFE_TRUST_DOMAIN=" + report["trust_domain"])
+    args.push("SPIFFE_TRUST_DOMAIN=" + report["trust_domain"])
+    args.push("VAULT_SPIFFE_ID=" + report["spiffe_id"])
+    args.push("CODETETHER_SPIFFE_ID=" + report["spiffe_id"])
+    args.push(c["bin"])
+    let mut first = true
+    let mut count = 0
+    for arg in input {
+        if first && arg == "--" {
+            first = false
+        } else {
+            first = false
+            args.push(arg)
+            count = count + 1
+        }
+    }
+    assert(count > 0, "Missing CodeTether command")
+    let argv = ["env"]
+    for arg in args { argv.push(arg) }
+    out["mode"] = "exec"
+    out["argv"] = argv
+    out["identity"] = report["spiffe_id"]
+    out["warning"] = ""
+    if report["trust_domain"] != "codetether.run" {
+        out["warning"] = "Enrolled domain is " + report["trust_domain"] + ", not codetether.run; no migration performed."
+    }
+    return Ok(out)
+}
+
+fn main() {
+    let result = plan(env_args())?
+    println(json_encode(result))
+}

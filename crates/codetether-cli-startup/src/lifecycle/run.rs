@@ -31,6 +31,7 @@ pub async fn run<H: Host>() -> Result<()> {
     let is_git_credential_helper = matches!(command, Some(Command::GitCredentialHelper(_)));
     crate::logging::initialize(is_tui, is_git_credential_helper);
     H::initialize_crash(is_tui).await;
+    crate::identity_notice::show(command);
     crate::vault::initialize(command, is_tui, is_git_credential_helper).await;
     H::dispatch(invocation).await
 }

@@ -28,8 +28,8 @@ impl SecretsManager {
         if let Some(auth) = super::approle::configured()? {
             return Self::from_approle(auth, mount, path).await;
         }
-        if let Some(config) = super::login::configured()? {
-            return Self::new(&config).await;
+        if let Some(profile) = super::login::selected()? {
+            return profile.authenticate(mount, path).await;
         }
         let address =
             std::env::var("VAULT_ADDR").context("VAULT_ADDR not set; run codetether vault url")?;
