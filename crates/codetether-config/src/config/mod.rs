@@ -22,6 +22,7 @@ mod legacy;
 mod load;
 mod load_workspace;
 mod lsp;
+mod mcp;
 mod merge;
 mod path;
 mod permission;

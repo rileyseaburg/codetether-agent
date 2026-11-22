@@ -13,6 +13,7 @@ impl Config {
             self.a2a = other.a2a.clone();
         }
         self.providers.extend(other.providers);
+        self.mcp.servers.extend(other.mcp.servers);
         if other.agents.interrupt_message.is_some() {
             self.agents.interrupt_message = other.agents.interrupt_message;
         }

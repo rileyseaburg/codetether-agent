@@ -7,6 +7,7 @@ license = "MIT"
 
 [dependencies]
 anyhow = "1.0.104"
+codetether-mcp-core = { path = "../codetether-mcp-core", version = "0.1.0" }
 codetether-paths = { path = "../codetether-paths", version = "0.1.0" }
 codetether-rlm = { path = "../codetether-rlm", version = "0.1.1" }
 codetether-theme = { path = "../codetether-theme", version = "0.1.0", default-features = false }

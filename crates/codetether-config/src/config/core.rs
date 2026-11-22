@@ -1,11 +1,9 @@
-use crate::config::guardrails::CostGuardrails;
 use crate::config::{
     A2aConfig, AccessMode, AgentsConfig, ApprovalPolicy, LspSettings, PermissionConfig,
     PermissionProfileConfig, PolicyRequirements, ProjectTrustLevel, ProviderConfig, ReviewConfig,
     SandboxMode, SessionConfig, TelemetryConfig, UiConfig,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 /// Main configuration structure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -27,7 +25,10 @@ pub struct Config {
     #[serde(default)]
     pub requirements: PolicyRequirements,
     #[serde(default)]
-    pub providers: HashMap<String, ProviderConfig>,
+    pub providers: std::collections::HashMap<String, ProviderConfig>,
+    /// Persistent global and trusted-project MCP subprocess definitions.
+    #[serde(default)]
+    pub mcp: super::McpConfig,
     #[serde(default)]
     pub agents: AgentsConfig,
     #[serde(default)]
@@ -41,7 +42,7 @@ pub struct Config {
     #[serde(default)]
     pub telemetry: TelemetryConfig,
     #[serde(default)]
-    pub guardrails: CostGuardrails,
+    pub guardrails: super::guardrails::CostGuardrails,
     #[serde(default)]
     pub lsp: LspSettings,
     #[serde(default)]
