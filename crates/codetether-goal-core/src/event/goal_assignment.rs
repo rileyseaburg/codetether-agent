@@ -30,11 +30,3 @@ pub struct GoalAssignment {
     /// Parent session that owns edits; the child tracks tasks and progress.
     pub parent_session_id: String,
 }
-}
-}
-}
-}
-}
-}
-}
-}

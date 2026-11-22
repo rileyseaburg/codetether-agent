@@ -78,6 +78,8 @@ pub enum TaskEvent {
     },
     /// Applies a lifecycle, accounting, or continuation update to the goal.
     GoalRuntime(GoalRuntimeUpdate),
+    /// Records parent ownership; stale goal identities are ignored on replay.
+    GoalAssigned(super::GoalAssignment),
     /// Apply a delayed lifecycle decision only to its original goal revision.
     GoalStatusChecked(super::GoalStatusChecked),
     /// Revision-checked edits from a native user control.

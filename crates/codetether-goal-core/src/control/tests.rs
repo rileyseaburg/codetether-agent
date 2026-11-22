@@ -2,6 +2,13 @@
 
 mod budget;
 mod conflicts;
+mod delegated_authority;
+mod delegated_clearing;
+mod delegated_fixture;
+mod delegated_persistence;
+mod delegated_progress;
+mod delegated_replacement;
+mod delegated_wire;
 mod fixture;
 mod persistence;
 mod serde_contract;

@@ -14,7 +14,7 @@ use crate::GoalStatus;
 /// };
 /// assert!(!review.ready);
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct AnswerReview {
     /// Identity that rejects stale answers and decisions.
     pub id: String,

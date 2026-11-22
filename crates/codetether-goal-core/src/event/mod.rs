@@ -3,6 +3,8 @@
 mod answer_review;
 mod answer_review_update;
 mod drift;
+mod goal_assignment;
+pub use goal_assignment::GoalAssignment;
 mod goal_edit;
 mod goal_reaffirmation;
 mod goal_status_checked;

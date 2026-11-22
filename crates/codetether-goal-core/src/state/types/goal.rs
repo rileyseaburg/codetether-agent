@@ -20,7 +20,7 @@ use chrono::{DateTime, Utc};
 /// };
 /// assert!(goal.status.is_active());
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Goal {
     /// Stable identifier used to reject stale runtime updates.
     pub id: String,

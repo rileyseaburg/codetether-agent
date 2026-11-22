@@ -14,7 +14,7 @@ use crate::SessionTaskStatus;
 /// };
 /// assert_eq!(task.id, "t1");
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Task {
     /// Stable task identifier within the session.
     pub id: String,
