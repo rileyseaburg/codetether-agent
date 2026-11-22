@@ -10,6 +10,7 @@ members = [
     "crates/codetether-knowledge-graph",
     "crates/codetether-marketplace",
     "crates/codetether-mesh",
+    "crates/codetether-mcp-protocol",
     "crates/codetether-okr",
     "crates/codetether-paths",
     "crates/codetether-plugin-marketplace",

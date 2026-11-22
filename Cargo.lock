@@ -1304,6 +1304,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "codetether-mcp-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "codetether-mesh"
 version = "0.1.0"
 dependencies = [
