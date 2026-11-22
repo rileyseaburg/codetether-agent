@@ -22,3 +22,9 @@ These drafts describe features already present in the current source. Their snap
 Committed worktree branches were merged with newer mainline fixes retained: JSON parse error context, final-text handling of reasoning responses, the extracted provider-core crate graph, and current workspace-root behavior. The delegated-goal state/control changes were incorporated and the malformed extra closing braces in its assignment type were removed.
 
 The configured MCP server work already present in the main checkout was committed before merging the matching child branch.
+
+## Validation
+
+Focused Rust package tests and doc tests: 260 passed, 0 failed, 8 ignored. Packages: codetether-config, codetether-mcp-core, codetether-native-mcp-client, codetether-session-title, codetether-gemini-web-protocol, codetether-rust-build, and codetether-rust-repair.
+
+Delegated-goal checks additionally passed 37 unit tests, 1 integration test, and 20 doc tests. Formatting checks passed for all 12 changed crates. Focused Clippy checks passed with existing warnings. Full-repository formatting reports a pre-existing difference in provider-factory dispatch_gemini_cli.rs.
