@@ -18,6 +18,7 @@ mod diagnostics_emit;
 mod diagnostics_json;
 mod entry;
 mod progress;
+mod progress_sequence;
 mod timeline;
 mod timeline_helpers;
 mod timeline_run;

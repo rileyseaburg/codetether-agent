@@ -2,6 +2,10 @@
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct TaskProgressState {
     pub task_id: Option<String>,
+    /// Server-issued run identity for lease renewal.
+    pub run_id: Option<String>,
+    #[serde(skip)]
+    pub(super) heartbeat_sequence: std::sync::Arc<std::sync::atomic::AtomicU32>,
     pub current_checkpoint: Option<String>,
     pub elapsed_secs: f64,
     pub remaining_secs: f64,
@@ -14,6 +18,8 @@ impl Default for TaskProgressState {
     fn default() -> Self {
         Self {
             task_id: None,
+            run_id: None,
+            heartbeat_sequence: Default::default(),
             current_checkpoint: None,
             elapsed_secs: 0.0,
             remaining_secs: 0.0,
@@ -30,6 +36,8 @@ impl TaskProgressState {
     }
     pub fn clear(&mut self) {
         self.task_id = None;
+        self.run_id = None;
+        self.heartbeat_sequence = Default::default();
         self.current_checkpoint = None;
         self.checkpoints_reached.clear();
         self.last_detail = None;

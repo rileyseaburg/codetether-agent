@@ -15,3 +15,6 @@ mod record;
 mod state;
 pub use build::build_heartbeat_payload;
 pub use record::HeartbeatPayload;
+
+#[cfg(test)]
+mod progress_tests;
