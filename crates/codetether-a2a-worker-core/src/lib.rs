@@ -73,3 +73,6 @@ pub mod swarm_setup;
 
 /// Worker startup identity, workspace parsing and processing-set state.
 pub mod initialization;
+
+/// Per-run accounting for output accepted before terminal release.
+pub mod output_delivery;

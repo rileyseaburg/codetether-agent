@@ -48,10 +48,13 @@ pub fn build_event_sink(target: Target, bus: Arc<AgentBus>) -> EventSink {
                 message: Some(text.clone()),
             },
         );
-        tokio::spawn(async move {
-            if let Err(error) = output::send_with_event(&target, text, event).await {
+        let delivery = Arc::clone(&target.delivery);
+        if let Err(error) = delivery.track(async move {
+            let result = output::send_with_event(&target, text, event).await.map(|_| ());
+            if let Err(error) = &result {
                 tracing::warn!(task_id = target.task_id, run_id = target.run_id, %error, "Task output delivery failed");
             }
-        });
+            result
+        }) { tracing::warn!(%error, "Task output admission failed"); }
     })
 }

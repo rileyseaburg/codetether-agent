@@ -24,7 +24,8 @@ pub(super) fn build(
             target.server.trim_end_matches('/'),
             urlencoding::encode(&target.task_id)
         ))
-        .header("X-Worker-ID", &target.worker_id);
+        .header("X-Worker-ID", &target.worker_id)
+        .timeout(std::time::Duration::from_secs(25));
     let mut request =
         super::proof::apply_configured(request, "output", &target.worker_id, &resource)?;
     if let Some(token) = &target.token {

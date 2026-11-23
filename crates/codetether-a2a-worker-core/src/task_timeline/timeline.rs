@@ -6,6 +6,7 @@ use super::{CheckpointEntry, TaskCheckpoint, TaskProgressState};
 /// Tracks the timeline of a task through the processing pipeline.
 pub struct TaskTimeline {
     pub(super) task_id: String,
+    pub(super) output_delivery: Arc<crate::output_delivery::Delivery>,
     pub(super) run_id: Option<String>,
     pub(super) timeout_secs: u64,
     pub(super) start: Instant,
@@ -25,6 +26,7 @@ impl TaskTimeline {
         }));
         Self {
             task_id: task_id.to_string(),
+            output_delivery: Arc::default(),
             run_id: None,
             timeout_secs,
             start: Instant::now(),

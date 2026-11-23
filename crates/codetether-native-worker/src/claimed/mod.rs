@@ -58,6 +58,7 @@ impl<S: SessionFactory, F: Forage + 'static> crate::lifecycle::Executor for Exec
         codetether_a2a_worker_core::task_driver::claimed::execute(
             &Native::<_, F> {
                 runtime,
+                delivery: timeline.output_delivery(),
                 run_id: provenance.run_id.clone().unwrap_or_default(),
                 sessions: S::sessions(runtime),
                 forage: PhantomData,

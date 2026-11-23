@@ -8,5 +8,6 @@ pub(super) fn new(address: std::net::SocketAddr) -> Target {
         worker_id: "worker".into(),
         task_id: "task".into(),
         run_id: "first-run".into(),
+        delivery: Default::default(),
     }
 }

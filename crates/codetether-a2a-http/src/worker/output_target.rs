@@ -14,4 +14,6 @@ pub struct Target {
     pub task_id: String,
     /// Run identifier returned by the successful claim.
     pub run_id: String,
+    /// Delivery barrier shared with the task timeline and terminal release.
+    pub delivery: std::sync::Arc<codetether_a2a_worker_core::output_delivery::Delivery>,
 }

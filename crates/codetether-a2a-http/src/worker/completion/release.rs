@@ -11,7 +11,7 @@ use super::*;
 /// # Returns
 /// Unit after the release succeeds and progress is cleared.
 /// # Errors
-/// Returns serialization, signing, transport or server rejection errors.
+/// Returns output-drain, serialization, signing, transport or server rejection errors.
 /// # Examples
 /// ```rust,no_run
 /// # async fn example(target: codetether_a2a_http::worker::completion::ReleaseTarget<'_>, outcome: codetether_a2a_worker_core::outcome::TaskOutcome) -> anyhow::Result<()> {
@@ -32,6 +32,10 @@ pub async fn release_handled_task(
     timeline: &mut task_timeline::TaskTimeline,
     task_progress: &Arc<Mutex<task_timeline::TaskProgressState>>,
 ) -> Result<()> {
+    timeline
+        .output_delivery()
+        .drain(std::time::Duration::from_secs(30))
+        .await?;
     timeline.emit_diagnostics();
     let diagnostics = timeline.diagnostics_json();
     timeline.checkpoint(task_timeline::TaskCheckpoint::Releasing);
