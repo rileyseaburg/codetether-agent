@@ -42,11 +42,8 @@ pub trait SessionFactory: 'static {
 /// ```
 pub struct Executor<S, F>(PhantomData<fn() -> (S, F)>);
 
-struct Native<'a, S, F> {
-    runtime: &'a WorkerTaskRuntime,
-    sessions: S,
-    forage: PhantomData<fn() -> F>,
-}
+mod native;
+use native::Native;
 
 impl<S: SessionFactory, F: Forage + 'static> crate::lifecycle::Executor for Executor<S, F> {
     async fn execute(
@@ -61,6 +58,7 @@ impl<S: SessionFactory, F: Forage + 'static> crate::lifecycle::Executor for Exec
         codetether_a2a_worker_core::task_driver::claimed::execute(
             &Native::<_, F> {
                 runtime,
+                run_id: provenance.run_id.clone().unwrap_or_default(),
                 sessions: S::sessions(runtime),
                 forage: PhantomData,
             },

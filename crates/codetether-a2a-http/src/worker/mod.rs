@@ -60,3 +60,6 @@ pub mod completion;
 
 /// Bus-aware callbacks feeding signed worker output requests.
 pub mod output_callback;
+
+mod output_target;
+mod output_request;

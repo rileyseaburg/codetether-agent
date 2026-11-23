@@ -10,20 +10,17 @@ use codetether_a2a_worker_core::events::sink as session_event_sink;
 /// # Arguments
 /// * `runtime` - Worker services retained by the event delivery callback.
 /// * `task_id` - Task that receives structured execution events.
+/// * `run_id` - Run ID returned by the successful claim.
 ///
 /// # Examples
 /// ```no_run
 /// # fn example(runtime: &codetether_native_worker::WorkerTaskRuntime) {
-/// codetether_native_worker::event_sink::install_task_event_sink(runtime, "task-id");
+/// codetether_native_worker::event_sink::install_task_event_sink(runtime, "task-id", "run-id");
 /// # }
 /// ```
-pub fn install_task_event_sink(runtime: &WorkerTaskRuntime, task_id: &str) {
+pub fn install_task_event_sink(runtime: &WorkerTaskRuntime, task_id: &str, run_id: &str) {
     session_event_sink::install_sink(Some(task_output::build_event_sink(
-        runtime.client.clone(),
-        runtime.server.clone(),
-        runtime.token.clone(),
-        runtime.worker_id.clone(),
-        task_id.to_string(),
+        output_target(runtime, task_id, run_id),
         runtime.bus.clone(),
     )));
 }
@@ -36,4 +33,19 @@ pub fn install_task_event_sink(runtime: &WorkerTaskRuntime, task_id: &str) {
 /// ```
 pub fn clear_task_event_sink() {
     session_event_sink::install_sink(None);
+}
+
+pub(crate) fn output_target(
+    runtime: &WorkerTaskRuntime,
+    task_id: &str,
+    run_id: &str,
+) -> codetether_a2a_http::worker::output::Target {
+    codetether_a2a_http::worker::output::Target {
+        client: runtime.client.clone(),
+        server: runtime.server.clone(),
+        token: runtime.token.clone(),
+        worker_id: runtime.worker_id.clone(),
+        task_id: task_id.into(),
+        run_id: run_id.into(),
+    }
 }

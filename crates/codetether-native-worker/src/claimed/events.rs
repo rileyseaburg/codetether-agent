@@ -12,16 +12,12 @@ impl<S: Sync, F> Events for Native<'_, S, F> {
     }
     fn output(&self, task_id: &str) -> Output {
         build_output_callback(
-            self.runtime.client.clone(),
-            self.runtime.server.clone(),
-            self.runtime.token.clone(),
-            self.runtime.worker_id.clone(),
-            task_id.to_string(),
+            crate::event_sink::output_target(self.runtime, task_id, &self.run_id),
             self.runtime.bus.clone(),
         )
     }
     fn install(&self, task_id: &str) {
-        install_task_event_sink(self.runtime, task_id);
+        install_task_event_sink(self.runtime, task_id, &self.run_id);
     }
     fn clear(&self) {
         clear_task_event_sink();
