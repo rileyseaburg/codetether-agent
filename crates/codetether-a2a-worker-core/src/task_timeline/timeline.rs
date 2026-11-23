@@ -6,6 +6,7 @@ use super::{CheckpointEntry, TaskCheckpoint, TaskProgressState};
 /// Tracks the timeline of a task through the processing pipeline.
 pub struct TaskTimeline {
     pub(super) task_id: String,
+    pub(super) run_id: Option<String>,
     pub(super) timeout_secs: u64,
     pub(super) start: Instant,
     #[allow(dead_code)]
@@ -24,6 +25,7 @@ impl TaskTimeline {
         }));
         Self {
             task_id: task_id.to_string(),
+            run_id: None,
             timeout_secs,
             start: Instant::now(),
             start_utc: chrono::Utc::now(),

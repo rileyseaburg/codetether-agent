@@ -42,6 +42,7 @@ pub async fn release_handled_task(
         target.worker_id,
         super::super::Payload {
             task_id,
+            run_id: timeline.run_id(),
             status: outcome.status,
             result: outcome.result,
             error: outcome.error,

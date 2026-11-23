@@ -20,6 +20,7 @@ mod entry;
 mod progress;
 mod timeline;
 mod timeline_helpers;
+mod timeline_run;
 
 pub use checkpoint::TaskCheckpoint;
 pub use entry::CheckpointEntry;

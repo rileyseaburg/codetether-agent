@@ -48,6 +48,7 @@ pub async fn claim_task(
     }
     let provider_keys = claim.provider_keys.clone();
     let claim_provenance = claim.into_provenance();
+    timeline.set_run_id(claim_provenance.run_id.clone());
     timeline.checkpoint_with_detail(
         task_timeline::TaskCheckpoint::Claimed,
         Some(format!(
