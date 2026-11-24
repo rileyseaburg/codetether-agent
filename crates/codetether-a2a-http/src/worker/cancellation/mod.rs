@@ -8,6 +8,8 @@ mod parse;
 mod request;
 pub use acknowledge::acknowledge;
 pub use request::Request;
+mod discovery;
+mod discovery_page;
 #[cfg(test)]
 mod malformed_tests;
 #[cfg(test)]
@@ -16,3 +18,11 @@ mod test_peer;
 mod tests;
 #[cfg(test)]
 mod transport_tests;
+pub use discovery::discover;
+#[cfg(test)]
+mod discovery_peer;
+#[cfg(test)]
+mod discovery_tests;
+
+#[cfg(test)]
+mod discovery_rejection_tests;

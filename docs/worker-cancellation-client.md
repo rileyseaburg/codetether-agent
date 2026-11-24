@@ -25,3 +25,18 @@ Claim responses now retain the optional server-issued `resume_attempt` alongside
 old generation, and legacy claims leave it unknown rather than assuming zero.
 This supplies the independent generation needed by cancellation discovery;
 it does not yet connect discovery to execution shutdown or acknowledgment.
+
+`discover` reads authenticated `GET /v1/worker/runs` pages and compares the
+matching task with the independently retained run and resume generation. It
+encodes cursors as query values, rejects repeated cursors and malformed pages,
+bounds each response to 2 MiB and each request to ten seconds, and caps searches
+at 1,024 pages. A failed or incomplete search is an error, not evidence that no
+cancellation exists. Status/JSON errors exclude response bodies from diagnostics.
+Local HTTP tests cover later-page discovery, bearer credentials, stale claims,
+repeated pages, missing cursors, and rejected or malformed responses.
+
+Remaining shutdown work must distinguish requesting process termination from
+observing it. The session control currently drops the execution future on
+cancellation; the process-tree guard sends a kill signal on drop but does not
+wait for descendants. Neither operation alone proves the stop condition needed
+by `acknowledge`.
