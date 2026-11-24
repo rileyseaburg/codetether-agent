@@ -35,3 +35,7 @@ mod timeline_checkpoints;
 mod timeline_time;
 
 mod timeline_output;
+
+#[cfg(test)]
+mod generation_tests;
+mod timeline_generation;

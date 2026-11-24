@@ -4,6 +4,8 @@ pub struct TaskProgressState {
     pub task_id: Option<String>,
     /// Server-issued run identity for lease renewal.
     pub run_id: Option<String>,
+    /// Claimed resume generation; never inferred for legacy servers.
+    pub resume_attempt: Option<u32>,
     #[serde(skip)]
     pub(super) heartbeat_sequence: std::sync::Arc<std::sync::atomic::AtomicU32>,
     pub current_checkpoint: Option<String>,
@@ -19,6 +21,7 @@ impl Default for TaskProgressState {
         Self {
             task_id: None,
             run_id: None,
+            resume_attempt: None,
             heartbeat_sequence: Default::default(),
             current_checkpoint: None,
             elapsed_secs: 0.0,
@@ -37,6 +40,7 @@ impl TaskProgressState {
     pub fn clear(&mut self) {
         self.task_id = None;
         self.run_id = None;
+        self.resume_attempt = None;
         self.heartbeat_sequence = Default::default();
         self.current_checkpoint = None;
         self.checkpoints_reached.clear();

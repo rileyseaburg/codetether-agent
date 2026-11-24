@@ -17,6 +17,7 @@ impl TaskTimeline {
     pub async fn sync_progress(&self) {
         let mut state = self.progress.lock().await;
         state.run_id = self.run_id.clone();
+        state.resume_attempt = self.resume_attempt;
         state.current_checkpoint = self.current.map(|c| c.as_str().to_string());
         state.elapsed_secs = self.elapsed_secs();
         state.remaining_secs = self.remaining_secs();

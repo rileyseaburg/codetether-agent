@@ -42,6 +42,7 @@ pub async fn claim(
         task_id: task.task_id,
         worker_id: "assigned".to_string(),
         run_id: None,
+        resume_attempt: None,
         attempt_id: None,
         tenant_id: None,
         user_id: None,

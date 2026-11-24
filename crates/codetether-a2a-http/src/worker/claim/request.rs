@@ -46,9 +46,9 @@ pub async fn claim_task(
     if let Some(timeout) = claim.task_timeout_seconds.map(|v| v.clamp(60, 604800)) {
         timeline.update_timeout_secs(timeout);
     }
+    timeline.set_run_generation(claim.run_id.clone(), claim.resume_attempt);
     let provider_keys = claim.provider_keys.clone();
     let claim_provenance = claim.into_provenance();
-    timeline.set_run_id(claim_provenance.run_id.clone());
     timeline.checkpoint_with_detail(
         task_timeline::TaskCheckpoint::Claimed,
         Some(format!(

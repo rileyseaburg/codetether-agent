@@ -15,6 +15,7 @@ impl TaskTimeline {
     /// ```
     pub fn set_run_id(&mut self, run_id: Option<String>) {
         self.run_id = run_id;
+        self.resume_attempt = None;
     }
 
     /// Return the claimed run identity used to fence completion requests.

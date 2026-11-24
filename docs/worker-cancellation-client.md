@@ -19,3 +19,9 @@ execution loop and that stop/drain boundary remains unfinished.
 Validation: three focused cancellation tests passed, including a local HTTP
 peer checking the exact request and conflict/error-body handling. Both public
 Rustdoc examples passed. New Rust files remain under the 50-line code limit.
+
+Claim responses now retain the optional server-issued `resume_attempt` alongside
+`run_id` in the task timeline and shared progress. Changing the run clears the
+old generation, and legacy claims leave it unknown rather than assuming zero.
+This supplies the independent generation needed by cancellation discovery;
+it does not yet connect discovery to execution shutdown or acknowledgment.

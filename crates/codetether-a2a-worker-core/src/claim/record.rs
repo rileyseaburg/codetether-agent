@@ -7,6 +7,9 @@ pub struct TaskClaimResponse {
     pub task_id: String,
     pub worker_id: String,
     pub run_id: Option<String>,
+    /// Server-issued resume generation; absent for legacy claims.
+    #[serde(default)]
+    pub resume_attempt: Option<u32>,
     pub attempt_id: Option<String>,
     pub tenant_id: Option<String>,
     pub user_id: Option<String>,
