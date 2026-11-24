@@ -40,3 +40,12 @@ observing it. The session control currently drops the execution future on
 cancellation; the process-tree guard sends a kill signal on drop but does not
 wait for descendants. Neither operation alone proves the stop condition needed
 by `acknowledge`.
+
+The process-tree crate now exposes Unix `Guard::terminate_and_wait`. It checks
+that the supplied child matches the guard and has its own configured process
+group, sends termination, reaps the child and waits for the group to disappear.
+Signal/probe/wait failures and timeout remain errors; only confirmed disappearance
+disarms the guard. This is not wired into worker acknowledgment yet and does not
+cover descendants that deliberately escape the group or non-Unix platforms.
+The worker still needs a containment and cleanup boundary encompassing every
+owned execution before acknowledging cancellation.

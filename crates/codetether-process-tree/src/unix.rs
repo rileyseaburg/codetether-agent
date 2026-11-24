@@ -44,3 +44,6 @@ pub(super) fn configure(command: &mut Command) {
         });
     }
 }
+
+#[path = "unix_shutdown.rs"]
+pub(crate) mod shutdown;

@@ -79,3 +79,10 @@ impl Drop for Guard {
         }
     }
 }
+
+#[cfg(unix)]
+mod shutdown;
+#[cfg(all(test, unix))]
+mod shutdown_tests;
+#[cfg(all(test, unix))]
+mod shutdown_wait_tests;

@@ -7,7 +7,7 @@ license = "MIT"
 description = "Cross-platform ownership of cancellable subprocess trees"
 
 [dependencies]
-tokio = { version = "1", features = ["process"] }
+tokio = { version = "1", features = ["process", "time"] }
 tracing = "0.1"
 
 [target.'cfg(unix)'.dependencies]
