@@ -5,6 +5,20 @@
 use super::summarize_response_body;
 use anyhow::Result;
 use codetether_a2a_worker_core::{claim::TaskClaimResponse, task_timeline};
+mod accepted;
+mod cancellation;
+#[cfg(test)]
+mod cancellation_boundary_tests;
+#[cfg(test)]
+mod cancellation_cases;
+#[cfg(test)]
+mod cancellation_drain_tests;
+#[cfg(test)]
+mod cancellation_peer;
+#[cfg(test)]
+mod cancellation_tests;
+#[cfg(test)]
+mod cancellation_wire;
 mod record;
 mod rejected;
 mod request;

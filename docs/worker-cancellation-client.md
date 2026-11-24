@@ -18,8 +18,28 @@ dependencies were added.
 This helper does not stop execution. The lifecycle caller must first stop the
 matching execution and children, prevent further effects, and drain accepted
 output. It must not infer termination from a heartbeat error or send an
-acknowledgment just because it discovered a request. Wiring discovery into the
-execution loop and that stop/drain boundary remains unfinished.
+acknowledgment just because it discovered a request. Polling during execution
+and the process stop/drain boundary remain unfinished.
+
+The shared HTTP claim path now checks cancellation after receiving a matching
+task/worker claim and before returning execution authority. Claims containing a
+run and resume generation use authenticated discovery with a ten-second total
+deadline. A pending request closes and drains output admission before submitting
+the bound acknowledgment. Only a confirmed cancellation returns `None`, which
+causes the shared task driver to skip execution and ordinary release. Discovery,
+drain, and acknowledgment errors propagate without admitting execution.
+
+This pre-start path is safe only because the task executor has not started; it
+does not establish that an already-running process has stopped. Claims lacking
+the native run/generation fields retain legacy handling without inventing a
+generation. A cancellation arriving after this check still needs the unfinished
+in-flight lifecycle integration.
+
+Pre-start validation: all twelve focused worker tests passed, covering normal
+admission, confirmed cancellation, discovery failure, rejected/malformed ACKs,
+foreign claim identities, legacy generations and output-drain failure. Strict
+Clippy still reports existing findings in unchanged code; none target the new
+claim cancellation implementation.
 
 Validation: seven focused cancellation tests passed, including local HTTP
 peers checking the exact request, conflict/error-body handling, discovery,
@@ -33,7 +53,7 @@ Claim responses now retain the optional server-issued `resume_attempt` alongside
 `run_id` in the task timeline and shared progress. Changing the run clears the
 old generation, and legacy claims leave it unknown rather than assuming zero.
 This supplies the independent generation needed by cancellation discovery;
-it does not yet connect discovery to execution shutdown or acknowledgment.
+it does not by itself connect discovery to in-flight execution shutdown.
 
 `discover` reads authenticated `GET /v1/worker/runs` pages and compares the
 matching task with the independently retained run and resume generation. It

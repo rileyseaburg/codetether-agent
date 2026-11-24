@@ -11,9 +11,9 @@ use super::*;
 /// * `task_id` - Task being claimed.
 /// * `timeline` - Progress timeline updated at request, rejection and acceptance.
 /// # Returns
-/// Claim data on success, or `None` for a rejected HTTP response.
+/// Claim data on success, or `None` for rejection or confirmed pre-start cancellation.
 /// # Errors
-/// Returns signing, transport, or successful-response decoding errors.
+/// Returns signing, transport, decoding, or cancellation reconciliation errors.
 /// # Examples
 /// ```rust,no_run
 /// # async fn example() -> anyhow::Result<()> {
@@ -22,7 +22,6 @@ use super::*;
 /// let claimed = claim_task(&reqwest::Client::new(), "http://localhost:8001", &None, "worker", "agent", "task", &mut timeline).await?;
 /// # Ok(()) }
 /// ```
-
 pub async fn claim_task(
     client: &reqwest::Client,
     server: &str,
@@ -43,22 +42,18 @@ pub async fn claim_task(
         return super::rejected::reject(task_id, response, timeline).await;
     }
     let claim = response.json::<TaskClaimResponse>().await?;
+    anyhow::ensure!(
+        claim.task_id == task_id && claim.worker_id == worker_id,
+        "Claim identity mismatch"
+    );
     if let Some(timeout) = claim.task_timeout_seconds.map(|v| v.clamp(60, 604800)) {
         timeline.update_timeout_secs(timeout);
     }
     timeline.set_run_generation(claim.run_id.clone(), claim.resume_attempt);
-    let provider_keys = claim.provider_keys.clone();
-    let claim_provenance = claim.into_provenance();
-    timeline.checkpoint_with_detail(
-        task_timeline::TaskCheckpoint::Claimed,
-        Some(format!(
-            "run_id={:?} attempt_id={:?}",
-            claim_provenance.run_id, claim_provenance.attempt_id
-        )),
-    );
-    tracing::info!(target: "codetether_agent::a2a::worker::task_claim", task_id, run_id = ?claim_provenance.run_id, attempt_id = ?claim_provenance.attempt_id, "Claimed task");
-    Ok(Some(ClaimedTaskData {
-        claim_provenance,
-        provider_keys,
-    }))
+    if super::cancellation::before_start(client, server, token, worker_id, task_id, timeline)
+        .await?
+    {
+        return Ok(None);
+    }
+    Ok(Some(super::accepted::record(claim, task_id, timeline)))
 }
