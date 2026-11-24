@@ -63,3 +63,6 @@ pub mod output_callback;
 
 mod output_target;
 mod output_request;
+
+/// Bound cancellation discovery and explicit execution-stop acknowledgments.
+pub mod cancellation;
