@@ -7,8 +7,13 @@ stale generations are rejected. The resulting request retains no credentials.
 
 `acknowledge` submits only the task, run and cancellation request ID to
 `POST /v1/worker/tasks/cancellation-ack`. It uses the existing worker bearer
-credential and configured proof signing, requires HTTP 200, and excludes server
-error bodies from diagnostics. No dependencies were added.
+credential and configured proof signing, requires HTTP 200 and a JSON receipt
+with the exact task/run IDs and `status: "cancelled"`, and excludes server
+error bodies from diagnostics. The request has a ten-second deadline; receipt
+reads are limited to 16 KiB, including responses without a content length.
+Empty, malformed, mismatched, non-cancelled, or oversized success responses do
+not confirm acknowledgment. Additional receipt fields are permitted. No
+dependencies were added.
 
 This helper does not stop execution. The lifecycle caller must first stop the
 matching execution and children, prevent further effects, and drain accepted
@@ -16,9 +21,13 @@ output. It must not infer termination from a heartbeat error or send an
 acknowledgment just because it discovered a request. Wiring discovery into the
 execution loop and that stop/drain boundary remains unfinished.
 
-Validation: three focused cancellation tests passed, including a local HTTP
-peer checking the exact request and conflict/error-body handling. Both public
-Rustdoc examples passed. New Rust files remain under the 50-line code limit.
+Validation: seven focused cancellation tests passed, including local HTTP
+peers checking the exact request, conflict/error-body handling, discovery,
+and rejection of invalid success receipts. New Rust files remain under the
+50-line code limit. All three cancellation Rustdoc examples passed. Strict
+crate Clippy remains blocked by existing diagnostics outside this module
+(including doc-comment spacing, needless borrows, and argument counts); it
+reported no cancellation-module diagnostics.
 
 Claim responses now retain the optional server-issued `resume_attempt` alongside
 `run_id` in the task timeline and shared progress. Changing the run clears the

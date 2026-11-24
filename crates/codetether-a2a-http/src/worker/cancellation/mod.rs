@@ -5,6 +5,9 @@
 //! all accepted output has drained. Discovery alone never authorizes an ack.
 mod acknowledge;
 mod parse;
+mod receipt;
+#[cfg(test)]
+mod receipt_tests;
 mod request;
 pub use acknowledge::acknowledge;
 pub use request::Request;

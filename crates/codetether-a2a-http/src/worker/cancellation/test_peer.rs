@@ -1,6 +1,12 @@
 //! One-request local peer for cancellation transport tests.
 use std::io::{Read, Write};
 pub(super) fn start() -> (String, std::thread::JoinHandle<String>) {
+    respond("409 Conflict", "sensitive-key".into())
+}
+pub(super) fn respond(
+    status: &'static str,
+    body: String,
+) -> (String, std::thread::JoinHandle<String>) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let server = format!("http://{}", listener.local_addr().unwrap());
     let peer = std::thread::spawn(move || {
@@ -29,7 +35,12 @@ pub(super) fn start() -> (String, std::thread::JoinHandle<String>) {
                 }
             }
         }
-        socket.write_all(b"HTTP/1.1 409 Conflict\r\nContent-Length: 13\r\nConnection: close\r\n\r\nsensitive-key").unwrap();
+        write!(
+            socket,
+            "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
         String::from_utf8(bytes).unwrap()
     });
     (server, peer)
