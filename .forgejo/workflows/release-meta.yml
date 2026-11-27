@@ -8,8 +8,9 @@ jobs:
   meta:
     # Reading Cargo.toml must not block every platform behind the macOS queue.
     runs-on: codetether-release-proxmox
-    # Cold LXC preparation consumed 9m44s of a 10-minute budget in run #101.
-    timeout-minutes: 15
+    # Runs #138 and #141 exhausted 15 minutes before checkout during cold LXC
+    # preparation. Include that setup time without changing downstream gates.
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
