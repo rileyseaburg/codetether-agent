@@ -20,11 +20,11 @@ pub fn value() -> Value {
                 "task_add", "task_status", "list"
             ]},
             "id": {"type": "string"},
-            "content": {"type": "string"},
+            "content": {"type": "string", "description": "Saved requirement. For software changes, record the outcome, scope, Given/When/Then acceptance scenarios, assumptions, and validation plan before implementation. Preserve original criteria; use a distinct task for revised scope."},
             "parent_id": {"type": "string"},
             "status": {"type": "string",
                 "enum": ["pending", "in_progress", "done", "blocked", "cancelled"]},
-            "note": {"type": "string"}
+            "note": {"type": "string", "description": "Required for done: concrete evidence addressing the saved task, with source paths/tool results and validation limits. An independent verifier must pass before the status changes."}
         },
         "required": ["action"]
     })

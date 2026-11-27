@@ -10,6 +10,9 @@ description = "Verifier model selection, verdicts and execution observations"
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
 codetether-config = { path = "../codetether-config", version = "0.1.0" }
+codetether-review-progress = { path = "../codetether-review-progress", version = "0.1.0" }
+codetether-tool-progress = { path = "../codetether-tool-progress", version = "0.1.0" }
+serde_json = "1"
 parking_lot = "0.12"
 serde = { version = "1", features = ["derive"] }
 tracing = "0.1"

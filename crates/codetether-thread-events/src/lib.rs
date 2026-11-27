@@ -19,6 +19,7 @@ mod session;
 mod time;
 mod tool;
 mod tool_close;
+mod tool_completed;
 mod tool_events;
 mod tool_item;
 mod tool_metadata;

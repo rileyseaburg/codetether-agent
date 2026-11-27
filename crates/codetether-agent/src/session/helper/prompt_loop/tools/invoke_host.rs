@@ -16,6 +16,7 @@ impl codetether_prompt_loop::tool_driver::invocation::Host for Runner<'_> {
         )
     }
     async fn before_tool(&mut self) -> anyhow::Result<Instant> {
+        crate::session::runtime::boundary::ensure_running(&self.inner.session.id).await?;
         crate::session::helper::persist::before_tool(self.inner.session).await
     }
     async fn gate(&self, call: &Call, input: Value) -> ApprovalGate {

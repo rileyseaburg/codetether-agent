@@ -6,7 +6,9 @@
 mod ask;
 mod capability;
 mod frontend;
+mod replies;
 mod store;
 pub use ask::ask;
 pub use capability::{available, scope};
 pub use frontend::{act, dismiss, pending};
+pub use replies::{Reply, take_replies};

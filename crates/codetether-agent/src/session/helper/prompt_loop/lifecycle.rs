@@ -19,7 +19,15 @@ pub(crate) async fn run(runner: &mut Runner<'_>) -> Result<SessionResult> {
     let mut control =
         crate::session::runtime::execution_scope::ExecutionScope::open(&runner.inner.session.id)?;
     let leases = super::super::workspace_coordination::LeaseTurn::open(&runner.inner.lease_owner);
-    let result = control.run(steps::run(runner)).await;
+    let commands = std::sync::Arc::clone(&runner.inner.session.commands);
+    let guard = codetether_command_session::CommandTurn::new(commands);
+    let result = control
+        .run(async {
+            let result = steps::run(runner).await;
+            guard.disarm();
+            result
+        })
+        .await;
     leases.close().await;
     result
 }

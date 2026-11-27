@@ -5,6 +5,13 @@ pub(super) fn digest(text: &str) -> String {
 }
 pub(super) fn signature(tool: &str, input: &serde_json::Value) -> String {
     let (tool, mut input) = codetether_edit_policy::normalize_tool_call_for_execution(tool, input);
+    // These operations have no caller-selectable read scope. Extra arguments
+    // must not turn identical bookkeeping reads into fresh evidence.
+    if tool == "get_goal" {
+        input = serde_json::json!({});
+    } else if tool == "session_task" && input["action"].as_str() == Some("list") {
+        input = serde_json::json!({"action": "list"});
+    }
     if let Some(map) = input.as_object_mut() {
         for key in ["__ct_session_id", "approval_id", "justification"] {
             map.remove(key);

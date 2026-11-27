@@ -2,13 +2,15 @@
 //!
 //! [plan] preserves exclusive barriers between contiguous read-only groups.
 //! [try_execute] prepares and saves through [Host], runs tools through the
-//! execution host, then records [Output] values in their original call order.
+//! execution host, then checkpoints each [Output] as it completes. Tool call IDs
+//! correlate results even when sibling reads complete out of order.
 mod eligibility;
 mod host;
 mod job;
 mod plan;
 mod prepare;
 mod record;
+mod record_output;
 mod result;
 mod run;
 mod single;

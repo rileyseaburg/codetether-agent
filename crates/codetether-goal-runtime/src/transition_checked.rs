@@ -10,7 +10,8 @@ use codetether_goal_core::{Goal, GoalStatus, GoalStatusChecked, TaskEvent};
 /// # Arguments
 /// `session` selects the journal; `expected` is the prior goal; `status` is requested.
 /// # Returns
-/// Returns whether the same goal accepted this exact update without answer review.
+/// Returns whether the same goal accepted this exact update without answer review
+/// or, for completion, pending independent task reviews.
 /// # Errors
 /// Journal resolution, folding or event append fails.
 /// # Examples
@@ -26,6 +27,9 @@ pub async fn set_status_if_current<H: Journal>(
     status: GoalStatus,
 ) -> Result<bool> {
     let (log, now) = current::<H>(session).await?;
+    if status == GoalStatus::Complete && now.has_pending_reviews() {
+        return Ok(false);
+    }
     let at = Utc::now();
     log.append(&TaskEvent::GoalStatusChecked(GoalStatusChecked {
         at,
@@ -36,6 +40,7 @@ pub async fn set_status_if_current<H: Journal>(
     .await?;
     let (_, state) = current::<H>(session).await?;
     Ok(state.answer_review.is_none()
+        && (status != GoalStatus::Complete || !state.has_pending_reviews())
         && state.goal.is_some_and(|goal| {
             goal.id == expected.id && goal.last_updated_at == at && goal.status == status
         }))

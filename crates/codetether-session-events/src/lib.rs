@@ -7,6 +7,7 @@ mod compaction_failure;
 mod compaction_outcome;
 mod compaction_start;
 mod durable;
+mod verifier_progress;
 mod event;
 mod result;
 mod strategy;

@@ -18,6 +18,20 @@ pub fn system_prompt(workspace: &Path, model: &str, claimed: GoalStatus) -> Stri
     crate::system_prompt(workspace, model, claimed, verifier_base)
 }
 
+/// Build the explicitly selected receipt-aware policy without the legacy charter.
+/// # Arguments
+/// `workspace` and `model` retain the same runtime restrictions as fresh review.
+/// # Returns
+/// The runtime base and matching versioned coverage charter.
+/// # Examples
+/// `receipt_prompt(workspace, model)` is used only for opt-in shadow review.
+pub fn receipt_prompt(workspace: &Path, model: &str) -> String {
+    let charter = crate::incremental::CHARTER;
+    let base = verifier_base("goal-verifier", Some("Independent receipt-aware verifier"),
+        workspace, model, charter, false, false);
+    format!("{base}\n\n{charter}")
+}
+
 fn verifier_base(
     id: &str,
     specialty: Option<&str>,

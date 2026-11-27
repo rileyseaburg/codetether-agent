@@ -30,7 +30,7 @@ pub async fn execute_prompt_with_resume<S: crate::RunSession>(
     loop {
         let before = session.message_count();
         let result = session.prompt(&prompt_text).await?;
-        if !codetether_step_limit::was_budget_exhausted() {
+        if !result.budget_exhausted {
             codetether_run_checkpoint::storage::clear(session).await?;
             return Ok(result);
         }

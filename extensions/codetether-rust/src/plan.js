@@ -7,7 +7,7 @@ function plan(action, cwd, config) {
   if (!cwd) throw new Error('Select a Cargo workspace folder first.');
   const args = ['rust', '--cwd', cwd];
   if (!action.startsWith('cache-')) args.push('--toolchain', config.toolchain || 'stable');
-  if (['build', 'run', 'test', 'check'].includes(action)) {
+  if (['build', 'run', 'test'].includes(action)) {
     if (config.package) args.push('--package', config.package);
     if (config.bin) args.push('--bin', config.bin);
   }

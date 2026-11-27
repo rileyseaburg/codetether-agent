@@ -10,6 +10,7 @@ mod patch;
 mod thread;
 mod thread_approval;
 mod thread_command;
+mod thread_completion;
 mod thread_patch;
 mod thread_tool;
 mod tool;

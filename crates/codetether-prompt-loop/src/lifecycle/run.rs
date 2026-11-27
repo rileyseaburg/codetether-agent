@@ -41,8 +41,7 @@ pub async fn run(host: &mut impl Host) -> anyhow::Result<SessionResult> {
             StepFlow::Continue => {}
         }
     };
-    if !budget_exhausted {
-        host.clear_budget();
-    }
-    host.finish().await
+    let mut result = host.finish().await?;
+    result.budget_exhausted = budget_exhausted;
+    Ok(result)
 }

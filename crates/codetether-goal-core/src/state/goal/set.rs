@@ -18,6 +18,7 @@ pub(super) fn apply(
         id.into()
     };
     state.goal_owner = None;
+    state.usage.register_goal(&id);
     state.goal = Some(Goal {
         id,
         objective: objective.into(),

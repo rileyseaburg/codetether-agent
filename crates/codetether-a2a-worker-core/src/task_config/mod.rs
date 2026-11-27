@@ -4,6 +4,7 @@
 //! policy consume the same parsers; heartbeat configuration reads environment
 //! overrides without starting runtime work.
 use crate::model_ref_to_provider_model;
+pub mod board_context;
 mod metadata_lookup;
 pub use metadata_lookup::metadata_lookup;
 mod metadata_flags;

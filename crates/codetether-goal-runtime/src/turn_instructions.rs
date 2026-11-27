@@ -1,11 +1,12 @@
-//! Mandatory goal-maintenance instructions for normal and delegated agents.
+//! Shared goal-maintenance and BDD/TDD instructions for normal and delegated agents.
 //!
-//! [`append`] adds the shared turn-boundary contract without creating goals,
+//! [`append`] adds the turn-boundary and software-delivery contracts without creating goals,
 //! changing budgets, or mutating the session task log.
 
 const INSTRUCTIONS: &str = include_str!("turn_instructions.md");
+const DEVELOPMENT: &str = include_str!("development_instructions.md");
 
-/// Append the goal-maintenance contract once to an existing system prompt.
+/// Append the goal-maintenance and software-delivery contracts once to a prompt.
 ///
 /// # Arguments
 ///
@@ -28,6 +29,10 @@ pub fn append(mut prompt: String) -> String {
     if !prompt.contains(INSTRUCTIONS.trim()) {
         prompt.push_str("\n\n");
         prompt.push_str(INSTRUCTIONS);
+    }
+    if !prompt.contains(DEVELOPMENT.trim()) {
+        prompt.push_str("\n\n");
+        prompt.push_str(DEVELOPMENT);
     }
     prompt
 }

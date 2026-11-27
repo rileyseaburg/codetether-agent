@@ -78,6 +78,8 @@ pub enum TaskEvent {
     },
     /// Applies a lifecycle, accounting, or continuation update to the goal.
     GoalRuntime(GoalRuntimeUpdate),
+    /// Atomically records an owner-issued usage charge and its deduplication key.
+    GoalUsage(crate::usage::UsageObservation),
     /// Records parent ownership; stale goal identities are ignored on replay.
     GoalAssigned(super::GoalAssignment),
     /// Apply a delayed lifecycle decision only to its original goal revision.
@@ -132,6 +134,8 @@ pub enum TaskEvent {
         #[serde(default)]
         note: Option<String>,
     },
+    /// Versioned independent review; a valid PASS atomically completes its task.
+    TaskReview(crate::review::ReviewEvent),
     /// Records counters that triggered an alignment warning.
     DriftDetected(DriftDetected),
 }

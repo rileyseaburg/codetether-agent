@@ -29,4 +29,6 @@ pub struct Run<'a, T> {
     pub id: String,
     /// Workspace enforced for tool calls.
     pub workspace: PathBuf,
+    /// Redacted execution metadata; cannot authorize completion or select a model.
+    pub progress: codetether_verifier_state::observation::ProgressReporter,
 }

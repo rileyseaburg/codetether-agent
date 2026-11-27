@@ -29,8 +29,8 @@ pub(super) async fn usage(
     runner: &mut Runner<'_>,
     response: &CompletionResponse,
     elapsed: std::time::Duration,
-) {
-    usage::record(runner, response, elapsed).await;
+) -> anyhow::Result<()> {
+    usage::record(runner, response, elapsed).await
 }
 
 /// Normalizes textual or router-formatted tool calls in a completion.

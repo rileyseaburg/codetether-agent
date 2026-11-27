@@ -55,5 +55,29 @@ bypasses saved profiles at runtime; importing does not change your environment.
 Declaring an issuer does not make Vault trust it. A Vault administrator must
 configure issuer/signing keys, audiences, role bindings and policies separately.
 Import never changes the IdP, Vault deployment or SPIFFE trust domain.
+Local SPIRE workload agent: use 'codetether vault spiffe doctor' (read-only
+diagnostics) or 'codetether vault spiffe setup' (guided walkthrough to start,
+recover after reboot, or enable systemd --user auto-start; no script needed).
 Full examples for all three methods: docs/customer_identity.md
+"#;
+
+pub(crate) const SPIFFE: &str = r#"Local SPIRE Workload API inspection, diagnostics, and guided setup:
+  codetether vault spiffe          Inspect live SPIRE identity and server bundle sync (JSON)
+  codetether vault spiffe doctor   Read-only check of socket, spire-agent, kubectl, port-forward, and Vault profile
+  codetether vault spiffe setup    Interactive walkthrough to start/recover the local SPIRE agent (no separate script needed)
+
+Default socket discovery order (when --socket / SPIFFE_ENDPOINT_SOCKET is omitted):
+  1. /spiffe-workload-api/spire-agent.sock
+  2. /tmp/spire-agent/public/spire-agent.sock
+  3. /run/spire/sockets/agent.sock
+  4. $HOME/.local/state/codetether/spire-federated/agent.sock
+
+Common recovery (for example after a host reboot):
+  If 'vault spiffe' or 'vault status' fails with 'Connection refused' on an existing
+  agent.sock, the socket is stale because the local spire-agent is not running.
+  Run 'codetether vault spiffe setup' to walk through bundle sync, port-forward,
+  agent startup (in-memory join token over stdin, never argv or disk), and optional
+  systemd --user persistence across reboots. Use '--yes' for non-interactive recovery.
+
+Docs: docs/vault_spiffe.md
 "#;

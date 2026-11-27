@@ -9,6 +9,7 @@ pub(super) async fn run<H: Host>(
     workspace: &Path,
     request: &VerificationRequest,
     ticket: &mut Ticket,
+    coverage: Option<&crate::incremental::PreparedReview>,
 ) -> anyhow::Result<String> {
     let requested = resolve_verifier_model(worker_model).await?;
     ticket.requested(requested.clone());
@@ -19,8 +20,8 @@ pub(super) async fn run<H: Host>(
     let id = ticket.id().to_string();
     tracing::info!(verifier = %id, provider = %provider.name(), model = %resolved,
         requested_model = %requested, claimed = request.claimed.as_str(), "Starting goal verifier");
-    let system = H::system_prompt(workspace, &model, request.claimed);
-    let user = crate::user_prompt(request);
+    let (system, user) = super::prompts::build::<H>(workspace, &model, request, coverage)?;
+    ticket.progress().stage(codetether_verifier_state::observation::ReviewStage::ReviewStarted);
     match H::execute(Run {
         provider,
         model: &model,
@@ -32,6 +33,7 @@ pub(super) async fn run<H: Host>(
         timeout_secs: 600,
         id,
         workspace: workspace.to_path_buf(),
+        progress: ticket.progress(),
     })
     .await?
     {

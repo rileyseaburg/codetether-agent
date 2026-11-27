@@ -51,7 +51,7 @@ mod tests;
 pub fn rejections_since_reset(log: &[VerdictRecord], goal_id: &str) -> usize {
     log.iter()
         .rev()
-        .filter(|r| r.goal_id == goal_id)
+        .filter(|r| r.goal_id == goal_id && r.claimed != "blocked_observation")
         .take_while(|r| !r.passed && !r.escalated)
         .filter(|r| !r.unavailable)
         .count()

@@ -46,8 +46,18 @@ pub(super) async fn collect<R: BufRead, W: Write>(
         let pin = |s: &str| if s.is_empty() { None } else { Some(s.to_owned()) };
         let domain_pin = pin(&domain);
         let id_pin = pin(&id);
-        let report = tokio::time::timeout(std::time::Duration::from_secs(15),
-            spiffe::inspect(&source, &audience, domain_pin.as_deref(), id_pin.as_deref())).await??;
+        let report = tokio::time::timeout(
+            std::time::Duration::from_secs(15),
+            spiffe::inspect(&source, &audience, domain_pin.as_deref(), id_pin.as_deref()),
+        )
+        .await?
+        .map_err(|err| {
+            if crate::spiffe_diag::is_spire_socket_error(&err) {
+                err.context("Local SPIRE agent is not reachable. Run 'codetether vault spiffe setup' to start/recover it, then retry 'codetether vault identity setup'.")
+            } else {
+                err
+            }
+        })?;
         ensure!(!matches!(source, SpiffeSource::Socket(_)) || report.bundle_synced,
             "SPIRE bundle synchronization required");
         ui.say(&format!("Observed identity: {} (bundle_synced={}). This does not prove Vault access.", report.spiffe_id, report.bundle_synced))?;

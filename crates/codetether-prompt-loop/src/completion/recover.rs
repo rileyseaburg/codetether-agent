@@ -27,18 +27,19 @@ pub async fn recover(
         host.attempt().derived = derived;
         return Ok(true);
     }
-    if let Some(seconds) = super::retry_after::seconds(error) {
-        tracing::debug!(backoff_secs = seconds, "Provider requested a delayed retry");
-        super::interlude::wait(host, seconds).await;
-        return Ok(true);
-    }
+    let delay = super::retry_after::seconds(error);
     if host.attempt().upstream_retries >= 3
-        || !codetether_provider_policy::is_retryable_upstream_error(error)
+        || (delay.is_none() && !codetether_provider_policy::is_retryable_upstream_error(error))
     {
         return Ok(false);
     }
     host.failed();
     host.attempt().upstream_retries += 1;
+    if let Some(seconds) = delay {
+        tracing::debug!(backoff_secs = seconds, "Provider requested a delayed retry");
+        super::interlude::wait(host, seconds).await;
+        return Ok(true);
+    }
     let seconds = 1u64 << (host.attempt().upstream_retries - 1).min(2);
     let retry = host.attempt().upstream_retries;
     tracing::warn!(error = %error, retry = retry,

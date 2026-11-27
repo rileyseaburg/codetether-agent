@@ -15,6 +15,7 @@ impl TaskState {
             TaskEvent::GoalSet { .. } => declaration::apply(self, event),
             TaskEvent::GoalAssigned(owner) => assignment::apply(self, owner),
             TaskEvent::GoalRuntime(update) => goal::runtime(self, update),
+            TaskEvent::GoalUsage(charge) => self.apply_usage(charge),
             TaskEvent::GoalStatusChecked(update) => checked::apply(self, update),
             TaskEvent::AnswerReview(update) => super::answer_review::apply(self, update),
             TaskEvent::GoalReaffirmed(note) => goal::reaffirm(self, note.at),
@@ -30,12 +31,15 @@ impl TaskState {
                 ..
             } => {
                 task::add(self, id, content, parent_id);
+                crate::review::advance(self, id);
             }
             TaskEvent::TaskStatus {
                 id, status, note, ..
             } => {
                 task::status(self, id, status, note);
+                crate::review::advance(self, id);
             }
+            TaskEvent::TaskReview(event) => crate::review::apply(self, event),
             TaskEvent::DriftDetected(_) => {}
             TaskEvent::GoalEdited(edit) => goal::edit(self, edit),
         }

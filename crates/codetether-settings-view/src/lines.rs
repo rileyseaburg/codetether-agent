@@ -22,9 +22,17 @@ use super::{access_mode_line::access_mode_line, setting_line::setting_line};
 /// assert!(!codetether_settings_view::settings_lines(view).is_empty());
 /// ```
 pub fn settings_lines(s: SettingsView) -> Vec<Line<'static>> {
-    let idx = s.selected_settings_index;
+    let goal_selected = s.selected_settings_index == 0;
+    let idx = s.selected_settings_index.wrapping_sub(1);
     let mut lines = vec![
         Line::from("Settings"),
+        Line::from(""),
+        super::value_line::value_line(
+            "Session goal",
+            "Inspect / change status".into(),
+            goal_selected,
+        ),
+        Line::from("  View blocker evidence; confirm Resume, Pause or completion override."),
         Line::from(""),
         setting_line("Edit auto-apply", s.auto_apply_edits, idx == 0),
         Line::from("  Automatically confirms pending edit/multiedit previews in the TUI."),
@@ -46,7 +54,7 @@ pub fn settings_lines(s: SettingsView) -> Vec<Line<'static>> {
     lines.extend([
         Line::from("Controls:"),
         Line::from("  - Up / Down selects a setting"),
-        Line::from("  - Enter toggles or cycles the selected setting"),
+        Line::from("  - Enter opens, toggles or cycles the selected setting"),
         Line::from("  - Esc returns to chat"),
     ]);
     lines

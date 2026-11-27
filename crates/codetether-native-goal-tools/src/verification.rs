@@ -1,6 +1,7 @@
 //! Native provider, agent and workspace composition for independent review.
 use codetether_goal_verification::{ReviewExecution, VerificationRequest};
 use std::path::Path;
+pub use crate::verification_shadow::review_task_shadow;
 /// Shared verifier runtime using native providers and application tools T.
 /// # Examples
 /// ```

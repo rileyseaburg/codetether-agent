@@ -28,6 +28,10 @@ impl codetether_prompt_loop::tool_publication::Host for Runner<'_> {
         super::feedback::append(self.inner.session, call_id, feedback);
     }
     async fn persist(&mut self) -> anyhow::Result<()> {
+        for reply in codetether_question::runtime::take_replies(&self.inner.session.id) {
+            super::feedback::hold_question(self.inner.session, &reply).await?;
+            super::feedback::append_question(self.inner.session, reply);
+        }
         super::super::super::super::persist::after_tool(self.inner.session).await
     }
     fn record_codesearch(&mut self, missed: bool) {

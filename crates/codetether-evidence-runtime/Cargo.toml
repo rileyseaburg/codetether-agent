@@ -7,6 +7,7 @@ license = "MIT"
 description = "Evidence prompt orchestration, belief synchronization and final gating"
 
 [dependencies]
+codetether-goal-core = { path = "../codetether-goal-core", version = "0.1.0" }
 chrono = "0.4"
 codetether-cognition-core = { path = "../codetether-cognition-core", version = "0.1.0" }
 codetether-evidence-core = { path = "../codetether-evidence-core", version = "0.1.0" }

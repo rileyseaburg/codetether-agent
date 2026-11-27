@@ -2,8 +2,8 @@
 //!
 //! [execute_prompt_with_resume] runs the initial prompt and up to the configured
 //! number of resume attempts. The event variant loads providers once first.
-//! [RunSession] supplies native prompt execution while checkpoint storage and
-//! thread-local budget state retain their existing shared owners.
+//! [RunSession] supplies native prompt execution and checkpoint storage.
+//! Budget outcomes remain explicit in each session result.
 mod checkpoint;
 mod events;
 mod host;

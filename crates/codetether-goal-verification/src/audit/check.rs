@@ -1,14 +1,14 @@
 //! Attempt-capped, audited verification step for `update_goal`.
 //!
 //! Wraps [`crate::verify_transition`] with two guarantees: every verdict is
-//! appended to the session's verdict log, and once a goal hits the
-//! rejection cap the verifier stops running and the goal is paused for the
-//! user instead of accepting more re-submissions.
+//! appended to the session's verdict log, and completion claims reaching the
+//! rejection cap pause for user review. Blocked claims use the runtime turn
+//! audit instead; rejected blocked claims must not become automatic pauses.
 
 use super::Host;
 use crate::VerdictRecord;
 use crate::attempt_cap::{max_attempts, rejections_since_reset};
-use crate::{Verdict, VerificationRequest, VerifierAgent, verify_with_identity};
+use crate::{Verdict, VerificationRequest, VerifierAgent};
 use anyhow::Result;
 use codetether_goal_core::Goal;
 use codetether_tool_core::ToolResult;
@@ -39,18 +39,30 @@ pub async fn check<H: Host>(
 ) -> Result<Option<ToolResult>> {
     let claimed = request.claimed.as_str();
     let cap = max_attempts();
-    if rejections_since_reset(&H::read(session).await?, &goal.id) >= cap {
+    if request.claimed != codetether_goal_core::GoalStatus::Blocked
+        && rejections_since_reset(&H::read(session).await?, &goal.id) >= cap
+    {
         let refusal = super::escalate::escalate::<H>(session, goal, claimed, cap).await?;
         return Ok(Some(refusal));
     }
-    let (verdict, identity) = verify_with_identity(verifier, request).await;
+    let (verdict, identity, full_report) = crate::gate::review(verifier, request).await;
     let (passed, report) = match &verdict {
         Verdict::Pass => (true, "VERDICT: PASS"),
         Verdict::Fail { findings } => (false, findings.as_str()),
         Verdict::Unavailable { findings } => (false, findings.as_str()),
     };
-    let mut record = VerdictRecord::new(&goal.id, claimed, passed, &identity, report);
+    let mut record = VerdictRecord::new(
+        &goal.id,
+        claimed,
+        passed,
+        &identity,
+        if passed { &full_report } else { report },
+    );
     record.goal_updated_at = Some(goal.last_updated_at);
+    record.evidence = Some(request.evidence.clone());
+    if passed {
+        record.findings = Some(full_report);
+    }
     record.unavailable = matches!(verdict, Verdict::Unavailable { .. });
     H::append(session, &record).await?;
     Ok(match verdict {

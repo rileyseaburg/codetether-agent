@@ -66,6 +66,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "ambient-authority"
+version = "0.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e9d4ee0d472d1cd2e28c97dfa124b3d8d992e10eb0a035f33f5d12e3a177ba3b"
+
+[[package]]
 name = "android_system_properties"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -913,6 +919,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "cap-primitives"
+version = "3.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e0bf07d379916947be6c4a07f43684153d710a2896c31f9e97781362895596c"
+dependencies = [
+ "ambient-authority",
+ "fs-set-times",
+ "io-extras",
+ "io-lifetimes",
+ "ipnet",
+ "maybe-owned",
+ "rustix",
+ "rustix-linux-procfs",
+ "windows-sys 0.52.0",
+ "winx",
+]
+
+[[package]]
+name = "cap-std"
+version = "3.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a59e59fa26472d29680ece6a9f8ee8b0551a719a33df2f5240bde065ecbddfd7"
+dependencies = [
+ "cap-primitives",
+ "io-extras",
+ "io-lifetimes",
+ "rustix",
+]
+
+[[package]]
 name = "castaway"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1291,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.91"
+version = "4.7.6-dev.105"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2563,6 +2599,7 @@ name = "codetether-auth-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axum",
  "chrono",
  "clap",
  "codetether-bedrock-auth-cli",
@@ -2572,12 +2609,14 @@ dependencies = [
  "codetether-oauth-callback",
  "codetether-provider-codex",
  "codetether-provider-copilot",
+ "codetether-provider-core",
  "codetether-provider-gemini-cli",
  "codetether-secrets",
  "codetether-user-auth-cli",
  "dirs",
  "reqwest 0.13.4",
  "serde_json",
+ "tempfile",
  "tokio",
  "tracing",
 ]
@@ -2966,6 +3005,7 @@ dependencies = [
  "codetether-approval-core",
  "codetether-chat-model",
  "codetether-session-events",
+ "codetether-task-store-client",
  "codetether-util",
  "serde_json",
 ]
@@ -3050,6 +3090,7 @@ dependencies = [
  "codetether-chat-model",
  "codetether-provider-core",
  "codetether-session-store",
+ "codetether-task-store-client",
  "codetether-telemetry",
  "codetether-util",
  "codetether-view-retention",
@@ -4173,6 +4214,7 @@ dependencies = [
  "codetether-provider-core",
  "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -4191,6 +4233,7 @@ dependencies = [
  "codetether-evidence-core",
  "codetether-evidence-ledger",
  "codetether-evidence-prompt",
+ "codetether-goal-core",
  "codetether-provider-core",
  "codetether-util",
  "tempfile",
@@ -4591,7 +4634,9 @@ name = "codetether-goal-answer"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "codetether-goal-core",
+ "tokio",
 ]
 
 [[package]]
@@ -4613,8 +4658,11 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "codetether-task-store-client",
+ "fs2",
  "serde",
  "serde_json",
+ "sha2 0.11.0",
  "tempfile",
  "thiserror 2.0.20",
  "tokio",
@@ -4695,6 +4743,7 @@ dependencies = [
  "codetether-application-registry",
  "codetether-goal-core",
  "codetether-provider-core",
+ "codetether-review-evidence",
  "codetether-swarm-agent",
  "codetether-swarm-core",
  "codetether-swarm-tool",
@@ -5947,6 +5996,8 @@ dependencies = [
  "codetether-native-goals",
  "codetether-native-providers",
  "codetether-native-swarm",
+ "codetether-review-coordinator",
+ "codetether-session-control",
  "codetether-session-task",
  "codetether-tool-core",
  "codetether-tool-registry",
@@ -6917,6 +6968,7 @@ dependencies = [
  "codetether-tool-recovery",
  "codetether-tool-reporting",
  "serde_json",
+ "thiserror 2.0.20",
  "tokio",
  "tracing",
  "uuid",
@@ -7866,6 +7918,51 @@ dependencies = [
 ]
 
 [[package]]
+name = "codetether-review-coordinator"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "codetether-goal-core",
+ "codetether-review-evidence",
+ "codetether-review-progress",
+ "codetether-session-control",
+ "codetether-tool-progress",
+ "fs2",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "codetether-review-evidence"
+version = "0.1.0"
+dependencies = [
+ "cap-std",
+ "libc",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "codetether-review-progress"
+version = "0.1.0"
+dependencies = [
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "tokio",
+]
+
+[[package]]
 name = "codetether-ripgrep-tool"
 version = "0.1.0"
 dependencies = [
@@ -8063,6 +8160,8 @@ dependencies = [
  "codetether-session-events",
  "codetether-thread-events",
  "codetether-thread-store",
+ "serde_json",
+ "tempfile",
  "tokio",
 ]
 
@@ -8112,7 +8211,6 @@ dependencies = [
  "codetether-provider-core",
  "codetether-run-checkpoint",
  "codetether-session-events",
- "codetether-step-limit",
  "tempfile",
  "tokio",
  "tracing",
@@ -8755,6 +8853,7 @@ dependencies = [
  "chrono",
  "codetether-agent-core",
  "codetether-bus-core",
+ "codetether-command-session",
  "codetether-config",
  "codetether-context-browse",
  "codetether-context-budget",
@@ -8830,9 +8929,13 @@ dependencies = [
  "async-trait",
  "chrono",
  "codetether-goal-core",
+ "codetether-review-coordinator",
+ "codetether-task-store-client",
  "codetether-tool-core",
  "serde",
  "serde_json",
+ "tempfile",
+ "tokio",
  "uuid",
 ]
 
@@ -8869,7 +8972,13 @@ dependencies = [
 name = "codetether-side-question"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "async-trait",
+ "codetether-context-policy",
  "codetether-provider-core",
+ "futures",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -9375,6 +9484,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "codetether-task-store-client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "codetether-review-progress",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "codetether-task-store-service"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "codetether-goal-core",
+ "codetether-review-coordinator",
+ "codetether-session-control",
+ "codetether-session-task",
+ "codetether-task-store-client",
+ "codetether-tool-core",
+ "codetether-tool-progress",
+ "libc",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "codetether-task-tool"
 version = "0.1.0"
 dependencies = [
@@ -9538,6 +9680,7 @@ version = "0.1.0"
 dependencies = [
  "codetether-approval-core",
  "codetether-session-events",
+ "codetether-task-store-client",
  "codetether-thread-store",
  "serde_json",
 ]
@@ -9717,10 +9860,12 @@ dependencies = [
 name = "codetether-tool-execution"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "async-trait",
  "codetether-audit",
  "codetether-session-events",
  "codetether-tool-core",
+ "codetether-tool-progress",
  "codetether-tool-reporting",
  "serde_json",
  "tokio",
@@ -9747,6 +9892,7 @@ dependencies = [
  "codetether-message-bubbles",
  "codetether-message-cache",
  "codetether-message-formatter",
+ "codetether-task-store-client",
  "codetether-theme",
  "codetether-tui-style",
  "codetether-util",
@@ -9786,6 +9932,10 @@ dependencies = [
 [[package]]
 name = "codetether-tool-progress"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "codetether-tool-recovery"
@@ -10068,8 +10218,11 @@ dependencies = [
  "anyhow",
  "chrono",
  "codetether-config",
+ "codetether-review-progress",
+ "codetether-tool-progress",
  "parking_lot",
  "serde",
+ "serde_json",
  "tokio",
  "tracing",
  "uuid",
@@ -11652,6 +11805,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-set-times"
+version = "0.20.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
+dependencies = [
+ "io-lifetimes",
+ "rustix",
+ "windows-sys 0.52.0",
+]
+
+[[package]]
 name = "fs2"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12790,6 +12954,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "io-extras"
+version = "0.18.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2285ddfe3054097ef4b2fe909ef8c3bcd1ea52a8f0d274416caebeef39f04a65"
+dependencies = [
+ "io-lifetimes",
+ "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "io-lifetimes"
+version = "2.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "06432fb54d3be7964ecd3649233cddf80db2832f47fec34c01f65b3d9d774983"
+
+[[package]]
 name = "ipnet"
 version = "2.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12956,9 +13136,9 @@ checksum = "b454d911ac55068f53495488d8ccd0646eaa540c033a28ee15b07838afafb01f"
 
 [[package]]
 name = "js-sys"
-version = "0.3.104"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e0c1080212aad755ea003d18543e8768dd432c48819efd73a7bf1e39b7a5a3a"
+checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
 dependencies = [
  "cfg-if 1.0.4",
  "futures-util",
@@ -13248,9 +13428,9 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libredox"
-version = "0.1.23"
+version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d8f1ea3f21fd3405dcaf6c9b5c1630af9afc422d9073ea39c5f6d6c772e08ed"
+checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
 dependencies = [
  "libc",
 ]
@@ -13406,6 +13586,12 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
+
+[[package]]
+name = "maybe-owned"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4facc753ae494aeb6e3c22f839b158aebd4f9270f55cd3c79906c45476c47ab4"
 
 [[package]]
 name = "md5"
@@ -13826,9 +14012,9 @@ dependencies = [
 
 [[package]]
 name = "objc2"
-version = "0.6.4"
+version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a12a8ed07aefc768292f076dc3ac8c48f3781c8f2d5851dd3d98950e8c5a89f"
+checksum = "08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8"
 dependencies = [
  "objc2-encode",
 ]
@@ -15326,6 +15512,16 @@ dependencies = [
  "libc",
  "linux-raw-sys",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustix-linux-procfs"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2fc84bf7e9aa16c4f2c758f27412dc9841341e16aa682d9c7ac308fe3ee12056"
+dependencies = [
+ "once_cell",
+ "rustix",
 ]
 
 [[package]]
@@ -17399,12 +17595,11 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b70935747edd64d89de3efa29d73789b806c15798f8e7dca4d8ac356b50ce70"
+checksum = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
 dependencies = [
  "cfg-if 1.0.4",
- "once_cell",
  "rustversion",
  "wasm-bindgen-macro",
  "wasm-bindgen-shared",
@@ -17412,19 +17607,20 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-futures"
-version = "0.4.77"
+version = "0.4.80"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b7777d5cc23d0e91404e53ce2d5e8ec7acae3026b16233dba62cd3246457950"
+checksum = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"
 dependencies = [
  "js-sys",
+ "tokio",
  "wasm-bindgen",
 ]
 
 [[package]]
 name = "wasm-bindgen-macro"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77775f8f3f7217702089053b94958f8f54061a3f663417df76e19cbdcca29bc1"
+checksum = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
 dependencies = [
  "quote",
  "wasm-bindgen-macro-support",
@@ -17432,22 +17628,22 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-macro-support"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e11d33f857dc2fb11b8bc75aee111aa9cbeb12cd9f25efd3d4c2a3dd4e235284"
+checksum = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
 dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.5",
  "wasm-bindgen-shared",
 ]
 
 [[package]]
 name = "wasm-bindgen-shared"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ef64dbcc55df09c7e5a46182d181c2cfa3e925f3da937ea764728b4bbb9dcbf"
+checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
 ]
@@ -17480,9 +17676,9 @@ dependencies = [
 
 [[package]]
 name = "web-sys"
-version = "0.3.104"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c435338968042f4f59a557f690a253676d47ce13ceb55d70100e7facf6620a30"
+checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
 dependencies = [
  "js-sys",
  "wasm-bindgen",
@@ -18034,6 +18230,16 @@ name = "winsafe"
 version = "0.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d135d17ab770252ad95e9a872d365cf3090e3be864a34ab46f48555993efc904"
+
+[[package]]
+name = "winx"
+version = "0.36.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f3fd376f71958b862e7afb20cfe5a22830e1963462f3a17f49d82a6c1d1f42d"
+dependencies = [
+ "bitflags 2.13.1",
+ "windows-sys 0.52.0",
+]
 
 [[package]]
 name = "wit-bindgen"

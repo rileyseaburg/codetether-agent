@@ -65,6 +65,7 @@ pub(crate) fn initialize(path: &Path) -> Result<()> {
     let writer = registry::get(path)?;
     let version: i64 = {
         let db = Connection::open(&writer.path)?;
+        crate::connection::retain_wal(&db)?;
         db.pragma_query_value(None, "user_version", |row| row.get(0))?
     };
     anyhow::ensure!(version <= 3, "session database requires a newer runtime");

@@ -2,6 +2,7 @@
 
 use super::View;
 use codetether_chat_model::{ChatMessage, MessageType};
+use codetether_task_store_client::ReviewNotice;
 use codetether_util::preview_chars::truncate_preview;
 
 /// Apply tool-event presentation through frontend state bindings.
@@ -23,6 +24,9 @@ pub fn complete(
     duration_ms: u64,
 ) {
     view.reset_tool_preview_scroll();
+    let notice = ReviewNotice::from_tool_output(&name, &output, success);
+    let summary = notice.as_ref().map(|notice| notice.summary.clone())
+        .unwrap_or_else(|| format!("{name}: {}", truncate_preview(&output, 600)));
     view.messages().push(ChatMessage::new(
         MessageType::ToolResult {
             name: name.clone(),
@@ -30,30 +34,11 @@ pub fn complete(
             success,
             duration_ms: Some(duration_ms),
         },
-        format!("{name}: {}", truncate_preview(&output, 600)),
+        summary,
     ));
     view.note_tool_completed(name.clone(), duration_ms, success);
-    view.set_status(status_text(view, &name, success, duration_ms, &output));
+    let status = notice.map(|notice| notice.summary).unwrap_or_else(||
+        super::completion_status::text(view, &name, success, duration_ms, &output));
+    view.set_status(status);
     view.scroll_to_bottom();
-}
-
-fn status_text(
-    view: &impl View,
-    name: &str,
-    success: bool,
-    duration_ms: u64,
-    output: &str,
-) -> String {
-    if !success
-        && let Some(status) =
-            super::approval_hint::status_text(name, output, || view.approval_guidance())
-    {
-        return status;
-    }
-    if !success && let Some(status) = super::block_hint::status_text(name, output) {
-        return status;
-    }
-    let mark = if success { "✓" } else { "✗" };
-    let preview = truncate_preview(&output.replace('\n', " "), 80);
-    format!("{mark} {name} finished in {duration_ms}ms — {preview}")
 }

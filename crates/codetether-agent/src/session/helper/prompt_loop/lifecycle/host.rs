@@ -14,10 +14,11 @@ impl Effects for Runner<'_> {
         step: usize,
         response: CompletionResponse,
     ) -> anyhow::Result<StepFlow> {
-        super::super::super::response::handle(self, step, response).await
-    }
-    fn clear_budget(&mut self) {
-        crate::session::step_limit::clear_budget();
+        let flow = super::super::super::response::handle(self, step, response).await?;
+        if crate::session::tasks::runtime::answer_review::held(&self.inner.session.id) {
+            return Ok(StepFlow::Finish);
+        }
+        Ok(flow)
     }
     async fn finish(&mut self) -> anyhow::Result<SessionResult> {
         super::super::super::finish::finish(self).await

@@ -17,6 +17,9 @@ use std::collections::BTreeMap;
 pub struct TaskState {
     /// Current goal, if one has been set and not cleared.
     pub goal: Option<Goal>,
+    /// Incurred usage and retry keys retained even after the original goal ends.
+    #[serde(default)]
+    pub usage: crate::usage::UsageLedger,
     /// Durable parent ownership, absent for ordinary or legacy goal snapshots.
     /// Only accepted goal replacement or clearing releases this ownership.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -25,4 +28,13 @@ pub struct TaskState {
     pub answer_review: Option<AnswerReview>,
     /// Tasks indexed by stable task identifier.
     pub tasks: BTreeMap<String, Task>,
+    /// Independent review records, including immutable terminal results.
+    #[serde(default)]
+    pub reviews: BTreeMap<String, crate::review::ReviewRecord>,
+    /// Per-task event revisions used to fence stale completion attempts.
+    #[serde(default)]
+    pub task_revisions: BTreeMap<String, u64>,
+    /// Invalid review transitions encountered during replay; writes must fail closed.
+    #[serde(default)]
+    pub review_errors: Vec<String>,
 }

@@ -15,7 +15,11 @@ use crate::StepFlow;
 /// # }
 /// ```
 pub async fn after(host: &mut impl Host, error: &anyhow::Error) -> bool {
-    if !codetether_provider_policy::is_retryable_upstream_error(error) || !host.active().await {
+    if error.is::<crate::usage::AccountingFailed>()
+        || error.is::<crate::tool_driver::StateReadLoop>()
+        || !codetether_provider_policy::is_retryable_upstream_error(error)
+        || !host.active().await
+    {
         return false;
     }
     record::record(host.progress(), error);

@@ -1,8 +1,7 @@
 //! Read canonical user evidence without loading or mutating a live session.
+mod text;
 use anyhow::Result;
-use codetether_provider_core::{ContentPart, Message};
 use rusqlite::{Connection, OpenFlags, params};
-use sha2::{Digest, Sha256};
 use std::path::Path;
 
 /// Text and identity of a canonical user message.
@@ -47,6 +46,7 @@ pub fn read(path: &Path, id: &str) -> Result<Option<UserSource>> {
         return Ok(None);
     }
     let db = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    crate::connection::retain_wal(&db)?;
     let mut query = db.prepare(
         "SELECT r.seq,r.body FROM records r
         LEFT JOIN blobs b ON b.hash=substr(r.body,9) AND substr(r.body,1,8)='@sha256:'
@@ -61,30 +61,9 @@ pub fn read(path: &Path, id: &str) -> Result<Option<UserSource>> {
     for row in rows {
         let (index, body) = row?;
         let body = crate::blobs::get(&db, body)?;
-        let (message, _): (Message, serde_json::Value) = serde_json::from_str(&body)?;
-        let text = message
-            .content
-            .iter()
-            .filter_map(|part| match part {
-                ContentPart::Text { text } => Some(text.as_str()),
-                _ => None,
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        if text.trim().is_empty()
-            || (text
-                .trim()
-                .starts_with("Continue working toward the active thread goal.")
-                && text.contains("<objective>"))
-        {
-            continue;
+        if let Some(source) = text::decode(index, &body)? {
+            return Ok(Some(source));
         }
-        let text_hash = hex::encode(Sha256::digest(text.as_bytes()));
-        return Ok(Some(UserSource {
-            index,
-            text,
-            text_hash,
-        }));
     }
     Ok(None)
 }

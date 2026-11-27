@@ -11,7 +11,31 @@ pub(super) fn parse(input: &str) -> Option<&str> {
         }
         return Some(question);
     }
-    None
+    let input = followup(input)?;
+    let first = input
+        .split_whitespace()
+        .next()?
+        .trim_end_matches('?')
+        .to_ascii_lowercase();
+    (input.ends_with('?')
+        || matches!(
+            first.as_str(),
+            "why"
+                | "what"
+                | "how"
+                | "where"
+                | "when"
+                | "which"
+                | "who"
+                | "is"
+                | "are"
+                | "was"
+                | "were"
+                | "does"
+                | "did"
+                | "explain"
+        ))
+    .then_some(input)
 }
 
 /// Plain follow-ups belong to an already-open answer-review conversation.
@@ -23,20 +47,5 @@ pub(super) fn followup(input: &str) -> Option<&str> {
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn ordinary_input_never_requests_an_answer_hold() {
-        for input in [
-            "Why?",
-            "use the cloned repos",
-            "stop",
-            "continue",
-            "",
-            "/ask",
-            "/asking why",
-        ] {
-            assert_eq!(super::parse(input), None);
-        }
-        assert_eq!(super::parse("/ask Why?"), Some("Why?"));
-    }
-}
+#[path = "question_tests.rs"]
+mod tests;

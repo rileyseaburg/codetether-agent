@@ -98,35 +98,5 @@ pub fn load_from_env_or_cache() -> Result<(GeminiCliCredentials, Option<PathBuf>
 /// # Errors
 /// Returns an error if the cache cannot be read or contains no usable token.
 pub fn load_antigravity_cache(path: &Path) -> Result<GeminiCliCredentials> {
-    #[derive(serde::Deserialize)]
-    struct Cache {
-        token: Token,
-    }
-    #[derive(serde::Deserialize)]
-    struct Token {
-        access_token: Option<String>,
-        refresh_token: Option<String>,
-        expires_in: Option<u64>,
-        token_type: Option<String>,
-    }
-
-    let raw = std::fs::read_to_string(path)?;
-    let cache: Cache = serde_json::from_str(&raw)?;
-    let oauth = crate::config::antigravity_client()?;
-    let creds = GeminiCliCredentials {
-        access_token: cache.token.access_token,
-        refresh_token: cache.token.refresh_token,
-        expiry_date: cache
-            .token
-            .expires_in
-            .map(|secs| super::refresh::now_millis().saturating_add(secs * 1000)),
-        token_type: cache.token.token_type,
-        client_id: Some(oauth.id),
-        client_secret: Some(oauth.secret),
-        ..Default::default()
-    };
-    if !creds.has_usable_token() {
-        anyhow::bail!("Antigravity cache has no usable token")
-    }
-    Ok(creds)
+    super::AntigravityOAuthClient(crate::config::antigravity_client()?).load_cache(path)
 }

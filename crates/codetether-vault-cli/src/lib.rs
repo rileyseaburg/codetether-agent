@@ -25,6 +25,9 @@ mod profile_tests;
 mod settings;
 mod spiffe;
 mod spiffe_args;
+mod spiffe_diag;
+mod spiffe_doctor;
+mod spiffe_setup;
 mod spiffe_source;
 #[cfg(test)]
 mod spiffe_tests;
@@ -55,7 +58,16 @@ pub async fn execute(args: VaultArgs) -> anyhow::Result<()> {
         args::Action::Status => status::status().await,
         args::Action::Url { address } => settings::url(&address),
         args::Action::Logout => settings::logout(),
-        args::Action::Spiffe(args) => spiffe::status(&args).await,
+        args::Action::Spiffe(args) => {
+            let is_setup = matches!(args.action, Some(spiffe_args::SpiffeAction::Setup(_)));
+            let out = spiffe::execute(args).await;
+            if is_setup {
+                return out.context(
+                    "Guided SPIRE setup failed; review the cause below and run 'codetether vault spiffe doctor' or retry 'codetether vault spiffe setup'.",
+                );
+            }
+            out
+        }
         args::Action::Identity {
             action: identity::Action::Setup(args),
         } => return identity_setup::execute(args).await
@@ -66,5 +78,17 @@ pub async fn execute(args: VaultArgs) -> anyhow::Result<()> {
             None => identity_login::run(no_browser).await,
         },
     };
-    result.context(help::WORKFLOW)
+    attach_recovery_context(result)
+}
+
+pub(crate) fn attach_recovery_context(result: anyhow::Result<()>) -> anyhow::Result<()> {
+    use anyhow::Context;
+    match result {
+        Ok(()) => Ok(()),
+        Err(err) if spiffe_diag::is_spire_socket_error(&err) => {
+            let guidance = spiffe_diag::spire_recovery_guidance(&err);
+            Err(err).context(guidance)
+        }
+        Err(err) => Err(err).context(help::WORKFLOW),
+    }
 }

@@ -7,7 +7,7 @@ pub type OutputCallback = Option<Arc<dyn Fn(String) + Send + Sync + 'static>>;
 /// # Examples
 /// ```
 /// let result = codetether_a2a_worker_core::session_protocol::policy::PolicySessionResult {
-///     result: codetether_session_events::SessionResult { text: "answer".into(), session_id: "session".into() }, budget_exhausted: false, max_steps: 10,
+///     result: codetether_session_events::SessionResult { text: "answer".into(), session_id: "session".into(), budget_exhausted: false }, budget_exhausted: false, max_steps: 10,
 /// };
 /// assert!(!result.budget_exhausted);
 /// ```

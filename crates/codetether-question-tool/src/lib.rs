@@ -12,6 +12,8 @@ mod tool;
 use codetether_question::{Request, runtime};
 mod construct;
 #[cfg(test)]
+mod reply_tests;
+#[cfg(test)]
 mod tests;
 
 /// Ask batched questions through an attached interactive frontend.

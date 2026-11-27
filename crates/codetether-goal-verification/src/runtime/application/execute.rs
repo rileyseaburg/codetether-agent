@@ -9,7 +9,9 @@ pub(super) async fn run<
 >(
     request: Run<'_, ToolRegistry<T>>,
 ) -> anyhow::Result<(String, usize, usize, AgentLoopExit)> {
-    codetether_swarm_agent::run_agent_loop::<A>(
+    let (events, receiver) = tokio::sync::mpsc::channel(64);
+    let progress = request.progress;
+    let work = codetether_swarm_agent::run_agent_loop::<A>(
         request.provider,
         request.model,
         request.system,
@@ -18,10 +20,10 @@ pub(super) async fn run<
         request.tools,
         request.max_steps,
         request.timeout_secs,
-        None,
+        Some(events),
         request.id,
         None,
         Some(request.workspace),
-    )
-    .await
+    );
+    super::progress_bridge::run(progress, receiver, work).await
 }

@@ -1,0 +1,16 @@
+[package]
+name = "codetether-task-store-client"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Fail-closed client for the separately owned task journal service"
+
+[dependencies]
+anyhow = "1"
+codetether-review-progress = { path = "../codetether-review-progress", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

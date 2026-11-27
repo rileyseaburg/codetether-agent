@@ -3,9 +3,9 @@
 use super::super::Runner;
 use super::ToolCall;
 
-pub(super) async fn run(runner: &mut Runner<'_>, calls: &[ToolCall]) -> bool {
+pub(super) async fn run(runner: &mut Runner<'_>, calls: &[ToolCall]) -> anyhow::Result<bool> {
     let Some(events) = &runner.inner.events else {
-        return false;
+        return Ok(false);
     };
     super::super::super::tool_parallel::try_execute(
         runner.inner.session,

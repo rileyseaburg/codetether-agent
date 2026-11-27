@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use super::extract;
 use crate::View;
-use codetether_provider_core::{CompletionRequest, Provider};
+use codetether_provider_core::{CompletionRequest, Message, Provider};
 
 /// Send `request` to `provider`, then render the reply or the error.
 ///
@@ -18,9 +18,10 @@ pub(super) async fn run<V: View>(
     view: &mut V,
     provider: Arc<dyn Provider>,
     request: CompletionRequest,
+    history: &[Message],
 ) -> bool {
     view.set_status("/ask: asking…".to_string());
-    match provider.complete(request).await {
+    match super::guarded::complete(view, provider, request, history).await {
         Ok(resp) => {
             let text = extract::extract_text(&resp.message);
             view.push_system_message(format!("/ask → {text}"));
@@ -29,7 +30,7 @@ pub(super) async fn run<V: View>(
             true
         }
         Err(err) => {
-            view.set_status(format!("/ask failed: {err}"));
+            view.set_status(format!("/ask failed: {err:#}"));
             false
         }
     }

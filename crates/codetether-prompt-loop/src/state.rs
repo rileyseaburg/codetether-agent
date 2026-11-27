@@ -28,6 +28,6 @@ pub struct LoopState {
     pub goal_accounted_at: std::time::Instant,
     /// Diagnostic signature of the latest exhausted goal failure.
     pub goal_failure_signature: Option<String>,
-    /// Consecutive goal turns stopped by that same failure.
+    /// Consecutive failed goal turns across all provider error categories.
     pub goal_failure_repeats: u8,
 }

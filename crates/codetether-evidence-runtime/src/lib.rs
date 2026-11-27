@@ -2,13 +2,18 @@
 //!
 //! [append_guardrails_for_cwd] loads permitted workspace context and assembles
 //! one idempotent prompt. [gate_final_answer] checks final claims and persists
-//! ledgers and proven beliefs using the original runtime ordering.
+//! ledgers without promoting transcript text into project beliefs.
 mod belief_keywords;
 mod belief_recall;
 mod core_memory;
 pub mod digest;
 mod final_gate;
+mod review_gate;
+mod task_scope;
+pub use final_gate::gate_with_tasks;
+#[cfg(test)]
 mod palace_belief;
+#[cfg(test)]
 mod palace_sync;
 mod prefetch;
 mod prompt;

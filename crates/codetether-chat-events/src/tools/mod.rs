@@ -3,9 +3,13 @@
 //! [handle_event] consumes tool start/completion/heartbeat/approval events.
 //! [View] keeps native timing, worker and approval delivery operations outside
 //! the shared message construction and status policy.
+mod review_status;
+#[cfg(test)]
+mod review_status_tests;
 mod approval_hint;
 mod block_hint;
 mod complete;
+mod completion_status;
 mod start;
 mod timing;
 mod view;
@@ -29,6 +33,11 @@ pub async fn handle_event<S>(
     view: &mut impl View,
     evt: SessionEvent<S>,
 ) -> Option<SessionEvent<S>> {
+    if let SessionEvent::ToolCallMetadata { metadata, .. } = &evt
+        && let Some(status) = review_status::status(metadata)
+    {
+        view.set_status(status);
+    }
     match evt {
         SessionEvent::ToolCallStart {
             name, arguments, ..

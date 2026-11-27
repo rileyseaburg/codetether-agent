@@ -24,8 +24,9 @@ pub fn track(host: &mut impl Host, step: usize) {
     let interval = codetether_prompt_policy::loop_constants::MAX_STEPS_WITHOUT_PROGRESS;
     let evidence = host.evidence();
     let message = evidence
-        .take_review(interval)
-        .or_else(|| evidence.take_nudge(interval).map(str::to_owned));
+        .take_nudge(interval)
+        .map(str::to_owned)
+        .or_else(|| evidence.take_review(interval));
     if let Some(message) = message {
         tracing::info!(step, "Reviewing task continuity after tool results");
         host.add_message(super::corrective_message(&message));

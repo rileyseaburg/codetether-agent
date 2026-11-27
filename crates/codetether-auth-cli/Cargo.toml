@@ -25,3 +25,9 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "rus
 serde_json = "1"
 tokio = { version = "1", features = ["time"] }
 tracing = "0.1"
+
+[dev-dependencies]
+codetether-provider-core = { path = "../codetether-provider-core", version = "0.1.0" }
+axum = "0.8"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }

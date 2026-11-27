@@ -2,12 +2,12 @@
 use anyhow::{Result, ensure};
 use std::io::{BufRead, Read, Write};
 
-pub(super) struct Prompt<R, W> {
+pub(crate) struct Prompt<R, W> {
     pub input: R,
     pub output: W,
 }
 impl<R: BufRead, W: Write> Prompt<R, W> {
-    pub fn say(&mut self, text: &str) -> Result<()> {
+    pub(crate) fn say(&mut self, text: &str) -> Result<()> {
         // Do not let discovered strings emit terminal control sequences.
         writeln!(
             self.output,

@@ -10,6 +10,10 @@ use std::sync::Arc;
 /// Applications resolve their own registry and preserve their authorization services.
 #[async_trait]
 pub trait Host: Sync {
+    /// Check cancellation and durable holds immediately before tool dispatch.
+    /// # Errors
+    /// Returns an error when the session is no longer allowed to execute.
+    async fn ensure_running(&self, session_id: &str) -> anyhow::Result<()>;
     /// Resolve a registered tool; missing tools are reported before either gate.
     fn resolve(&self, name: &str) -> Option<Arc<dyn Tool>>;
     /// Return a blocking policy result, or None to proceed to coordination.

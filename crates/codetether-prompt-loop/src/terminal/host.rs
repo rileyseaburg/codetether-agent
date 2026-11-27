@@ -9,6 +9,10 @@ pub trait Host {
     fn append(&mut self, message: Message);
     /// Apply pending steering input and return how many items were added.
     fn drain_steering(&mut self) -> usize;
+    /// Return instructions for outstanding command results before finalization.
+    fn pending_commands(&self) -> Option<String> {
+        None
+    }
     /// Current session agent persona.
     fn agent(&self) -> &str;
     /// Mutable counters and accumulated answer output.

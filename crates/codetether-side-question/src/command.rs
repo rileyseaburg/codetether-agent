@@ -27,10 +27,10 @@ pub async fn execute<V: View, R: Registry>(
     let question = rest.trim();
     if question.is_empty() {
         view.set_status(
-            "Usage: /ask <question> — ephemeral side question (full context, no tools, not saved)"
+            "Usage: /ask <question> — ephemeral side question (recent context, no tools, not saved)"
                 .to_string(),
         );
-        view.push_system_message("`/ask <question>` runs an ephemeral side query with full context but no tools, and is not saved to the session.".to_string());
+        view.push_system_message("`/ask <question>` runs an ephemeral side query with recent context but no tools, and is not saved to the session.".to_string());
         view.scroll_to_bottom();
         return;
     }

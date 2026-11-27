@@ -15,10 +15,10 @@ pub mod file_picker;
 pub use codetether_file_picker as file_preview;
 pub mod file_share;
 pub mod fuzzy_find;
+pub(crate) mod goal_inspector;
 pub use codetether_goal_prompt as goal_prompt;
 pub mod impl_app;
 pub mod inbox;
-#[path = "input/mod.rs"]
 pub mod input;
 pub(crate) mod managed_agent;
 pub use codetether_native_mcp_client::connections as mcp;

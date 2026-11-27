@@ -7,6 +7,6 @@ pub(super) async fn record(
     runner: &mut Runner<'_>,
     response: &CompletionResponse,
     elapsed: Duration,
-) {
-    codetether_prompt_loop::usage::record(runner, response, elapsed).await;
+) -> anyhow::Result<()> {
+    codetether_prompt_loop::usage::record(runner, response, elapsed).await
 }

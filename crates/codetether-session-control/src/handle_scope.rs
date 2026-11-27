@@ -50,11 +50,13 @@ impl ControlHandle {
         F::Output: Send + 'static,
     {
         let control = Self::current();
-        tokio::spawn(async move {
+        let proxy = crate::proxy::current();
+        let recorder = crate::usage::current();
+        tokio::spawn(crate::usage::scope(recorder, crate::proxy::scope(proxy, async move {
             match control {
                 Some(control) => control.scope(future).await,
                 None => future.await,
             }
-        })
+        })))
     }
 }

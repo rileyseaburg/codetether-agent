@@ -1,6 +1,7 @@
 [package]
 name = "codetether-agent"
-version = "4.7.6-dev.91"
+default-run = "codetether"
+version = "4.7.6-dev.105"
 
 
 edition = "2024"
@@ -65,6 +66,10 @@ path = "src/lib.rs"
 [[bin]]
 name = "codetether"
 path = "src/main.rs"
+
+[[bin]]
+name = "codetether-task-review"
+path = "src/bin/task_review.rs"
 
 [features]
 default = ["tetherscript"]

@@ -17,11 +17,7 @@ pub(super) fn render_tool_result(
     duration_ms: Option<u64>,
     preview_width: usize,
 ) {
-    let (icon, color, status) = if success {
-        ("✅ ", Color::Green, "success")
-    } else {
-        ("❌ ", Color::Red, "error")
-    };
+    let (icon, color, status) = super::review_status::for_output(name, output, success);
     let duration_label = duration_ms
         .map(|ms| format!(" • {ms}ms"))
         .unwrap_or_default();

@@ -3,8 +3,14 @@
 //! [review] owns the observation lifecycle. [Host] supplies provider/tool/loop
 //! operations and [Run] carries the exact prompts and execution limits.
 mod execute;
+mod prompts;
+mod receipt_review;
+pub use receipt_review::review_receipts;
 mod host;
 mod request;
+mod progress_watch;
+#[cfg(test)]
+mod progress_tests;
 use crate::{ReviewExecution, VerificationRequest};
 pub use host::Host;
 pub use request::Run;
@@ -30,7 +36,10 @@ pub async fn review<H: Host>(
     request: &VerificationRequest,
 ) -> ReviewExecution {
     let mut ticket = codetether_verifier_state::observation::shared_observations().start();
-    let report = execute::run::<H>(worker_model, workspace, request, &mut ticket).await;
+    let progress = ticket.progress();
+    let report = progress_watch::run(
+        progress, execute::run::<H>(worker_model, workspace, request, &mut ticket, None),
+    ).await;
     ticket.finish(&report);
     ReviewExecution {
         report,

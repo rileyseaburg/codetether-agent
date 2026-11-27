@@ -3,7 +3,7 @@ use super::{Args, Host};
 use crate::context;
 use anyhow::Result;
 use codetether_goal_core::GoalStatus;
-use codetether_goal_verification::{VerificationRequest, VerifierAgent};
+use codetether_goal_verification::VerifierAgent;
 use codetether_tool_core::ToolResult;
 /// Construct the native verifier and request a checked transition.
 /// # Arguments
@@ -46,17 +46,27 @@ pub async fn run_with<H: Host>(args: Args, verifier: &dyn VerifierAgent) -> Resu
         "blocked" => GoalStatus::Blocked,
         _ => return Ok(ToolResult::error("status must be complete or blocked")),
     };
-    let session_id = context::session_id(args.session_id)?;
-    let (_, state) = H::current(&session_id).await?;
-    let Some(goal) = state.goal else {
+    let session_id = context::session_id(args.session_id.clone())?;
+    let (log, state) = H::current(&session_id).await?;
+    let Some(goal) = state.goal.clone() else {
         return Ok(ToolResult::error("cannot update goal: no goal exists"));
     };
-    let request = VerificationRequest::from_goal(&goal, status, &args.evidence);
     if goal.status == GoalStatus::Paused {
         return Ok(ToolResult::error(
             "Goal is paused; resume it explicitly before requesting verification.",
         ));
     }
+    if status == GoalStatus::Complete && state.has_pending_reviews() {
+        return Ok(ToolResult::error(
+            "GOAL_REVIEW_PENDING: required task reviews are still active; wait for their terminal state before requesting goal completion.",
+        ));
+    }
+    if status == GoalStatus::Blocked {
+        if let Some(refused) = super::blocked::check::<H>(&session_id, &goal, &log, &args).await? {
+            return Ok(refused);
+        }
+    }
+    let request = super::request::build::<H>(&session_id, &goal, status, &state, &args).await?;
     if let Some(refused) =
         codetether_goal_verification::audit::check::<H>(&session_id, &goal, &request, verifier)
             .await?
@@ -64,5 +74,5 @@ pub async fn run_with<H: Host>(args: Args, verifier: &dyn VerifierAgent) -> Resu
         tracing::info!(session_id = %session_id, claimed = status.as_str(), "Goal transition not authorized");
         return Ok(refused);
     }
-    super::commit::run::<H>(&session_id, &goal, status).await
+    super::commit::run::<H>(&session_id, &goal, status, &state).await
 }

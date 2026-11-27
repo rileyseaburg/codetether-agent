@@ -7,6 +7,7 @@ license = "MIT"
 description = "Session schema and lifecycle operations with application-local types"
 
 [dependencies]
+codetether-command-session = { path = "../codetether-command-session", version = "0.1.0" }
 codetether-context-loader = { path = "../codetether-context-loader", version = "0.1.0" }
 codetether-context-browse = { path = "../codetether-context-browse", version = "0.1.0" }
 codetether-context-budget = { path = "../codetether-context-budget", version = "0.1.0" }

@@ -16,8 +16,9 @@ use codetether_provider_core::Message;
 /// # Ok(()) }
 /// ```
 pub async fn ready(control: Option<&ControlHandle>) -> anyhow::Result<()> {
+    crate::proxy::ready().await?;
     if let Some(control) = control {
-        control.ready().await?;
+        control.wait_ready().await?;
     }
     Ok(())
 }

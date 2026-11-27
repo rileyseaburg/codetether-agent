@@ -8,7 +8,7 @@ pub(super) fn write_stdout(event: &RunEvent<'_>) -> Result<()> {
     write_event(stdout.lock(), event)
 }
 
-pub(super) fn write_event<W: Write>(mut writer: W, event: &RunEvent<'_>) -> Result<()> {
+pub(super) fn write_event<W: Write>(mut writer: W, event: &impl serde::Serialize) -> Result<()> {
     serde_json::to_writer(&mut writer, event)?;
     writeln!(writer)?;
     Ok(())

@@ -9,3 +9,7 @@ description = "Human question holds, answer delivery and explicit goal continuat
 [dependencies]
 anyhow = "1"
 codetether-goal-core = { path = "../codetether-goal-core", version = "0.1.0" }
+
+[dev-dependencies]
+chrono = "0.4"
+tokio = { version = "1", features = ["macros", "rt"] }

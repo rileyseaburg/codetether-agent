@@ -25,6 +25,11 @@ pub trait Host {
     fn definitions(tools: &Self::Tools) -> Vec<ToolDefinition>;
     /// Build a system prompt using the existing native runtime constraints.
     fn system_prompt(workspace: &Path, model: &str, claimed: GoalStatus) -> String;
+    /// Explicit receipt-policy support; legacy hosts must not inherit a new charter.
+    /// `None` refuses structured review before any model execution.
+    fn receipt_prompt(_workspace: &Path, _model: &str) -> Option<String> {
+        None
+    }
     /// Run the native agent loop with the supplied prompts, limits and tools.
     /// # Errors
     /// Returns provider or agent-loop setup/execution errors.

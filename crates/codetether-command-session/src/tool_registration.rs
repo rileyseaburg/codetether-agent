@@ -26,7 +26,21 @@ pub trait ToolHost {
 /// # }
 /// ```
 pub fn register<H: ToolHost>(host: &mut H, cwd: Option<PathBuf>) {
-    let sessions = Arc::new(Registry::default());
+    register_shared(host, cwd, Arc::new(Registry::default()));
+}
+/// Register command tools using conversation-owned handles.
+/// # Arguments
+/// `host` receives tools, `cwd` sets their directory, `sessions` retains commands.
+/// # Returns
+/// Registers bash, exec and stdin. See [`register`] for host usage.
+/// # Examples
+/// ```no_run
+/// # fn bind(host: &mut impl codetether_command_session::tool_registration::ToolHost) {
+/// let commands = std::sync::Arc::new(codetether_command_session::Registry::default());
+/// codetether_command_session::tool_registration::register_shared(host, None, commands);
+/// # }
+/// ```
+pub fn register_shared<H: ToolHost>(host: &mut H, cwd: Option<PathBuf>, sessions: Arc<Registry>) {
     let bash = H::bash(cwd.clone());
     host.register(bash);
     host.register(H::exec(Arc::clone(&sessions), cwd));

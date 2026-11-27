@@ -23,8 +23,6 @@ pub trait Effects: Send {
         step: usize,
         response: CompletionResponse,
     ) -> impl Future<Output = anyhow::Result<StepFlow>> + Send;
-    /// Clear a step limit that did not end the run.
-    fn clear_budget(&mut self);
     /// Persist the session and construct its final result.
     /// # Errors
     /// Propagates final persistence failures.

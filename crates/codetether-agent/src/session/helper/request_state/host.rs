@@ -23,6 +23,7 @@ impl codetether_request_preparation::Host for NativeHost<'_> {
             cwd,
             prior_context,
             autonomous,
+            Arc::clone(&self.session.commands),
         )
     }
     fn active(&self, registry: &ToolRegistry, provider: &str) -> Vec<ToolDefinition> {

@@ -36,6 +36,17 @@ impl TaskState {
         events.iter().for_each(|event| self.apply(event));
     }
 
+    /// Whether a queued, running, or finalizing task review still needs a verdict.
+    ///
+    /// # Returns
+    /// `true` while any independent task review is active. Terminal reviews do
+    /// not grant completion; they merely stop reserving the pending-review gate.
+    /// # Examples
+    /// Call this before requesting goal completion; replay checks it again so
+    /// a review admitted during verification cannot be bypassed.
+    pub fn has_pending_reviews(&self) -> bool {
+        self.reviews.values().any(|review| review.status.is_active())
+    }
     /// Returns tasks that are pending or in progress, ordered by id.
     pub fn open_tasks(&self) -> Vec<&Task> {
         self.tasks

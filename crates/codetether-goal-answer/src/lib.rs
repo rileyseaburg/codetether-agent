@@ -1,11 +1,12 @@
 //! Human question interruption, held-answer delivery and explicit continuation.
 //!
-//! [intercept] routes explicit questions and continuation input. [deliver]
+//! [intercept] routes questions and explicit continuation input. [deliver]
 //! answers a held question only after the native session is available. The
 //! application supplies journal operations through [Journal], user-interface
 //! actions through [Input], and answer generation through [Delivery].
-mod agentic;
 mod answer;
+mod explanation;
+pub use explanation::requests_explanation;
 pub mod continuation;
 mod frontend;
 mod host;

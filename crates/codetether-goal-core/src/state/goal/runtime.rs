@@ -5,6 +5,7 @@ use crate::{GoalRuntimeUpdate, GoalStatus};
 
 pub(super) fn apply(state: &mut TaskState, update: &GoalRuntimeUpdate) {
     let held_for_answer = state.answer_review.is_some();
+    let pending_reviews = state.has_pending_reviews();
     let Some(goal) = state.goal.as_mut().filter(|goal| goal.id == update.goal_id) else {
         return;
     };
@@ -13,6 +14,7 @@ pub(super) fn apply(state: &mut TaskState, update: &GoalRuntimeUpdate) {
     }
     if let Some(status) = update.status
         && !held_for_answer
+        && (status != GoalStatus::Complete || !pending_reviews)
     {
         goal.status = status;
     }

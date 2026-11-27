@@ -25,6 +25,8 @@ type PendingOkr = Option<crate::tui::app::okr_gate::PendingOkrApproval>;
 #[derive(Default)]
 pub struct App {
     pub state: AppState,
+    pub(crate) goal_inspector: Option<crate::tui::app::goal_inspector::Panel>,
+    pub(crate) blocked_goals: crate::tui::app::goal_inspector::BlockedGoals,
 }
 
 /// Mutable state backing all TUI views, input handling, and background tasks.

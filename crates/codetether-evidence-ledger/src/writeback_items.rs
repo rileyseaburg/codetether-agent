@@ -11,9 +11,9 @@ pub(super) fn read_items(path: &Path) -> Vec<String> {
     };
     arr.iter()
         .filter_map(|v| {
-            let level = v["level"].as_str()?;
+            let _reported_level = v["level"].as_str()?;
             let value = v["value"].as_str()?;
-            Some(format!("- [{level}] {value}"))
+            Some(format!("- [unverified] {value}"))
         })
         .take(MAX_ITEMS_PER_FILE)
         .collect()

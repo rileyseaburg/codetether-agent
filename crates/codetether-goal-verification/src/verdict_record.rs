@@ -35,12 +35,15 @@ pub struct VerdictRecord {
     /// Infrastructure/protocol failure, excluded from the rejection budget.
     #[serde(default)]
     pub unavailable: bool,
-    /// Recoverable non-passing feedback; absent in older verdict journals.
+    /// Retained verifier report or refusal details; absent in older journals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub findings: Option<String>,
     /// Revision reviewed, preventing feedback from leaking into replacement scope.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub goal_updated_at: Option<DateTime<Utc>>,
+    /// Worker-submitted evidence, not an independent statement of fact.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<String>,
 }
 
 impl VerdictRecord {
@@ -70,6 +73,7 @@ impl VerdictRecord {
             unavailable: false,
             findings: (!passed).then(|| report.to_string()),
             goal_updated_at: None,
+            evidence: None,
         }
     }
 }

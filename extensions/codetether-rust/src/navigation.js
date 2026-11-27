@@ -1,6 +1,7 @@
 'use strict';
 const vscode = require('vscode');
 const { settings, configuration, pushDiagnosticsFeature } = require('./navigation-options');
+const { excluded, visible } = require('./navigation-exclusions');
 
 /** Manage one persistent, buffer-aware language client per trusted Cargo folder. */
 function register(context) {
@@ -31,11 +32,13 @@ function register(context) {
           try { await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder.uri, 'Cargo.toml')); }
           catch { continue; }
         }
-        desired.set(folder.uri.toString(), { folder, executable: config.get('navigation.serverPath', 'rust-analyzer'), options: settings(config) });
+        desired.set(folder.uri.toString(), { folder, executable: config.get('navigation.serverPath', 'rust-analyzer'), options: settings(config, folder.uri.fsPath) });
       }
     }
     for (const [key, entry] of clients) {
-      if (desired.get(key)?.executable === entry.executable) continue;
+      const wanted = desired.get(key);
+      if (wanted?.executable === entry.executable
+        && JSON.stringify(wanted.options.files) === JSON.stringify(entry.options.files)) continue;
       await entry.client.dispose();
       clients.delete(key);
     }
@@ -51,7 +54,11 @@ function register(context) {
         continue;
       }
       const { LanguageClient } = require('vscode-languageclient/node');
-      const owns = document => vscode.workspace.getWorkspaceFolder(document.uri)?.uri.toString() === key;
+      const owns = document => vscode.workspace.getWorkspaceFolder(document.uri)?.uri.toString() === key
+        && !excluded(document.uri, options.files.excludeDirs);
+      const filtered = result => result && typeof result.then === 'function'
+        ? result.then(value => visible(value, options.files.excludeDirs))
+        : visible(result, options.files.excludeDirs);
       const client = new LanguageClient('codetether-rust-navigation', `CodeTether Rust (${folder.name})`,
         { command: executable, args: [], options: { cwd: folder.uri.fsPath, shell: false } }, {
           workspaceFolder: folder,
@@ -60,12 +67,12 @@ function register(context) {
           diagnosticCollectionName: 'codetether-rust-navigation',
           initializationOptions: options,
           middleware: {
-            workspace: { configuration: params => configuration(params, vscode.workspace.getConfiguration('codetether.rust', folder.uri)) },
-            didOpen: (doc, next) => owns(doc) ? next(doc) : undefined,
-            didChange: (event, next) => owns(event.document) ? next(event) : undefined,
-            didClose: (doc, next) => owns(doc) ? next(doc) : undefined,
-            didSave: (doc, next) => owns(doc) ? next(doc) : undefined,
-            provideTypeDefinition: (doc, pos, token, next) => owns(doc) ? next(doc, pos, token) : null,
+            workspace: { configuration: params => configuration(params, vscode.workspace.getConfiguration('codetether.rust', folder.uri), folder.uri.fsPath) },
+            didOpen: async (doc, next) => owns(doc) ? next(doc) : undefined,
+            didChange: async (event, next) => owns(event.document) ? next(event) : undefined,
+            didClose: async (doc, next) => owns(doc) ? next(doc) : undefined,
+            didSave: async (doc, next) => owns(doc) ? next(doc) : undefined,
+            provideTypeDefinition: (doc, pos, token, next) => owns(doc) ? filtered(next(doc, pos, token)) : null,
             // Never clear or replace the compiler/TUI diagnostic collections.
             handleDiagnostics: (uri, diagnostics, next) => {
               if (owns({ uri })) next(uri, vscode.workspace.getConfiguration('codetether.rust', folder.uri)
@@ -78,9 +85,10 @@ function register(context) {
             provideInlayHints: (doc, range, token, next) => owns(doc) ? next(doc, range, token) : null,
             prepareRename: (doc, pos, token, next) => owns(doc) ? next(doc, pos, token) : null,
             provideRenameEdits: (doc, pos, name, token, next) => owns(doc) ? next(doc, pos, name, token) : null,
-            provideDefinition: (doc, pos, token, next) => owns(doc) ? next(doc, pos, token) : null,
-            provideImplementation: (doc, pos, token, next) => owns(doc) ? next(doc, pos, token) : null,
-            provideReferences: (doc, pos, ctx, token, next) => owns(doc) ? next(doc, pos, ctx, token) : null,
+            provideDefinition: (doc, pos, token, next) => owns(doc) ? filtered(next(doc, pos, token)) : null,
+            provideImplementation: (doc, pos, token, next) => owns(doc) ? filtered(next(doc, pos, token)) : null,
+            provideReferences: (doc, pos, ctx, token, next) => owns(doc) ? filtered(next(doc, pos, ctx, token)) : null,
+            provideWorkspaceSymbols: (query, token, next) => filtered(next(query, token)),
             provideDocumentSymbols: (doc, token, next) => owns(doc) ? next(doc, token) : null
           }
         });

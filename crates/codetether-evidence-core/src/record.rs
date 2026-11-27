@@ -15,6 +15,12 @@ pub struct EvidenceRecord {
     pub level: String,
     /// Extracted identifier, path or state marker.
     pub value: String,
+    /// Matched originating tool, when known; never inferred from output text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_tool: Option<String>,
+    /// Originating tool call, usable to retrieve the full recorded observation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_call_id: Option<String>,
 }
 
 impl EvidenceRecord {
@@ -24,6 +30,8 @@ impl EvidenceRecord {
             kind: kind.to_string(),
             level: level.to_string(),
             value: value.into(),
+            source_tool: None,
+            tool_call_id: None,
         }
     }
 }

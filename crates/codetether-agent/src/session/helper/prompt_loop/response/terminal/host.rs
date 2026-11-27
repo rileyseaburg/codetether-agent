@@ -9,6 +9,9 @@ impl codetether_prompt_loop::terminal::Host for Runner<'_> {
     fn drain_steering(&mut self) -> usize {
         super::super::super::super::steering::drain_into(self.inner.session)
     }
+    fn pending_commands(&self) -> Option<String> {
+        self.inner.session.commands.continuation()
+    }
     fn agent(&self) -> &str {
         &self.inner.session.agent
     }

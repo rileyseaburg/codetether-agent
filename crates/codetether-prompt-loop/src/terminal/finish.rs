@@ -25,6 +25,11 @@ pub async fn finish_or_retry(
     if host.drain_steering() > 0 {
         return Ok(StepFlow::Continue);
     }
+    if let Some(prompt) = host.pending_commands() {
+        host.append(crate::response::corrective_message(&prompt));
+        host.progress().output.clear();
+        return Ok(StepFlow::Continue);
+    }
     if !codetether_build_policy::is_build_agent(host.agent()) {
         return host.final_flow().await;
     }

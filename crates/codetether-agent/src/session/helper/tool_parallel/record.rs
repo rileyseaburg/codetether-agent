@@ -13,7 +13,7 @@ pub(crate) async fn try_execute(
     provider: Arc<dyn Provider>,
     event_tx: &mpsc::Sender<SessionEvent>,
     no_match_count: &mut u32,
-) -> bool {
+) -> anyhow::Result<bool> {
     let mut session = super::host::NativeHost {
         session,
         cwd,

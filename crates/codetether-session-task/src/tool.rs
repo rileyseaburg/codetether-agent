@@ -11,17 +11,21 @@ use std::marker::PhantomData;
 ///     codetether_session_task::SessionTaskTool::new()
 /// }
 /// ```
-pub struct SessionTaskTool<H: Host>(PhantomData<fn() -> H>);
+pub struct SessionTaskTool<H: Host> {
+    pub(crate) review_v2: bool,
+    pub(crate) review_wait: Option<std::time::Duration>,
+    host: PhantomData<fn() -> H>,
+}
 
 impl<H: Host> Default for SessionTaskTool<H> {
     fn default() -> Self {
-        Self(PhantomData)
+        Self::new()
     }
 }
 
 impl<H: Host> SessionTaskTool<H> {
     /// Construct a session task tool.
     pub fn new() -> Self {
-        Self(PhantomData)
+        Self { review_v2: false, review_wait: None, host: PhantomData }
     }
 }

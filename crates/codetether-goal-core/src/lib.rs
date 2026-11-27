@@ -14,7 +14,9 @@ pub mod control;
 mod event;
 mod log;
 mod render;
+pub mod review;
 mod state;
+pub mod usage;
 
 pub use event::{
     AnswerReviewAction, AnswerReviewUpdate, DriftDetected, GoalAssignment, GoalEdit,

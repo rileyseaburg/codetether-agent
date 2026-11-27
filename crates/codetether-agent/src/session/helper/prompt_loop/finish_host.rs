@@ -1,5 +1,6 @@
 //! Native storage and final-answer services.
 use super::super::Runner;
+use crate::provider::{ContentPart, Message, Role};
 use crate::session::{Session, SessionEvent};
 use tokio::sync::mpsc;
 impl codetether_prompt_loop::lifecycle::finish::Host for Runner<'_> {
@@ -22,6 +23,18 @@ impl codetether_prompt_loop::lifecycle::finish::Host for Runner<'_> {
             self.inner.progress.output.trim(),
             self.inner.session,
         )
+    }
+    fn final_text_changed(&self, text: &str) -> bool {
+        text != self.inner.progress.output.trim()
+    }
+    fn retain_final_text(&mut self, text: &str) -> anyhow::Result<()> {
+        self.inner.session.add_message(Message {
+            role: Role::Assistant,
+            content: vec![ContentPart::Text {
+                text: text.to_owned(),
+            }],
+        });
+        Ok(())
     }
     fn session_id(&self) -> &str {
         &self.inner.session.id

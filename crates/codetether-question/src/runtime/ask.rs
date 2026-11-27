@@ -31,6 +31,7 @@ pub async fn ask(request: Request, session: Option<&str>) -> Result<Answers, Err
     if session.is_some_and(|s| s != id) {
         return Err(Error::Unavailable);
     }
+    let questions = request.questions().to_vec();
     let (reply, receive) = oneshot::channel();
     {
         let mut pending = lock();
@@ -45,6 +46,8 @@ pub async fn ask(request: Request, session: Option<&str>) -> Result<Answers, Err
             },
         );
     }
-    let _cleanup = Cleanup(id);
-    receive.await.unwrap_or(Err(Error::Dismissed))
+    let _cleanup = Cleanup(id.clone());
+    let answers = receive.await.unwrap_or(Err(Error::Dismissed))?;
+    super::replies::record(&id, questions, &answers);
+    Ok(answers)
 }

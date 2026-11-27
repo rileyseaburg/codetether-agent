@@ -1,7 +1,7 @@
-//! Bounded cursor movement for the settings panel's nine rows.
+//! Bounded cursor movement for the settings panel's ten rows.
 
 /// Number of actionable settings rows in display order.
-pub const COUNT: usize = 9;
+pub const COUNT: usize = 10;
 
 /// Move selection up one row without wrapping.
 ///
@@ -29,9 +29,9 @@ pub fn select_previous(index: &mut usize) {
 /// Updates the index in place, stopping at the last settings row.
 /// # Examples
 /// ```
-/// let mut index = 8;
+/// let mut index = 9;
 /// codetether_settings_policy::panel::select_next(&mut index);
-/// assert_eq!(index, 8);
+/// assert_eq!(index, 9);
 /// ```
 pub fn select_next(index: &mut usize) {
     if *index + 1 < COUNT {

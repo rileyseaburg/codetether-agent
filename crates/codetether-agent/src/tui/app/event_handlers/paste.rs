@@ -25,6 +25,9 @@ pub(super) mod question_key;
 /// handle_paste_event(&mut app, "pasted text").await;
 /// ```
 pub async fn handle_paste_event(app: &mut App, text: &str) {
+    if crate::tui::app::goal_inspector::paste(app, text) {
+        return;
+    }
     if question_key::paste(app, text) {
         return;
     }

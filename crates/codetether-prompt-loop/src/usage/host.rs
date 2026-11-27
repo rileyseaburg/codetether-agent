@@ -14,7 +14,7 @@ pub trait Host: Send {
     fn progress(&mut self) -> &mut LoopState;
     /// Record consumed tokens and elapsed time in the goal store.
     /// # Errors
-    /// Returns storage failures for best-effort logging by the caller.
+    /// Returns storage failures, which stop the loop before tools or further model calls.
     fn account(
         &mut self,
         tokens: usize,

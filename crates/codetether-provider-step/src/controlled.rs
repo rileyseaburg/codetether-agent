@@ -35,6 +35,7 @@ pub async fn complete<A: Accounting>(
     request: CompletionRequest,
     control: Option<&ControlHandle>,
 ) -> anyhow::Result<CompletionResponse> {
+    codetether_session_control::proxy::ready().await?;
     let response = match control {
         Some(control) => tokio::select! {
             biased;
@@ -43,11 +44,12 @@ pub async fn complete<A: Accounting>(
         },
         None => provider.complete(request).await?,
     };
+    let tokens = response.usage.prompt_tokens
+        .saturating_add(response.usage.completion_tokens);
+    if codetether_session_control::proxy::record(tokens).await? {
+        return Ok(response);
+    }
     if let Some(id) = control.and_then(|control| control.session_id()) {
-        let tokens = response
-            .usage
-            .prompt_tokens
-            .saturating_add(response.usage.completion_tokens);
         A::record(id, tokens, Duration::ZERO).await?;
     }
     Ok(response)

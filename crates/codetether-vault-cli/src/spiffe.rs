@@ -1,11 +1,23 @@
 //! Synchronize with SPIRE for Vault login or non-secret status diagnostics.
 
-use super::{spiffe_args::SpiffeLoginArgs, spiffe_source::resolve_source};
+use super::{
+    spiffe_args::{SpiffeAction, SpiffeArgs, SpiffeLoginArgs},
+    spiffe_source::resolve_source,
+};
 use anyhow::{Context, Result};
 use codetether_secrets::spiffe::SpiffeAuth;
 #[path = "spiffe_inspect.rs"]
 mod inspect;
-pub(super) use inspect::status;
+
+/// Execute `codetether vault spiffe` (`status`, `doctor`, or `setup`).
+pub(super) async fn execute(args: SpiffeArgs) -> Result<()> {
+    match args.action {
+        None => inspect::status(&args.status).await,
+        Some(SpiffeAction::Status(status_args)) => inspect::status(&status_args).await,
+        Some(SpiffeAction::Doctor(doctor_args)) => super::spiffe_doctor::run(&doctor_args).await,
+        Some(SpiffeAction::Setup(setup_args)) => super::spiffe_setup::execute(setup_args).await,
+    }
+}
 
 pub(super) async fn login(
     address: &str,

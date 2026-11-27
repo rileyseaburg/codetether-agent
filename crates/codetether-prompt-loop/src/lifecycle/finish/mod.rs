@@ -1,5 +1,6 @@
 //! Ordered persistence, archival, notification and final-result construction.
-//! [run] saves before archival and the done event, then gates the final answer.
+//! [run] gates and retains corrections before saving and archiving, then corrects
+//! live text before the done event. Original model responses remain in history.
 //! [Host] supplies native persistence and evidence services.
 mod host;
 mod run;

@@ -62,11 +62,7 @@ pub fn plan(input: &RustArgs) -> Result<Plan> {
         args.push("ra-jit".into());
     }
     args.push(action.into());
-    for (flag, value) in [("--package", &input.package), ("--bin", &input.bin)] {
-        if let Some(value) = value {
-            args.extend([flag.into(), value.clone()]);
-        }
-    }
+    args.extend(crate::selection::args(input));
     if !input.args.is_empty() {
         args.push("--".into());
         args.extend(input.args.iter().cloned());

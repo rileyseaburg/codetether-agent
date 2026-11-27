@@ -10,11 +10,13 @@ pub trait Effects: Send {
     /// Record a successful call for its original delegation bucket.
     fn succeeded(&mut self, bucket: Bucket);
     /// Record usage and emit telemetry after success.
+    /// # Errors
+    /// Propagates journal failures before any response is executed.
     fn usage(
         &mut self,
         response: &CompletionResponse,
         elapsed: Duration,
-    ) -> impl Future<Output = ()> + Send;
+    ) -> impl Future<Output = anyhow::Result<()>> + Send;
     /// Access goal-failure counters to clear after successful accounting.
     fn progress(&mut self) -> &mut LoopState;
     /// Persist stream checkpoints before any retry decision.

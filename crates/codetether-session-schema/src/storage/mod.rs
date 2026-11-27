@@ -11,6 +11,9 @@ mod snapshot;
 /// # Examples
 /// ```no_run
 /// codetether_session_schema::declare_session!(pub struct Session;);
+/// # impl Session {
+/// #     fn message_count(&self) -> usize { self.storage.message_count(self.messages.len()) }
+/// # }
 /// codetether_session_schema::impl_session_lifecycle!(Session);
 /// codetether_session_schema::impl_session_store!(Session);
 /// let session = Session::default();

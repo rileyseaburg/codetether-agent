@@ -2,7 +2,7 @@
   "name": "codetether-rust",
   "displayName": "CodeTether Rust",
   "description": "Rust auto-imports, assists, live issues, navigation, checks and reviewed fixes.",
-  "version": "0.6.0",
+  "version": "0.6.2",
   "activationEvents": [
     "onStartupFinished",
     "onLanguage:rust"
@@ -151,6 +151,13 @@
           "scope": "resource",
           "description": "Show live rust-analyzer syntax/semantic issues without running Cargo check. Uses a separate Problems collection; disable if a shared TUI feed reports duplicate issues."
         },
+        "codetether.rust.navigation.excludeDirectories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [".codetether-worktrees", "codetether-worktrees"],
+          "scope": "resource",
+          "description": "Literal workspace-relative folders excluded from navigation/indexing, including their descendants. No globs or absolute paths. Changes restart only the affected navigation server. Does not change Cargo membership/checks or Explorer visibility. An empty list disables exclusions."
+        },
         "codetether.rust.navigation.inlayHints": {
           "type": "boolean",
           "default": true,
@@ -217,13 +224,13 @@
           "scope": "resource",
           "type": "string",
           "default": "",
-          "description": "Optional Cargo package selection."
+          "description": "Optional Cargo package selection for build/run/test. Check always covers the full workspace."
         },
         "codetether.rust.bin": {
           "scope": "resource",
           "type": "string",
           "default": "",
-          "description": "Optional Cargo binary selection."
+          "description": "Optional Cargo binary selection for build/run/test. Check always covers all targets."
         },
         "codetether.rust.runArgs": {
           "scope": "resource",
@@ -244,6 +251,8 @@
     "vscode-languageclient": "9.0.1"
   },
   "overrides": {
-    "vscode-languageclient": { "minimatch": "11.0.1" }
+    "vscode-languageclient": {
+      "minimatch": "11.0.1"
+    }
   }
 }

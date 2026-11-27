@@ -66,6 +66,9 @@ macro_rules! declare_session {
             /// Optimistic revision and loaded-window offsets; omitted from JSON exports.
             #[serde(skip)]
             pub storage: $crate::__private::State,
+            /// Live command handles shared across turns, never serialized.
+            #[serde(skip)]
+            pub commands: ::std::sync::Arc<$crate::__private::CommandRegistry>,
         }
 
     };

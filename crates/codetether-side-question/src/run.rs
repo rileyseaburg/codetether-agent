@@ -5,7 +5,7 @@ use std::sync::Arc;
 /// Ask one tool-free question using existing conversation context.
 /// # Arguments
 /// * `view` - Ephemeral presentation bindings.
-/// * `history` - Read-only conversation context, cloned into the request.
+/// * `history` - Read-only conversation; only bounded recent excerpts are copied.
 /// * `model` - Current optional session model.
 /// * `registry` - Existing provider registry, if available.
 /// * `question` - Trimmed question text.
@@ -26,7 +26,7 @@ pub async fn run_ask<V: View, R: Registry>(
 ) -> bool {
     if question.is_empty() {
         view.set_status(
-            "Usage: /ask <question> — ephemeral, full context, no tools, not saved.".to_string(),
+            "Usage: /ask <question> — ephemeral, recent context, no tools, not saved.".to_string(),
         );
         return false;
     }
@@ -34,9 +34,16 @@ pub async fn run_ask<V: View, R: Registry>(
         view.set_status("/ask: no provider configured".to_string());
         return false;
     };
-    let Some((provider, request)) = build::build_request(history, model, registry, question) else {
-        view.set_status("/ask: cannot resolve provider".to_string());
-        return false;
+    let (provider, request) = match build::build_request(history, model, registry, question) {
+        Ok(Some(request)) => request,
+        Ok(None) => {
+            view.set_status("/ask: cannot resolve provider".to_string());
+            return false;
+        }
+        Err(error) => {
+            view.set_status(format!("/ask failed: {error}"));
+            return false;
+        }
     };
-    execute::run(view, provider, request).await
+    execute::run(view, provider, request, history).await
 }

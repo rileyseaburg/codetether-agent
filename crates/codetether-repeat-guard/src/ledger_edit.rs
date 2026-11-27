@@ -6,7 +6,7 @@ impl ProgressLedger {
     /// # Arguments
     /// `tool` and `input` identify the proposed operation before runtime enrichment.
     /// # Returns
-    /// A rejection only for an unchanged, repeatedly failed edit; reads and waits pass.
+    /// A rejection for repeatedly failed edits or unchanged task-state polls; other reads and waits pass.
     /// # Examples
     /// ```
     /// let ledger = codetether_repeat_guard::ProgressLedger::default();
@@ -14,6 +14,9 @@ impl ProgressLedger {
     /// ```
     pub fn blocked_edit(&self, tool: &str, input: &serde_json::Value) -> Option<String> {
         let (tool, input) = codetether_edit_policy::normalize_tool_call_for_execution(tool, input);
+        if let Some(refused) = self.repeated_state_read(&tool, &input) {
+            return Some(refused);
+        }
         if !super::limits::EDIT_TOOLS.contains(&tool.as_str()) {
             return None;
         }

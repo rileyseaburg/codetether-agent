@@ -15,8 +15,12 @@ impl Effects for Runner<'_> {
             true,
         );
     }
-    async fn usage(&mut self, response: &CompletionResponse, elapsed: Duration) {
-        super::super::super::response::usage(self, response, elapsed).await;
+    async fn usage(
+        &mut self,
+        response: &CompletionResponse,
+        elapsed: Duration,
+    ) -> anyhow::Result<()> {
+        super::super::super::response::usage(self, response, elapsed).await
     }
     fn progress(&mut self) -> &mut LoopState {
         &mut self.inner.progress

@@ -28,14 +28,27 @@ pub async fn ensure_running<H: Journal>(session_id: &str) -> Result<()> {
         bail!("Session execution cancelled");
     }
     let (_, state) = crate::current::<H>(session_id).await?;
+    state.usage.ensure_valid()?;
     if state.answer_review.is_some() {
-        bail!("Goal paused for answer review; submit /continue to resume");
+        return Err(codetether_session_control::ExecutionHold::AnswerReview.into());
+    }
+    if let Some(goal) = state.goal.as_ref()
+        && goal.status.is_active()
+        && goal.token_budget.is_some_and(|limit| goal.tokens_used >= limit)
+    {
+        bail!("Goal execution reached its existing token budget");
     }
     if let Some(goal) = state.goal
         && !goal.status.is_active()
         && !goal.status.is_terminal()
     {
-        bail!("Goal execution is {}", goal.status.as_str());
+        if goal.status == codetether_goal_core::GoalStatus::Paused {
+            return Err(codetether_session_control::ExecutionHold::Paused.into());
+        }
+        bail!(
+            "Goal execution is {}; in the TUI use F8 or /goal inspect for details and status controls",
+            goal.status.as_str()
+        );
     }
     Ok(())
 }

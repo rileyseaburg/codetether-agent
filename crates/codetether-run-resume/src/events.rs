@@ -38,7 +38,7 @@ pub async fn execute_prompt_with_resume_events<S: crate::RunSession>(
         let result = session
             .prompt_with_events(&prompt_text, event_tx.clone(), Arc::clone(&registry))
             .await?;
-        if !codetether_step_limit::was_budget_exhausted() {
+        if !result.budget_exhausted {
             codetether_run_checkpoint::storage::clear(session).await?;
             return Ok(result);
         }

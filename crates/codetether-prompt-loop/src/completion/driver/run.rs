@@ -23,7 +23,7 @@ pub async fn complete(host: &mut impl Host, step: usize) -> anyhow::Result<Compl
         match result {
             Ok(response) => {
                 host.succeeded(attempt.bucket);
-                host.usage(&response, started.elapsed()).await;
+                host.usage(&response, started.elapsed()).await?;
                 host.progress().goal_failure_signature = None;
                 host.progress().goal_failure_repeats = 0;
                 return Ok(response);

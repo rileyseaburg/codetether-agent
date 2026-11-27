@@ -1,21 +1,18 @@
-//! Execute read-only tool jobs concurrently.
-
-use futures::future::join_all;
-use tokio::sync::mpsc;
-
+//! Execute reads concurrently and checkpoint each completed result.
+use super::{Host, job::Job, single::run_one};
 use codetether_session_events::SessionEvent;
 use codetether_stream_bounds as event_payload;
 use codetether_tool_execution::Host as ExecutionHost;
-
-use super::job::Job;
-use super::{result::Output, single::run_one};
+use futures::{StreamExt, stream::FuturesUnordered};
+use tokio::sync::mpsc;
 
 pub(super) async fn execute<S: Send + 'static>(
     jobs: Vec<Job>,
     registry: &impl ExecutionHost,
-    session_id: &str,
+    session: &mut impl Host,
     event_tx: &mpsc::Sender<SessionEvent<S>>,
-) -> Vec<Output> {
+    no_match_count: &mut u32,
+) -> anyhow::Result<()> {
     for job in &jobs {
         let args = serde_json::to_string(&job.tool_input).unwrap_or_default();
         let _ = event_tx
@@ -26,9 +23,14 @@ pub(super) async fn execute<S: Send + 'static>(
             })
             .await;
     }
-    join_all(
-        jobs.into_iter()
-            .map(|job| run_one(job, registry, session_id, event_tx)),
-    )
-    .await
+    let session_id = session.id().to_owned();
+    let mut pending: FuturesUnordered<_> = jobs
+        .into_iter()
+        .map(|job| run_one(job, registry, &session_id, event_tx))
+        .collect();
+    while let Some(output) = pending.next().await {
+        super::record_output::append(session, output, no_match_count);
+        session.save().await?;
+    }
+    Ok(())
 }

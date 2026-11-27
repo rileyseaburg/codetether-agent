@@ -41,6 +41,7 @@ macro_rules! __session_lifecycle_construct {
                     max_steps: None,
                     bus: None,
                     storage: Default::default(),
+                    commands: Default::default(),
                 })
             }
         }

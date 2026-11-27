@@ -24,6 +24,9 @@ mod store;
 /// # Ok::<(), anyhow::Error>(())
 /// ```
 pub fn load(log: &TaskLog) -> Result<TaskState> {
+    if log.is_remote() {
+        return Ok(TaskState::from_log(&log.read_all_blocking()?));
+    }
     let cell = store::get(log.path());
     let mut cached = cell.lock();
     let mut file = match std::fs::File::open(log.path()) {

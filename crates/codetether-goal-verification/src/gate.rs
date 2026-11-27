@@ -15,7 +15,8 @@ use super::{Verdict, VerificationRequest, VerifierAgent};
 ///
 /// # Returns
 ///
-/// [`Verdict::Pass`] only when the verifier's report ends in `VERDICT: PASS`.
+/// [`Verdict::Pass`] only for a passing report; blocked reports also require
+/// eligible classification, observed external evidence, and full scope coverage.
 ///
 /// # Examples
 ///
@@ -66,14 +67,28 @@ pub async fn verify_with_identity(
     verifier: &dyn VerifierAgent,
     request: &VerificationRequest,
 ) -> (Verdict, String) {
+    let (verdict, identity, _) = review(verifier, request).await;
+    (verdict, identity)
+}
+
+pub(crate) async fn review(
+    verifier: &dyn VerifierAgent,
+    request: &VerificationRequest,
+) -> (Verdict, String, String) {
     let execution = verifier.review_with_identity(request).await;
-    let verdict = match execution.report {
-        Ok(report) => Verdict::parse(&report),
-        Err(error) => Verdict::Unavailable {
-            findings: format!("verifier could not reach a decision: {error:#}"),
-        },
+    let (verdict, report) = match execution.report {
+        Ok(report) => (super::blocked_report::parse(&report, request), report),
+        Err(error) => {
+            let findings = format!("verifier could not reach a decision: {error:#}");
+            (
+                Verdict::Unavailable {
+                    findings: findings.clone(),
+                },
+                findings,
+            )
+        }
     };
-    (verdict, execution.identity)
+    (verdict, execution.identity, report)
 }
 
 #[cfg(test)]

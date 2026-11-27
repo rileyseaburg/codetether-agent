@@ -8,6 +8,8 @@ use std::future::Future;
 /// Applications read their current preference fields and retain their existing
 /// persistence, status, and runtime configuration operations.
 pub trait Host {
+    /// Open read-only goal details and separately confirmed lifecycle controls.
+    fn open_goal(&mut self) -> impl Future<Output = ()>;
     /// Read the current value of a boolean preference.
     fn current(&self, preference: Preference) -> bool;
     /// Set and persist a boolean preference.

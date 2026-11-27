@@ -18,4 +18,5 @@ use ratatui::Frame;
 /// ```
 pub fn ui(f: &mut Frame, app: &mut App, session: &SessionView) {
     codetether_tui_render::render(f, &mut host::Native { app, session });
+    crate::tui::app::goal_inspector::render(f, app);
 }

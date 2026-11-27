@@ -12,10 +12,9 @@ pub(super) fn decode(content: &str, success: Option<bool>) -> Option<(bool, &str
         } else {
             (false, content)
         };
-    if output
-        .trim_start()
-        .trim_start_matches("Error: ")
-        .starts_with("REPEATED_EDIT_BLOCKED:")
+    let diagnostic = output.trim_start().trim_start_matches("Error: ");
+    if diagnostic.starts_with("REPEATED_EDIT_BLOCKED:")
+        || diagnostic.starts_with("REPEATED_STATE_READ:")
     {
         return None;
     }

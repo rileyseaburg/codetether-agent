@@ -12,10 +12,11 @@ impl ProgressLedger {
         source_turn: usize,
         old: Option<usize>,
     ) {
-        let repeats = if old.is_some() && old.is_some_and(|i| self.records[i].epoch == self.epoch) {
-            self.records[old.unwrap()].repeats.saturating_add(1)
-        } else {
-            1
+        let repeats = match old {
+            Some(index) if self.records[index].epoch == self.epoch => {
+                self.records[index].repeats.saturating_add(1)
+            }
+            Some(_) | None => 1,
         };
         if let Some(index) = old {
             self.records.remove(index);

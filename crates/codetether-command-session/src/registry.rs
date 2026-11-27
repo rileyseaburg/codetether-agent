@@ -2,8 +2,8 @@
 
 use anyhow::{Result, anyhow};
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex as StdMutex};
 use tokio::sync::Mutex;
 
 use super::Running;
@@ -19,7 +19,7 @@ const MAX_SESSIONS: usize = 64;
 #[derive(Default)]
 pub struct Registry {
     next_id: AtomicU64,
-    sessions: Mutex<HashMap<u64, Arc<Mutex<Running>>>>,
+    pub(super) sessions: StdMutex<HashMap<u64, Arc<Mutex<Running>>>>,
 }
 
 impl Registry {
@@ -32,7 +32,10 @@ impl Registry {
     /// # Errors
     /// Returns an error when 64 sessions are already retained.
     pub async fn insert(&self, command: Running) -> Result<u64> {
-        let mut sessions = self.sessions.lock().await;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if sessions.len() >= MAX_SESSIONS {
             return Err(anyhow!(
                 "at most {MAX_SESSIONS} command sessions may run at once"
@@ -45,11 +48,18 @@ impl Registry {
 
     /// Clone the shared command handle for `id`, or return `None`.
     pub async fn get(&self, id: u64) -> Option<Arc<Mutex<Running>>> {
-        self.sessions.lock().await.get(&id).cloned()
+        self.sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&id)
+            .cloned()
     }
 
     /// Remove registry ownership of `id`; remaining shared handles stay valid.
     pub async fn remove(&self, id: u64) {
-        self.sessions.lock().await.remove(&id);
+        self.sessions
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&id);
     }
 }

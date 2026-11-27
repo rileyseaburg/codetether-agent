@@ -7,6 +7,9 @@ pub(super) struct Native<'a> {
     pub session: &'a mut Session,
 }
 impl codetether_settings_policy::panel::Host for Native<'_> {
+    async fn open_goal(&mut self) {
+        crate::tui::app::goal_inspector::open(self.app, &self.session.id).await;
+    }
     fn current(&self, preference: Preference) -> bool {
         match preference {
             Preference::AutoApply => self.app.state.preferences.auto_apply_edits,

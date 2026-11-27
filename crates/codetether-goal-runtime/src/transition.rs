@@ -6,11 +6,12 @@ use anyhow::Result;
 use chrono::Utc;
 use codetether_goal_core::{GoalRuntimeUpdate, GoalStatus, TaskEvent};
 
-/// Append a goal status transition unless answer review holds the goal.
+/// Apply a goal status transition while preserving answer and task-review holds.
 /// # Arguments
 /// `session_id` selects the journal; `status` is the requested transition.
 /// # Returns
-/// Returns whether a goal transition was appended.
+/// Returns whether a transition was appended; completion additionally requires
+/// acceptance of a revision-checked event with no pending task reviews.
 /// # Errors
 /// Journal resolution, folding or event append fails.
 /// # Examples
@@ -22,6 +23,10 @@ use codetether_goal_core::{GoalRuntimeUpdate, GoalStatus, TaskEvent};
 /// ```
 pub async fn set_status<H: Journal>(session_id: &str, status: GoalStatus) -> Result<bool> {
     let (log, state) = current::<H>(session_id).await?;
+    if status == GoalStatus::Complete && let Some(goal) = &state.goal {
+        return super::transition_checked::set_status_if_current::<H>(session_id, goal, status)
+            .await;
+    }
     if state.answer_review.is_some() {
         return Ok(false);
     }

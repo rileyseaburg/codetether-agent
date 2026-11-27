@@ -9,6 +9,9 @@ pub(in crate::session::helper) struct NativeHost<'a> {
 }
 #[async_trait]
 impl codetether_tool_execution::Host for NativeHost<'_> {
+    async fn ensure_running(&self, session_id: &str) -> anyhow::Result<()> {
+        crate::session::runtime::boundary::ensure_running(session_id).await
+    }
     fn resolve(&self, name: &str) -> Option<Arc<dyn Tool>> {
         self.registry.get(name)
     }

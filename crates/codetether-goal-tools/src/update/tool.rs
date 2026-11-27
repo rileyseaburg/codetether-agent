@@ -34,12 +34,14 @@ impl<H: Host + 'static> Tool for UpdateGoalTool<H> {
         "Update Goal"
     }
     fn description(&self) -> &str {
-        "Request a terminal goal status. A separate verifier LLM independently re-checks the workspace against the goal and decides; the status changes only if it returns PASS, otherwise its findings come back and the goal stays active. Provide concrete evidence: files, commands run, and their output."
+        "Request verified completion or report an external blocker. Blocked requires the same blocker on three consecutive runtime goal turns with new evidence each turn, followed by independent opposition review covering every requirement. Repeated calls in one turn do not count. Until accepted keep working on anything still actionable. Difficulty, time, and remaining work are not blockers."
     }
     fn parameters(&self) -> Value {
         json!({"type":"object","properties":{
             "status":{"type":"string","enum":["complete","blocked"]},
-            "evidence":{"type":"string","description":"Per-requirement proof: files changed, commands run, and observed results; for blocked, the exact external blocker."}
+            "evidence":{"type":"string","description":"Concrete commands, observed results, workarounds attempted, and why every remaining requirement is blocked. New evidence is required each turn."},
+            "blocker":{"type":"string","description":"Required for blocked: the stable external condition, identical across the three goal turns. Not a turn number or a plan."},
+            "blocker_kind":{"type":"string","enum":["external_outage","unavailable_dependency","authorization","task_local"],"description":"Required for blocked. Authorization waits (including expired identity requiring administrator renewal) and task-local blockers cannot block the whole goal; request the needed action and continue authorized work."}
         },"required":["status","evidence"]})
     }
     async fn execute(&self, input: Value) -> Result<ToolResult> {

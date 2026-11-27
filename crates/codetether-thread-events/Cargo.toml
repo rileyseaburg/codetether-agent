@@ -9,5 +9,6 @@ description = "Stateful mapping of live session signals into thread event record
 [dependencies]
 codetether-approval-core = { path = "../codetether-approval-core", version = "0.1.0" }
 codetether-session-events = { path = "../codetether-session-events", version = "0.1.0" }
+codetether-task-store-client = { path = "../codetether-task-store-client", version = "0.1.0" }
 codetether-thread-store = { path = "../codetether-thread-store", version = "0.1.0" }
 serde_json = "1"

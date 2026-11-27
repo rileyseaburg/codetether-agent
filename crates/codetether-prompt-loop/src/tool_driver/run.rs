@@ -23,7 +23,11 @@ pub async fn run(host: &mut impl Host, step: usize, call: Call) -> anyhow::Resul
     }
     host.request(step, &call);
     if let Some(reason) = host.blocked(&call) {
+        let state_loop = reason.starts_with("REPEATED_STATE_READ:");
         host.rejected(&call, format!("Error: {reason}")).await;
+        if state_loop {
+            return Err(super::StateReadLoop(reason).into());
+        }
         return Ok(false);
     }
     let outcome = host.execute(&call).await?;

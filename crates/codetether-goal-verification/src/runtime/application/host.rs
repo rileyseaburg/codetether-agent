@@ -42,6 +42,9 @@ where
     ) -> String {
         prompt::system_prompt(workspace, model, claimed)
     }
+    fn receipt_prompt(workspace: &Path, model: &str) -> Option<String> {
+        Some(prompt::receipt_prompt(workspace, model))
+    }
     async fn execute(
         run: Run<'_, ToolRegistry<T>>,
     ) -> anyhow::Result<(String, usize, usize, AgentLoopExit)> {

@@ -34,7 +34,7 @@ pub struct Goal {
     pub status: GoalStatus,
     /// Optional user-requested token ceiling.
     pub token_budget: Option<i64>,
-    /// Total provider tokens charged while active.
+    /// Provider tokens attributed to this goal, including late usage observations.
     pub tokens_used: i64,
     /// Total elapsed provider-call time while active.
     pub time_used_seconds: i64,

@@ -1,7 +1,6 @@
 //! Per-run routing identity survives settings changes and records cancellation.
 
 use super::{Observation, ObservationStore, RunState};
-use crate::Verdict;
 use std::sync::Arc;
 
 /// One verification attempt; dropping unfinished work records unavailability.
@@ -15,9 +14,12 @@ use std::sync::Arc;
 pub struct Ticket {
     pub(super) store: Arc<ObservationStore>,
     pub(super) record: Observation,
+    pub(super) progress: super::ProgressReporter,
 }
 
 impl Ticket {
+    /// Clone the redacted reporter; late updates are fenced by execution identity.
+    pub fn progress(&self) -> super::ProgressReporter { self.progress.clone() }
     /// Return the stable verification ID.
     pub fn id(&self) -> &str {
         &self.record.verification_id
@@ -39,24 +41,6 @@ impl Ticket {
         match (&self.record.resolved_provider, &self.record.resolved_model) {
             (Some(provider), Some(model)) => format!("{provider}/{model}"),
             _ => "unresolved-verifier".into(),
-        }
-    }
-    /// Record a verdict or execution error and completion timestamp.
-    pub fn finish(&mut self, report: &anyhow::Result<String>) {
-        self.record.state = match report.as_deref().map(Verdict::parse) {
-            Ok(Verdict::Pass) => RunState::Pass,
-            Ok(Verdict::Fail { .. }) => RunState::Fail,
-            Ok(Verdict::Unavailable { .. }) | Err(_) => RunState::Unavailable,
-        };
-        self.record.finished_at = Some(chrono::Utc::now());
-        self.store.publish(&self.record);
-    }
-}
-
-impl Drop for Ticket {
-    fn drop(&mut self) {
-        if self.record.finished_at.is_none() {
-            self.finish(&Err(anyhow::anyhow!("verification cancelled")));
         }
     }
 }

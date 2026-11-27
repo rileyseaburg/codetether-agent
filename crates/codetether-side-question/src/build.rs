@@ -1,6 +1,6 @@
 //! Build an ephemeral [`CompletionRequest`] for `/ask`.
 //!
-//! Clones the session's messages, appends a guarded side-question user
+//! Selects bounded recent context, appends a guarded side-question user
 //! message (no tools, single reply), and resolves the current session's
 //! model to a provider via the application registry.
 
@@ -18,13 +18,14 @@ pub(super) fn build_request<R: Registry>(
     current_model: Option<&str>,
     registry: &Arc<R>,
     question: &str,
-) -> Option<(Arc<dyn Provider>, CompletionRequest)> {
+) -> anyhow::Result<Option<(Arc<dyn Provider>, CompletionRequest)>> {
     let model_ref = current_model
         .map(str::to_owned)
         .unwrap_or_else(|| "bedrock".to_string());
-    let (provider, model) = R::resolve(registry, &model_ref)?;
-    let mut messages = history.to_vec();
-    messages.push(Message {
+    let Some((provider, model)) = R::resolve(registry, &model_ref) else {
+        return Ok(None);
+    };
+    let question = Message {
         role: Role::User,
         content: vec![ContentPart::Text {
             text: format!(
@@ -33,8 +34,9 @@ pub(super) fn build_request<R: Registry>(
                  direct continuation requests to /continue.]\n{question}"
             ),
         }],
-    });
-    Some((
+    };
+    let messages = crate::context::select(history, &model, question)?;
+    Ok(Some((
         provider,
         CompletionRequest {
             messages,
@@ -45,5 +47,5 @@ pub(super) fn build_request<R: Registry>(
             max_tokens: Some(1024),
             stop: vec![],
         },
-    ))
+    )))
 }

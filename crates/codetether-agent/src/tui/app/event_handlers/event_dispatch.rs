@@ -10,7 +10,7 @@ codetether_tui_navigation::declare_frontend_key_dispatch!(
     crate::tui::app::event_handlers::keyboard::handle_ctrl_key,
     crate::tui::app::event_handlers::keybinds::handle_unmodified_key;
     crate::tui::app::event_handlers::paste::question_key::handle,
-    crate::tui::app::input::goal_answer::editor::handle,
+    crate::tui::app::goal_inspector::handle,
     crate::tui::app::event_handlers::approval_key::scroll,
     crate::tui::app::event_handlers::okr::key::handle;
     crate::tui::app::event_handlers::answer_review_key::handle,

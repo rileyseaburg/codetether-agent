@@ -18,6 +18,7 @@ impl Client {
     pub(crate) fn new(endpoint: String, token: String) -> Result<Self> {
         Ok(Self {
             http: reqwest::Client::builder()
+                .user_agent(concat!("codetether-monarch/", env!("CARGO_PKG_VERSION")))
                 .redirect(reqwest::redirect::Policy::none())
                 .timeout(std::time::Duration::from_secs(60))
                 .build()?,

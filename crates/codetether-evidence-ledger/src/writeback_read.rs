@@ -35,7 +35,9 @@ pub fn render(cwd: &Path) -> String {
         .filter_map(|e| e.ok())
         .filter(|e| e.path().extension().map_or(false, |x| x == "json"))
         .collect();
-    entries.sort_by_key(|e| std::cmp::Reverse(e.file_name()));
+    entries.sort_by_key(|e| {
+        std::cmp::Reverse((e.metadata().and_then(|m| m.modified()).ok(), e.file_name()))
+    });
     let items: Vec<String> = entries
         .iter()
         .take(MAX_RECENT)
@@ -45,5 +47,8 @@ pub fn render(cwd: &Path) -> String {
     if items.is_empty() {
         return String::new();
     }
-    format!("Recent proven deliverables:\n{}", items.join("\n"))
+    format!(
+        "Recent unverified observations (legacy labels are not proof):\n{}",
+        items.join("\n")
+    )
 }

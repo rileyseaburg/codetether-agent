@@ -44,5 +44,29 @@ pub fn register<H: Application>(registry: &mut ToolRegistry<H>, cwd: Option<Path
     codetether_command_session::tool_registration::register(&mut Commands(registry), cwd);
 }
 
+/// Install command tools with state retained by the owning conversation.
+/// # Arguments
+/// `registry` receives tools, `cwd` scopes execution, `sessions` owns handles.
+/// # Returns
+/// Registers the three command tools; see [`register`] for usage.
+/// # Examples
+/// ```no_run
+/// # fn bind<H: codetether_application_registry::Application>(tools: &mut codetether_application_registry::ToolRegistry<H>) {
+/// let commands = std::sync::Arc::new(codetether_application_registry::commands::Registry::default());
+/// codetether_application_registry::commands::register_shared(tools, None, commands);
+/// # }
+/// ```
+pub fn register_shared<H: Application>(
+    registry: &mut ToolRegistry<H>,
+    cwd: Option<PathBuf>,
+    sessions: Arc<Registry>,
+) {
+    codetether_command_session::tool_registration::register_shared(
+        &mut Commands(registry),
+        cwd,
+        sessions,
+    );
+}
+
 #[cfg(test)]
 mod native_tests;

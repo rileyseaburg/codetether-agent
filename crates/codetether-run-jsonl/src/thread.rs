@@ -38,7 +38,7 @@ pub fn write_thread_event_to<W: Write>(writer: W, event: &ThreadEvent) -> Result
     let Some(run_event) = to_run_event(event) else {
         return Ok(false);
     };
-    super::writer::write_event(writer, &run_event)?;
+    super::thread_completion::write(writer, &run_event, event)?;
     Ok(true)
 }
 

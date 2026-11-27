@@ -24,6 +24,14 @@ pub(super) struct Params {
     #[serde(default)]
     pub status: Option<String>,
     #[serde(default)]
+    pub request_id: Option<String>,
+    #[serde(default)]
+    pub expected_revision: Option<u64>,
+    #[serde(default)]
+    pub review_id: Option<String>,
+    #[serde(default, rename = "__ct_task_review_protocol")]
+    pub review_protocol: Option<String>,
+    #[serde(default)]
     pub note: Option<String>,
     /// Injected by `enrich_tool_input_with_runtime_context`.
     #[serde(default, rename = "__ct_session_id")]

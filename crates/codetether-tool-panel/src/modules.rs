@@ -32,6 +32,7 @@ mod preview;
 mod preview_excerpt;
 mod render_chat;
 mod result_preview;
+mod review_status;
 
 #[cfg(test)]
 mod peer_render_tests;

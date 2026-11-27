@@ -20,6 +20,7 @@ pub(super) async fn apply(
     Ok((
         SessionResult {
             text,
+            budget_exhausted: false,
             session_id: policy::Source::session_id(session).to_owned(),
         },
         result.success,

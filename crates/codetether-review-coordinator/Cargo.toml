@@ -1,0 +1,26 @@
+[package]
+name = "codetether-review-coordinator"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Durable task review admission and independent execution coordination"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+chrono = "0.4"
+codetether-goal-core = { path = "../codetether-goal-core", version = "0.1.0" }
+codetether-review-progress = { path = "../codetether-review-progress", version = "0.1.0" }
+codetether-review-evidence = { path = "../codetether-review-evidence", version = "0.1.0" }
+codetether-session-control = { path = "../codetether-session-control", version = "0.1.0" }
+codetether-tool-progress = { path = "../codetether-tool-progress", version = "0.1.0" }
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+tracing = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }

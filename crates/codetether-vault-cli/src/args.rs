@@ -34,8 +34,9 @@ pub(crate) enum Action {
         #[arg(long)]
         no_browser: bool,
     },
-    /// Inspect live SPIFFE workload identity and SPIRE server bundle synchronization.
-    Spiffe(super::spiffe_args::SpiffeStatusArgs),
+    /// Inspect, diagnose, or run guided setup for the local SPIRE workload agent.
+    #[command(after_help = super::help::SPIFFE)]
+    Spiffe(super::spiffe_args::SpiffeArgs),
     /// Clear saved credentials and identity settings (does not revoke external tokens).
     Logout,
     /// Import or show public SPIFFE, browser OIDC or device OIDC identity settings.

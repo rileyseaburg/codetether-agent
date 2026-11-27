@@ -25,19 +25,17 @@ pub struct ScopeLedger {
 /// # Arguments
 /// `session_id` identifies the session; `messages` supplies all current messages.
 /// # Returns
-/// A ledger using the latest user bullet list and all extracted evidence.
+/// A ledger of unverified scope hints and source-linked tool observations.
 /// # Examples
 /// ```rust
 /// let ledger = codetether_evidence_ledger::ledger::build("s", &[]);
 /// assert!(ledger.items.is_empty());
 /// ```
 pub fn build(session_id: &str, messages: &[Message]) -> ScopeLedger {
-    let evidence =
-        codetether_evidence_core::extract::from_text(&super::message_text::joined(messages));
-    let status = status_for(&evidence);
+    let evidence = super::observations::collect(messages);
     let items = super::scope_extract::from_messages(messages)
         .into_iter()
-        .map(|item| ScopeItem::new(item, status.clone(), &evidence))
+        .map(|item| ScopeItem::new(item, "pending".into(), &[]))
         .collect();
     ScopeLedger {
         session_id: session_id.to_string(),
@@ -63,14 +61,4 @@ pub fn unclassified_count(ledger: &ScopeLedger, answer: &str) -> usize {
         .iter()
         .filter(|item| !lower.contains(&item.deliverable.to_ascii_lowercase()))
         .count()
-}
-
-fn status_for(evidence: &[codetether_evidence_core::record::EvidenceRecord]) -> String {
-    if evidence.iter().any(|ev| ev.level == "blocked") {
-        "blocked".to_string()
-    } else if evidence.is_empty() {
-        "pending".to_string()
-    } else {
-        "proven".to_string()
-    }
 }

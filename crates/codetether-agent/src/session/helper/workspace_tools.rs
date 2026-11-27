@@ -12,8 +12,26 @@ pub(crate) fn registry_for_cwd(
     cwd: &Path,
     prior_context_allowed: bool,
     autonomous: bool,
+    commands: Arc<codetether_application_registry::commands::Registry>,
 ) -> Arc<ToolRegistry> {
-    codetether_workspace_tools::session::registry_for_cwd::<
+    codetether_workspace_tools::session::configured::build::<
         crate::swarm::executor::workspace_registry::RegistryHost,
-    >(provider, model, cwd, prior_context_allowed, autonomous)
+    >(
+        provider,
+        model,
+        cwd,
+        prior_context_allowed,
+        autonomous,
+        |registry, cwd| {
+            codetether_application_registry::commands::register_shared(
+                registry,
+                Some(cwd.to_path_buf()),
+                commands,
+            );
+        },
+    )
 }
+
+#[cfg(all(test, unix))]
+#[path = "workspace_tools/command_tests.rs"]
+mod command_tests;

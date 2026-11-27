@@ -17,5 +17,8 @@ pub fn from_text(text: &str) -> Vec<EvidenceRecord> {
     super::extract_runtime::collect(text, &mut out);
     super::extract_artifact::collect(text, &mut out);
     super::extract_db::collect(text, &mut out);
+    for record in &mut out {
+        record.level = "unverified".into();
+    }
     out
 }

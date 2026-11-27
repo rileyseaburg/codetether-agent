@@ -3,6 +3,10 @@
 //! [register] installs a callback until its [Guard] is dropped. [emit] delivers
 //! output to that callback outside the registry lock. Callers choose the event
 //! transport; the registry owns only tool identity and callback lifetime.
+mod metadata;
+mod metadata_scope;
+pub use metadata::MetadataSink;
+pub use metadata_scope::{current_metadata, with_metadata};
 mod emission;
 mod registration;
 mod registry;

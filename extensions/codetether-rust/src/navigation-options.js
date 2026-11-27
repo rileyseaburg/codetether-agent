@@ -1,11 +1,13 @@
 'use strict';
+const { directories } = require('./navigation-exclusions');
 
 /** Indexing policy, independent of rust-analyzer extension settings. */
-function settings(config) {
+function settings(config, root) {
   const get = (key, fallback) => config?.get(`navigation.${key}`, fallback) ?? fallback;
   return {
     checkOnSave: false,
     check: { enable: false },
+    files: { excludeDirs: directories(config, root) },
     cargo: { buildScripts: { enable: false } },
     procMacro: { enable: false },
     diagnostics: { enable: get('diagnostics', true) },
@@ -19,8 +21,8 @@ function settings(config) {
 }
 
 /** Answer LSP configuration requests without importing another extension's checks. */
-function configuration(params, config) {
-  const value = settings(config);
+function configuration(params, config, root) {
+  const value = settings(config, root);
   return params.items.map(({ section }) => {
     if (!section || section === 'rust-analyzer') return value;
     if (!section.startsWith('rust-analyzer.')) return null;

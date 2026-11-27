@@ -5,6 +5,7 @@
 pub mod autonomous;
 mod batch;
 mod build;
+pub mod configured;
 mod factory;
 mod file_uri;
 pub use build::registry_for_cwd;

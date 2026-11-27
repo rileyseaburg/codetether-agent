@@ -6,7 +6,7 @@ use super::{Host, ToolCall};
 /// # Returns
 /// Success after all calls or an execution-requested early stop.
 /// # Errors
-/// Propagates sequential execution failures.
+/// Propagates execution and checkpoint failures without replaying failed groups.
 /// # Examples
 /// ```no_run
 /// # async fn dispatch(host: &mut impl codetether_tool_parallel::dispatch::Host) -> anyhow::Result<()> {
@@ -18,7 +18,7 @@ pub async fn run(host: &mut impl Host, step: usize, calls: Vec<ToolCall>) -> any
     for batch in plan {
         let stop = match batch {
             crate::Batch::Parallel(range) => {
-                if host.parallel(&calls[range.clone()]).await {
+                if host.parallel(&calls[range.clone()]).await? {
                     false
                 } else {
                     super::sequential::run(host, step, &calls, range).await?

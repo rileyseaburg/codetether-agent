@@ -53,6 +53,21 @@ impl $crate::__private::VerifierAgent for $name {
     }
 }
 
+impl $name {
+    /// Explicitly compare receipt-aware coverage with the ordinary full review.
+    /// # Arguments
+    /// `task` is the saved task; `evidence` is an untrusted claim; `prepared` is
+    /// owner-derived coverage. Both executions use this verifier's workspace/model.
+    /// # Returns
+    /// Separate fresh and advisory results, without committing task completion.
+    /// # Examples
+    /// `verifier.review_task_shadow(task, evidence, prepared).await` is opt-in only.
+    pub async fn review_task_shadow(&self, task: &$crate::__private::Task,
+        evidence: &str, prepared: &$crate::__private::PreparedReview) -> $crate::__private::ShadowReview {
+        $crate::verification::review_task_shadow::<$tools>(self,
+            self.worker_model.as_deref(), &self.workspace, task, evidence, prepared).await
+    }
+}
 impl $crate::VerifierFactory for $name {
     fn create(worker_model: Option<String>, workspace: ::std::path::PathBuf) -> Self {
         Self {

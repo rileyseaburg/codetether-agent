@@ -24,6 +24,9 @@ pub use state::PanelState;
 /// # }
 /// ```
 pub async fn toggle(host: &mut impl Host, index: usize) {
+    let Some(index) = index.checked_sub(1) else {
+        return host.open_goal().await;
+    };
     let preference = match index {
         0 => Preference::AutoApply,
         1 => Preference::Network,

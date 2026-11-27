@@ -8,7 +8,10 @@ pub trait Host: Send {
     /// Whether this caller can execute parallel read groups.
     fn allow_parallel(&self) -> bool;
     /// Try a parallel group; false requests sequential fallback.
-    fn parallel(&mut self, calls: &[ToolCall]) -> impl Future<Output = bool> + Send;
+    /// # Errors
+    /// Propagates execution/checkpoint failures without rerunning the group.
+    fn parallel(&mut self, calls: &[ToolCall])
+    -> impl Future<Output = anyhow::Result<bool>> + Send;
     /// Normalize and execute one call; true stops the remaining batch.
     /// # Errors
     /// Propagates native call execution errors.

@@ -38,4 +38,6 @@ pub struct Observation {
     pub state: RunState,
     pub started_at: DateTime<Utc>,
     pub finished_at: Option<DateTime<Utc>>,
+    /// Redacted execution progress; never authorizes durable task completion.
+    pub progress: super::ProgressSnapshot,
 }

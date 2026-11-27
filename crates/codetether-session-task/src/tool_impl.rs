@@ -15,27 +15,34 @@ impl<H: Host> Tool for SessionTaskTool<H> {
         "Session Tasks"
     }
     fn description(&self) -> &str {
-        "Manage work items, not the session goal. Use create_goal/get_goal/edit_goal/update_goal \
-         for the overall objective and completion criteria. Finishing tasks does not complete a goal. Actions: \
-         `task_add` (content, id?, parent_id?), \
-         `task_status` (id, status: pending|in_progress|done|blocked|cancelled, note?), \
-         `list` (tasks only). Events are appended to the session's .tasks.jsonl."
+        if self.review_wait.is_some() { return crate::tool_wait::DESCRIPTION; }
+        crate::tool_description::value(self.review_v2)
     }
     fn parameters(&self) -> Value {
-        crate::schema::value()
+        if self.review_v2 && self.review_wait.is_none() {
+            crate::schema_v2::value()
+        } else { crate::schema::value() }
     }
 
     async fn execute(&self, params: Value) -> Result<ToolResult> {
         if let Some(refused) = crate::budget_refusal(&params) {
             return Ok(refused);
         }
-        let p: Params = serde_json::from_value(params)?;
+        let mut p: Params = serde_json::from_value(params)?;
         let sid = p
             .ct_session_id
             .clone()
             .or_else(|| std::env::var("CODETETHER_SESSION_ID").ok())
             .ok_or_else(|| anyhow!("session id not available; cannot locate task log"))?;
+        crate::contract_input::bind(self.review_v2, &sid, &mut p)?;
         let log = TaskLog::at(H::log_path(&sid)?);
+        if let Some(wait) = self.review_wait {
+            anyhow::ensure!(!matches!(p.action.as_str(), "review_status" | "review_cancel"),
+                "REVIEW_CONTROL_REQUIRES_V2_CLIENT");
+            if p.action == "task_status" && p.status.as_deref() == Some("done") {
+                return crate::review_wait::run::<H>(&log, p, wait).await;
+            }
+        }
         crate::dispatch::run::<H>(&log, p).await
     }
 }
