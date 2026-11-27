@@ -7,6 +7,10 @@ use codetether_native_goals::GoalStatus;
 #[path = "update_run_fixtures.rs"]
 mod fixtures;
 use fixtures::{Scripted, args, seed, status};
+#[path = "blocked_refusals.rs"]
+mod refusals;
+#[path = "blocked_turns.rs"]
+mod turns;
 
 #[tokio::test]
 async fn opposed_blocked_claim_keeps_goal_active() {
@@ -16,7 +20,7 @@ async fn opposed_blocked_claim_keeps_goal_active() {
     seed("blocked-opposed").await;
     let opposition =
         Scripted("WORKAROUND — dirty tree — push from a clean worktree\nVERDICT: FAIL");
-    let result = run_with(args("blocked-opposed", "blocked"), &opposition)
+    let result = run_with(turns::ready("blocked-opposed").await, &opposition)
         .await
         .unwrap();
     assert!(!result.success);
@@ -31,8 +35,10 @@ async fn confirmed_blocker_marks_goal_blocked() {
     let temp = tempfile::tempdir().unwrap();
     unsafe { std::env::set_var("CODETETHER_DATA_DIR", temp.path()) };
     seed("blocked-confirmed").await;
-    let opposition = Scripted("REAL — Stripe key absent from Vault\nVERDICT: PASS");
-    let result = run_with(args("blocked-confirmed", "blocked"), &opposition)
+    let opposition = Scripted(
+        "CLASSIFICATION — external_outage\nREAL — service unavailable — independently confirmed refusal\nCOVERED — 1 — only remaining work requires the unavailable service\nVERDICT: PASS",
+    );
+    let result = run_with(turns::ready("blocked-confirmed").await, &opposition)
         .await
         .unwrap();
     assert!(result.success, "{}", result.output);

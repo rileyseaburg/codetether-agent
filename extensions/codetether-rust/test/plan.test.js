@@ -23,3 +23,7 @@ test('invalid commands and missing workspace fail closed', () => {
   assert.throws(() => plan('enable', '/repo', {}));
   assert.throws(() => plan('build', '', {}));
 });
+test('check always requests the full workspace despite run target settings', () => {
+  assert.deepEqual(plan('check', '/repo', { package: 'app', bin: 'app', runArgs: ['x'] }).args,
+    ['rust', '--cwd', '/repo', '--toolchain', 'stable', 'check']);
+});

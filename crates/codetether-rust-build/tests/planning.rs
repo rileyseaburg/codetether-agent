@@ -6,7 +6,6 @@ fn every_action_has_fixed_argv() {
         (A::Build, vec!["+stable", "ra-jit", "build"]),
         (A::Run, vec!["+stable", "ra-jit", "run"]),
         (A::Test, vec!["+stable", "ra-jit", "test"]),
-        (A::Check, vec!["+stable", "check"]),
         (A::Status, vec!["+stable", "ra-jit", "status"]),
         (A::Stop, vec!["+stable", "ra-jit", "stop"]),
         (A::Doctor, vec!["+stable", "--version"]),

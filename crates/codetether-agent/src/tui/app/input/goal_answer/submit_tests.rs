@@ -7,8 +7,8 @@ use crate::tui::app::{
 };
 
 #[tokio::test]
-async fn answer_review_intercepts_only_explicit_ask_questions() {
-    for question in ["/ask Why?", "/ask\tWhy?"] {
+async fn answer_review_intercepts_questions() {
+    for question in ["Why?", "/ask Why?", "/ask\tWhy?"] {
         let session = crate::session::tasks::answer_review_test_support::session().await;
         let slot = SessionSlot::new(session);
         let mut app = App::default();
@@ -33,7 +33,7 @@ async fn answer_review_intercepts_only_explicit_ask_questions() {
 }
 
 #[tokio::test]
-async fn held_goal_routes_ask_to_agentic_continuation() {
+async fn held_goal_keeps_ask_in_the_review_conversation() {
     let session = crate::session::tasks::answer_review_test_support::session().await;
     let slot = SessionSlot::new(session);
     let mut app = App::default();
@@ -46,9 +46,9 @@ async fn held_goal_routes_ask_to_agentic_continuation() {
     app.state.composer.input = "/ask Why?".into();
     assert!(super::intercept(&mut app, &slot, &runtime).await);
 
-    app.state.composer.input = "/ask spawn subagents".into();
-    assert!(!super::intercept(&mut app, &slot, &runtime).await);
-    assert_eq!(app.state.composer.input, "spawn subagents");
-    assert!(!answer_review::held(slot.view().id()));
+    app.state.composer.input = "/ask Explain the task".into();
+    assert!(super::intercept(&mut app, &slot, &runtime).await);
+    assert!(app.state.composer.input.is_empty());
+    assert!(answer_review::held(slot.view().id()));
     runtime.shutdown().await;
 }

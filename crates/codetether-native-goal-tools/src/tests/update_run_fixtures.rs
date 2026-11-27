@@ -20,6 +20,8 @@ pub(super) fn args(session: &str, status: &str) -> Args {
     Args {
         status: status.into(),
         evidence: "cargo test passed".into(),
+        blocker: (status == "blocked").then(|| "External service unavailable".into()),
+        blocker_kind: (status == "blocked").then(|| "external_outage".into()),
         session_id: Some(session.into()),
         current_model: None,
         workspace: None,

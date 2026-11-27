@@ -19,9 +19,12 @@ fn existing_goal_heading_does_not_suppress_the_full_contract() {
 }
 
 #[test]
-fn contract_requires_goal_and_progress_at_every_turn_boundary() {
+fn contract_requires_goal_and_progress_at_human_request_boundaries() {
     for required in [
-        "At the start of each turn",
+        "once at the start of each human request",
+        "not a new human request",
+        "Do not repeat these reads",
+        "request that authorization once",
         "`session_task` action `list`",
         "`get_goal`",
         "Before ending every turn",

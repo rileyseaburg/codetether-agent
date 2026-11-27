@@ -13,6 +13,12 @@ fn guidance_depends_on_results_and_survives_turn_state_reset() {
     track(&mut state, 20);
     assert_eq!(state.messages.len(), 1);
     assert_eq!(state.ledger.stagnant_results, 0);
+    let ContentPart::Text { text } = &state.messages[0].content[0] else {
+        panic!("guidance must be text");
+    };
+    assert!(text.contains("repeat existing evidence"));
+    track(&mut state, 21);
+    assert_eq!(state.messages.len(), 2);
 }
 #[test]
 fn varied_inspections_still_require_periodic_task_review() {

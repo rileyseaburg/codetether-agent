@@ -38,7 +38,39 @@ fn parses_spiffe_login_and_spire_sync_inspection_commands() {
     assert_eq!(args.role.as_deref(), Some("worker"));
     assert_eq!(args.trust_domain.as_deref(), Some("codetether.io"));
     let inspect = TestCli::try_parse_from(["vault", "spiffe", "--socket", sock]).unwrap();
-    assert!(matches!(inspect.vault.action, Some(Action::Spiffe(_))));
+    let Some(Action::Spiffe(inspect_args)) = inspect.vault.action else {
+        panic!("expected spiffe inspect");
+    };
+    assert!(inspect_args.action.is_none());
+    assert_eq!(inspect_args.status.socket.as_deref(), Some(sock));
+
+    let status = TestCli::try_parse_from(["vault", "spiffe", "status", "--socket", sock]).unwrap();
+    assert!(matches!(
+        status.vault.action,
+        Some(Action::Spiffe(crate::spiffe_args::SpiffeArgs {
+            action: Some(crate::spiffe_args::SpiffeAction::Status(_)),
+            ..
+        }))
+    ));
+
+    let doctor = TestCli::try_parse_from(["vault", "spiffe", "doctor", "--json"]).unwrap();
+    assert!(matches!(
+        doctor.vault.action,
+        Some(Action::Spiffe(crate::spiffe_args::SpiffeArgs {
+            action: Some(crate::spiffe_args::SpiffeAction::Doctor(ref d)),
+            ..
+        })) if d.json
+    ));
+
+    let setup =
+        TestCli::try_parse_from(["vault", "spiffe", "setup", "--yes", "--systemd"]).unwrap();
+    assert!(matches!(
+        setup.vault.action,
+        Some(Action::Spiffe(crate::spiffe_args::SpiffeArgs {
+            action: Some(crate::spiffe_args::SpiffeAction::Setup(ref s)),
+            ..
+        })) if s.yes && s.systemd
+    ));
 }
 
 #[test]

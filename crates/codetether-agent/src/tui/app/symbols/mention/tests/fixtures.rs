@@ -8,6 +8,7 @@ use std::path::PathBuf;
 pub(super) fn app_with(input: &str, cursor: usize) -> App {
     let mut app = App {
         state: AppState::default(),
+        ..App::default()
     };
     app.state.composer.input = input.to_string();
     app.state.composer.cursor = cursor;

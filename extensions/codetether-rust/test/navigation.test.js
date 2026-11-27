@@ -37,7 +37,8 @@ function host({ trusted = true, competing = false, fail = false } = {}) {
   };
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/navigation'), 'utf8'), {
-    module, require: name => name === 'vscode' ? vscode : name === './navigation-options' ? options : { LanguageClient }
+    module, require: name => name === 'vscode' ? vscode : name === './navigation-options' ? options
+      : name === './navigation-exclusions' ? require('../src/navigation-exclusions') : { LanguageClient }
   });
   const manager = module.exports.register({ subscriptions: [] });
   return { manager, created, errors, workspace, handlers, commands, values };
@@ -118,6 +119,42 @@ test('editing providers and diagnostics stay in their owning workspace', async (
     m.handleDiagnostics(own.uri, ['late'], next);
     assert.equal(published[1].diagnostics.length, 0);
   } finally { await h.manager.dispose(); }
+});
+test('excluded folders are not synchronized or queried and only affected clients restart', async () => {
+  const h = host(); await settle();
+  try {
+    const one = h.created[0], m = one.client.middleware;
+    const excluded = { uri: { fsPath: '/one/.codetether-worktrees/copy/src/lib.rs' } };
+    const normal = { uri: { fsPath: '/one/.codetether-worktrees-extra/lib.rs' } };
+    let sent = 0;
+    m.didOpen(excluded, () => sent++);
+    m.didChange({ document: excluded }, () => sent++);
+    m.didSave(excluded, () => sent++);
+    m.didClose(excluded, () => sent++);
+    assert.equal(sent, 0);
+    assert.equal(m.provideDefinition(excluded, {}, {}, () => 'wrong'), null);
+    assert.equal(m.provideDocumentSymbols(excluded, {}, () => 'wrong'), null);
+    assert.equal(m.provideDefinition(normal, {}, {}, () => 'right'), 'right');
+    assert.deepEqual(one.client.initializationOptions.files.excludeDirs,
+      ['/one/.codetether-worktrees', '/one/codetether-worktrees']);
+    const symbols = [{ name: 'hidden', location: excluded }, { name: 'normal', location: normal }];
+    assert.deepEqual(await m.provideWorkspaceSymbols('', {}, async () => symbols), [symbols[1]]);
+    h.values.one['navigation.excludeDirectories'] = ['generated'];
+    await h.handlers.config({ affectsConfiguration: () => true });
+    assert.equal(one.stops, 1);
+    assert.equal(h.created[1].stops, 0);
+    assert.equal(h.created.length, 3);
+    assert.deepEqual(h.created[2].client.initializationOptions.files.excludeDirs, ['/one/generated']);
+    assert.equal(h.created[2].client.middleware.provideDefinition(excluded, {}, {}, () => 'allowed'), 'allowed');
+  } finally { await h.manager.dispose(); }
+});
+test('exclusion paths are literal descendants, normalized and safe', () => {
+  const config = { get: (key, fallback) => key === 'navigation.excludeDirectories'
+    ? ['src/generated/', '../outside', '/absolute', '.', '', '**/glob', 'src/generated', 'src/../okay', 'C:\\external', 'back\\slash'] : fallback };
+  assert.deepEqual(options.settings(config, '/one').files.excludeDirs, ['/one/src/generated', '/one/okay', '/one/back/slash']);
+  assert.deepEqual(options.configuration({ items: [{ section: 'rust-analyzer.files.excludeDirs' }] }, config, '/one'),
+    [['/one/src/generated', '/one/okay', '/one/back/slash']]);
+  assert.deepEqual(options.settings({ get: (_key, fallback) => Array.isArray(fallback) ? [] : fallback }, '/one').files.excludeDirs, []);
 });
 test('live configuration is folder-scoped and clears only its own diagnostics without restarting', async () => {
   const h = host(); await settle();

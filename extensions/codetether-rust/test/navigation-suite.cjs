@@ -65,5 +65,6 @@ async function run() {
     definition: true, implementation: true, references: true, documentSymbols: true,
     workspaceSymbols: true, unsavedDefinitionAndSymbols: true, multipleRoots: true
   }, null, 2));
+  await require('./exclusions-suite.cjs').run();
 }
 module.exports = { run };

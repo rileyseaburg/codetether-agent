@@ -35,6 +35,7 @@ async fn parallel_image_recording_preserves_success_and_failure_attachments() {
             &mut no_match_count,
         )
         .await
+        .unwrap()
     );
     fixture::assert_recorded(&session);
     assert_eq!(tool.0.load(Ordering::SeqCst), 2);

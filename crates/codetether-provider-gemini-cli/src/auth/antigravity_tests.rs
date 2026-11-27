@@ -1,5 +1,5 @@
 //! Tests for Antigravity OAuth URL generation.
-use super::antigravity::authorization_url_with_client;
+use super::antigravity_url::authorization_url_with_client;
 
 #[test]
 fn builds_antigravity_authorization_url() {

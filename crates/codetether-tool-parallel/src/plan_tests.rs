@@ -1,5 +1,18 @@
 //! Tests for ordered mixed-batch scheduling.
 
+#[test]
+fn bookkeeping_reads_cannot_bypass_the_sequential_guard() {
+    let calls = vec![
+        call("1", "get_goal"),
+        call("2", "read"),
+        call("3", "get_goal"),
+    ];
+    assert_eq!(
+        build(&calls, true),
+        vec![Batch::Single(0), Batch::Single(1), Batch::Single(2)]
+    );
+}
+
 use super::plan::{Batch, build};
 
 fn call(id: &str, name: &str) -> (String, String, serde_json::Value) {
