@@ -110,6 +110,28 @@ Inspect live SPIRE Workload API identity and bundle synchronization (no secrets 
 codetether vault spiffe --socket unix:///spiffe-workload-api/spire-agent.sock --trust-domain codetether.io
 ```
 
+Diagnose a missing or stale local SPIRE socket (read-only; checks socket state,
+`spire-agent` binary, `kubectl`, port-forward, `systemd --user`, and saved Vault profile):
+
+```sh
+codetether vault spiffe doctor
+codetether vault spiffe doctor --json
+```
+
+Walk through starting, recovering (e.g. after a reboot), or enrolling the local
+SPIRE workload agent without needing an external shell script:
+
+```sh
+codetether vault spiffe setup
+```
+
+`vault spiffe setup` confirms detected defaults, syncs `bundle.pem` and writes
+`agent.conf`, checks/registers the host workload entry, starts `kubectl port-forward`
+and `spire-agent` (passing short-lived join tokens strictly in memory over stdin,
+never argv or disk), optionally installs/enables `systemd --user` units so the agent
+survives reboots, and verifies live SPIRE + Vault SPIFFE status. Pass `--yes` (and
+optionally `--systemd`) for non-interactive recovery.
+
 Save a validated app-scoped Vault profile from an enrolled SPIRE host:
 
 ```sh

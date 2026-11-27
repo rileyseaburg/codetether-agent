@@ -30,6 +30,20 @@ coordination boundary. Different databases have independent workers.
 - Reads check the current database schema, queuing initialization only when an
   upgrade is needed. Current-schema reads use independent WAL connections without
   waiting for queued writes. `synchronous=FULL` remains enabled.
+- All built-in connections, including schema probes and read-only provenance
+  readers, suppress SQLite's last-connection-close checkpoint. Short operations
+  retain their WAL instead of checkpointing and deleting it on every close.
+  The normal 1,000-page automatic checkpoint is still enabled. Before a new
+  write, a retained WAL at that threshold also receives a passive checkpoint:
+  reopening the database can reconstruct its WAL index without remembered
+  checkpoint progress, preventing page reuse otherwise. Passive checkpoints
+  do not wait for readers. Writers set `journal_size_limit=0` so a safe WAL reset
+  discards unused capacity; a prior large transaction must not cause every
+  subsequent small write to trigger another checkpoint. SQLite preserves the
+  active frames. A long-lived reader can still prevent reuse and
+  allow WAL growth until its snapshot is released. This does not cache
+  connections, change transaction boundaries, or reduce commit durability.
+  External SQLite clients can still perform their own close-time checkpoints.
 - Session snapshots still batch their dirty message/tool suffixes into one
   atomic commit. Unrelated operations are not combined into one transaction.
 
@@ -40,6 +54,16 @@ through the coordinator is rejected as `SESSION_WRITE_REENTRANT`.
 The registry retains workers until process exit. The advisory lock coordinates
 updated CodeTether processes; arbitrary SQL clients and older binaries do not
 participate in that lock and can still cause SQLite busy errors.
+
+## Backup and incident handling
+
+The retained `sessions.sqlite3-wal` can contain committed records that are not
+yet in `sessions.sqlite3`, even after all processes have closed cleanly. Never
+delete it as lock recovery, and do not copy the main database alone as a backup
+unless a successful checkpoint has incorporated the WAL. Use SQLite's backup
+API or a consistent snapshot of the database and its sidecars. Before replacing
+a session directory, quiesce its writers. Neither deleting the advisory lock
+nor separating Git worktrees is a fix for shared-database contention.
 
 ## Focused checks
 

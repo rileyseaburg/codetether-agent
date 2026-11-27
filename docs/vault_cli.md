@@ -79,17 +79,24 @@ with `--issuer/--client-id/--mount/--role` or `CODETETHER_VAULT_DEVICE_ISSUER`,
 definitions live in `scripts/keycloak/`. Rejections now include Vault's reason
 (e.g. an audience or group mismatch) when it contains no credential.
 
-## SPIFFE / SPIRE login and synchronization check
+## SPIFFE / SPIRE login, diagnostics, and guided agent setup
 
 ```sh
 codetether vault spiffe --trust-domain codetether.io
+codetether vault spiffe doctor
+codetether vault spiffe setup
 codetether vault login spiffe --role codetether-worker --trust-domain codetether.io
 ```
 
 Fetches a short-lived JWT-SVID and trust bundle from `SPIFFE_ENDPOINT_SOCKET`
 (or `VAULT_SPIFFE_SVID_FILE`), verifies bundle alignment with the SPIRE server,
-and exchanges the SVID at Vault's `spiffe` auth mount. For unattended runtime
-authentication, set `VAULT_AUTH_METHOD=spiffe` (see [vault_spiffe.md](vault_spiffe.md)).
+and exchanges the SVID at Vault's `spiffe` auth mount. If the local SPIRE agent is
+not running (for example `Connection refused` on a stale `agent.sock` after a reboot),
+use `codetether vault spiffe doctor` to inspect prerequisites and
+`codetether vault spiffe setup` to walk through restarting the local agent and
+optionally enabling `systemd --user` persistence across reboots (no external script
+required). For unattended runtime authentication, set `VAULT_AUTH_METHOD=spiffe`
+(see [vault_spiffe.md](vault_spiffe.md)).
 
 ## Start work or remove the local login
 

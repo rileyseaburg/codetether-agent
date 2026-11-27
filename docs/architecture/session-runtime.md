@@ -49,10 +49,11 @@ hold, or exhausted budget must not be resumed by a model's prose.
    Ordinary corrections must steer ongoing work. An explicit side-question
    request may enter answer review. Preserve durable hold identities, human
    authority, budget limits, and tool approvals. Test the actual frontend
-   dispatch as well as the shared policy. Ordinary input now bypasses the
-   side-question parser; only explicit `/ask` enters that parser's hold path.
-   Plain follow-up questions remain context-only while a review hold is already
-   open. Existing held-goal `/ask` continuation behavior is retained.
+   dispatch as well as the shared policy. Ordinary work instructions bypass
+   the side-question parser. Questions ending in `?`, common interrogative
+   openings, `Explain`, and explicit `/ask` enter the hold path. Plain follow-ups
+   and `/ask` remain context-only while a review hold is open. Delivering an
+   answer does not resume work: the user must explicitly continue or accept it.
 
 ## Swarm and delegated execution
 

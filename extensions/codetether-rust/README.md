@@ -32,6 +32,28 @@ scripts and proc macros remain disabled in these clients. Indexing and Cargo
 metadata still use resources; generated/proc-macro symbols may therefore be
 incomplete. This is not a claim of full rust-analyzer extension parity.
 
+### Exclude directories from navigation/indexing
+
+Set **CodeTether Rust › Navigation: Exclude Directories** in workspace/folder
+Settings, or add this to `.vscode/settings.json`:
+
+```json
+{
+  "codetether.rust.navigation.excludeDirectories": [
+    ".codetether-worktrees",
+    "codetether-worktrees",
+    "generated"
+  ]
+}
+```
+
+The two worktree directories are excluded by default. Entries are literal paths
+relative to each workspace root (including descendants), not globs. Absolute,
+escaping, and root paths are ignored. `[]` removes all exclusions. Changing the
+list restarts only that folder's navigation client; opening a worktree itself as
+a workspace still works. This does not hide Explorer files, change Cargo
+membership/checks, or filter separately published native/TUI diagnostics.
+
 ## Imports, editing assists and live issues
 
 The same persistent language client also exposes standard rust-analyzer editing
@@ -127,6 +149,14 @@ Tasks provide output, Rust problem matching, and VS Code task cancellation.
 
 The initial build may use Cargo, and unsupported edits may fall back to it.
 ra-jit has no borrow checker: retain **CodeTether Rust: Check (rustc)** and CI.
+
+**Check (rustc)** checks every workspace member, all targets (including tests,
+examples and benches), and all features for the current platform. It ignores
+the package/binary settings used by build/run/test. This requires a CodeTether
+backend with full-workspace check support: unqualified `codetether rust check`
+now invokes `cargo check --workspace --all-targets --all-features`. Update both
+the backend and extension to use this behavior. Checks compile test code but
+do not run tests or cover every feature combination or cross-compilation target.
 Stopping the shared daemon requires confirmation. Agent calls use the same CLI
 through `rust_build_plan` followed by ordinary approval-aware `exec_command`.
 
