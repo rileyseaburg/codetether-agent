@@ -9,6 +9,14 @@ for name in verify windows publish cancel; do
 done
 grep -Fxq '    timeout-minutes: 15' "$workflows/release-cancel.yml"
 grep -Fxq '    timeout-minutes: 60' "$workflows/release-meta.yml"
+bootstrap=$(awk '/      - name: Expose Node before checkout/,/      - uses: .*checkout@v4/' "$workflows/release-unix.yml")
+test -n "$bootstrap"
+grep -Fq 'shell: bash' <<< "$bootstrap"
+grep -Fq '/opt/homebrew/bin /usr/local/bin' <<< "$bootstrap"
+grep -Fq 'GITHUB_PATH' <<< "$bootstrap"
+grep -Fq 'node --version' <<< "$bootstrap"
+grep -Fq 'checkout@v4' <<< "$bootstrap"
+
 if grep -q 'spotlessbinco-k8s' "$workflows"/release*.yml; then
   echo 'Release workflows must not select shared Kubernetes runners' >&2
   exit 1

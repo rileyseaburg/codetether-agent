@@ -28,6 +28,14 @@ jobs:
       RELEASE_TARGET: ${{ inputs.target }}
       RELEASE_VERSION: ${{ inputs.version }}
     steps:
+      - name: Expose Node before checkout
+        shell: bash
+        run: |
+          if [ "$(uname -s)" = Darwin ]; then
+            printf '%s\n' /opt/homebrew/bin /usr/local/bin >> "$GITHUB_PATH"
+            export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          fi
+          node --version
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           github-server-url: https://forgejo.quantum-forge.io
