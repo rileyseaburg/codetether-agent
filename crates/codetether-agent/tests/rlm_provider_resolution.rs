@@ -1,8 +1,11 @@
-use std::process::Command;
+#[path = "rlm_provider_resolution/vault.rs"]
+mod vault;
 
 #[test]
 fn rlm_fails_fast_without_provider() {
-    let output = Command::new(env!("CARGO_BIN_EXE_codetether"))
+    let vault = vault::EmptyVault::start();
+    let (_home, mut command) = vault::command();
+    let output = command
         .args([
             "rlm",
             "Find all functions",
@@ -11,7 +14,7 @@ fn rlm_fails_fast_without_provider() {
             "--json",
         ])
         .env("CODETETHER_DISABLE_ENV_FALLBACK", "1")
-        .env("VAULT_ADDR", "http://127.0.0.1:1")
+        .env("VAULT_ADDR", &vault.url)
         .env("VAULT_TOKEN", "dummy")
         .env_remove("OPENROUTER_API_KEY")
         .env_remove("OPENAI_API_KEY")
@@ -42,8 +45,38 @@ fn rlm_fails_fast_without_provider() {
 }
 
 #[test]
+fn rlm_vault_transport_failure_is_not_an_empty_catalog() {
+    let (_home, mut command) = vault::command();
+    let output = command
+        .args([
+            "rlm",
+            "Find functions",
+            "--content",
+            "fn main() {}",
+            "--json",
+        ])
+        .env("CODETETHER_DISABLE_ENV_FALLBACK", "1")
+        .env("VAULT_ADDR", "http://127.0.0.1:1")
+        .env("VAULT_TOKEN", "dummy")
+        .output()
+        .expect("run codetether rlm with unreachable Vault");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("Vault provider discovery failed"),
+        "unexpected stderr: {stderr}"
+    );
+    assert!(
+        !stderr.contains("No usable RLM provider found"),
+        "transport failure must not be treated as an empty catalog: {stderr}"
+    );
+}
+
+#[test]
 fn rlm_explicit_local_cuda_does_not_fallback() {
-    let output = Command::new(env!("CARGO_BIN_EXE_codetether"))
+    let vault = vault::EmptyVault::start();
+    let (_home, mut command) = vault::command();
+    let output = command
         .args([
             "rlm",
             "Find all functions",
@@ -53,7 +86,8 @@ fn rlm_explicit_local_cuda_does_not_fallback() {
             "--model",
             "local_cuda/qwen3.5-9b",
         ])
-        .env("VAULT_ADDR", "http://127.0.0.1:1")
+        .env("VAULT_ADDR", &vault.url)
+        .env("CODETETHER_DISABLE_ENV_FALLBACK", "0")
         .env("VAULT_TOKEN", "dummy")
         .env("OPENROUTER_API_KEY", "dummy-openrouter-key")
         .env("CODETETHER_LOCAL_CUDA", "1")
@@ -79,7 +113,9 @@ fn rlm_explicit_local_cuda_does_not_fallback() {
 
 #[test]
 fn rlm_configured_local_cuda_does_not_silently_fallback() {
-    let output = Command::new(env!("CARGO_BIN_EXE_codetether"))
+    let vault = vault::EmptyVault::start();
+    let (_home, mut command) = vault::command();
+    let output = command
         .args([
             "rlm",
             "Find all functions",
@@ -87,7 +123,8 @@ fn rlm_configured_local_cuda_does_not_silently_fallback() {
             "fn main() {}",
             "--json",
         ])
-        .env("VAULT_ADDR", "http://127.0.0.1:1")
+        .env("VAULT_ADDR", &vault.url)
+        .env("CODETETHER_DISABLE_ENV_FALLBACK", "0")
         .env("VAULT_TOKEN", "dummy")
         .env("OPENROUTER_API_KEY", "dummy-openrouter-key")
         .env("LOCAL_CUDA_MODEL_PATH", "/tmp/nonexistent-model.gguf")
