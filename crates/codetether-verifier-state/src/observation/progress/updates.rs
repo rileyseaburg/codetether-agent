@@ -2,7 +2,9 @@
 use super::{ProgressReporter, ReviewStage, ToolKind};
 impl ProgressReporter {
     /// Signal liveness without resetting the stage clock or tool counters.
-    pub fn heartbeat(&self) { self.advance(None, None); }
+    pub fn heartbeat(&self) {
+        self.advance(None, None);
+    }
     /// Record a stage; terminal stages fence subsequent metadata updates.
     /// # Arguments
     /// * stage - Finite execution stage, not a durable task transition.
@@ -14,7 +16,9 @@ impl ProgressReporter {
     /// let ticket = std::sync::Arc::new(ObservationStore::default()).start();
     /// ticket.progress().stage(ReviewStage::ReviewStarted);
     /// ```
-    pub fn stage(&self, stage: ReviewStage) { self.advance(Some(stage), None); }
+    pub fn stage(&self, stage: ReviewStage) {
+        self.advance(Some(stage), None);
+    }
     /// Increment the observed tool-start counter, using only a coarse category.
     pub fn tool_started(&self, tool: ToolKind) {
         self.advance(Some(ReviewStage::ToolStarted), Some(tool));

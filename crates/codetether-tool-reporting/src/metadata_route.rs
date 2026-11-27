@@ -22,7 +22,9 @@ pub fn metadata_route<S: Send + 'static>(
     let (id, name, tx) = (id.to_owned(), name.to_owned(), tx.clone());
     MetadataSink::new(move |metadata| {
         let _ = tx.try_send(SessionEvent::ToolCallMetadata {
-            tool_call_id: id.clone(), name: name.clone(), metadata,
+            tool_call_id: id.clone(),
+            name: name.clone(),
+            metadata,
         });
     })
 }

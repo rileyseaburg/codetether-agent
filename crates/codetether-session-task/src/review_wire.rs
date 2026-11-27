@@ -6,12 +6,22 @@ use codetether_task_store_client::{Operation, ReviewProtocol};
 pub(super) fn request(p: &Params) -> Result<Operation> {
     let protocol = ReviewProtocol::V2;
     if p.action == "review_status" || p.action == "review_cancel" {
-        let review_id = p.review_id.as_ref().filter(|id| !id.trim().is_empty())
-            .context("REVIEW_ID_REQUIRED")?.clone();
+        let review_id = p
+            .review_id
+            .as_ref()
+            .filter(|id| !id.trim().is_empty())
+            .context("REVIEW_ID_REQUIRED")?
+            .clone();
         return Ok(if p.action == "review_cancel" {
-            Operation::ReviewCancel { protocol, review_id }
+            Operation::ReviewCancel {
+                protocol,
+                review_id,
+            }
         } else {
-            Operation::ReviewStatus { protocol, review_id }
+            Operation::ReviewStatus {
+                protocol,
+                review_id,
+            }
         });
     }
     if p.action != "task_status" || p.status.as_deref() != Some("done") {

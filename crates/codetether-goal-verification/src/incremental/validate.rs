@@ -13,30 +13,51 @@ impl PreparedReview {
         self.check_task(task)?;
         ensure!(raw.len() <= 65_536, "REVIEW_COVERAGE_RESULT_TOO_LARGE");
         let report: CoverageReport = serde_json::from_str(raw)?;
-        ensure!(report.version == VERSION && report.plan_digest == self.plan.digest()?,
-            "REVIEW_COVERAGE_VERSION_OR_PLAN");
-        ensure!(report.decisions.len() == self.plan.requirements.len(), "REVIEW_COVERAGE_MISSING");
+        ensure!(
+            report.version == VERSION && report.plan_digest == self.plan.digest()?,
+            "REVIEW_COVERAGE_VERSION_OR_PLAN"
+        );
+        ensure!(
+            report.decisions.len() == self.plan.requirements.len(),
+            "REVIEW_COVERAGE_MISSING"
+        );
         let mut seen = BTreeSet::new();
         for decision in &report.decisions {
             ensure!(seen.insert(&decision.id), "REVIEW_COVERAGE_DUPLICATE");
-            let node = self.plan.requirements.iter().find(|n| n.id == decision.id)
+            let node = self
+                .plan
+                .requirements
+                .iter()
+                .find(|n| n.id == decision.id)
                 .ok_or_else(|| anyhow::anyhow!("REVIEW_COVERAGE_UNKNOWN"))?;
-            ensure!(decision.text_digest == node.text_digest()
-                && !decision.findings.trim().is_empty() && decision.findings.len() <= 8192,
-                "REVIEW_COVERAGE_NODE_INVALID");
+            ensure!(
+                decision.text_digest == node.text_digest()
+                    && !decision.findings.trim().is_empty()
+                    && decision.findings.len() <= 8192,
+                "REVIEW_COVERAGE_NODE_INVALID"
+            );
             if decision.verdict == NodeVerdict::Pass {
-                ensure!(decision.proof_level == Some(node.proof_level)
-                    && !matches!(decision.evidence, EvidenceUse::NotObserved),
-                    "REVIEW_COVERAGE_PROOF_MISMATCH");
+                ensure!(
+                    decision.proof_level == Some(node.proof_level)
+                        && !matches!(decision.evidence, EvidenceUse::NotObserved),
+                    "REVIEW_COVERAGE_PROOF_MISMATCH"
+                );
             }
             match &decision.evidence {
                 EvidenceUse::Receipt { bundle } => {
-                    ensure!(node.kind == RequirementKind::Requirement
-                        && self.candidates.get(&node.id).is_some_and(|c| c.bundle == *bundle),
-                        "REVIEW_RECEIPT_NOT_OFFERED");
+                    ensure!(
+                        node.kind == RequirementKind::Requirement
+                            && self
+                                .candidates
+                                .get(&node.id)
+                                .is_some_and(|c| c.bundle == *bundle),
+                        "REVIEW_RECEIPT_NOT_OFFERED"
+                    );
                     let proof = self.provider.recheck(node, bundle).await?;
-                    ensure!(decision.proof_level == Some(proof) && proof == node.proof_level,
-                        "REVIEW_RECEIPT_PROOF_MISMATCH");
+                    ensure!(
+                        decision.proof_level == Some(proof) && proof == node.proof_level,
+                        "REVIEW_RECEIPT_PROOF_MISMATCH"
+                    );
                 }
                 EvidenceUse::Fresh | EvidenceUse::NotObserved => {}
             }

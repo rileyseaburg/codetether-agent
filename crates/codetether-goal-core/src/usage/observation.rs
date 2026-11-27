@@ -38,14 +38,24 @@ impl UsageObservation {
     /// # Examples
     /// See the [`UsageObservation`] example.
     pub fn new(goal_id: String, execution: String, sequence: u64, tokens: i64) -> Result<Self> {
-        let value = Self { version: Version::V1, at: Utc::now(), goal_id, execution, sequence, tokens };
+        let value = Self {
+            version: Version::V1,
+            at: Utc::now(),
+            goal_id,
+            execution,
+            sequence,
+            tokens,
+        };
         value.validate()?;
         Ok(value)
     }
 
     pub(super) fn validate(&self) -> Result<()> {
         for id in [&self.goal_id, &self.execution] {
-            ensure!(!id.trim().is_empty() && id.len() <= 4096, "USAGE_ID_INVALID");
+            ensure!(
+                !id.trim().is_empty() && id.len() <= 4096,
+                "USAGE_ID_INVALID"
+            );
         }
         ensure!(self.sequence > 0 && self.tokens >= 0, "USAGE_VALUE_INVALID");
         Ok(())

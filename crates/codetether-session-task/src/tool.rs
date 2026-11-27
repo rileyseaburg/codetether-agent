@@ -26,6 +26,10 @@ impl<H: Host> Default for SessionTaskTool<H> {
 impl<H: Host> SessionTaskTool<H> {
     /// Construct a session task tool.
     pub fn new() -> Self {
-        Self { review_v2: false, review_wait: None, host: PhantomData }
+        Self {
+            review_v2: false,
+            review_wait: None,
+            host: PhantomData,
+        }
     }
 }

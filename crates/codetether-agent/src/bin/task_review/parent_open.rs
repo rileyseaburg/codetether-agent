@@ -1,12 +1,17 @@
 //! Detach inherited control from stdin before any model-selected tool can run.
 use anyhow::{Result, ensure};
-use std::{io::Read, os::fd::{AsRawFd, FromRawFd}};
+use std::{
+    io::Read,
+    os::fd::{AsRawFd, FromRawFd},
+};
 
 pub(super) fn input() -> Result<(Vec<u8>, tokio::net::UnixStream)> {
     // SAFETY: fcntl duplicates the inherited descriptor; it does not alias Rust
     // ownership. CLOEXEC is set atomically before any provider/tool is started.
     let fd = unsafe { libc::fcntl(libc::STDIN_FILENO, libc::F_DUPFD_CLOEXEC, 3) };
-    if fd < 0 { return Err(std::io::Error::last_os_error().into()); }
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error().into());
+    }
     // SAFETY: the fresh descriptor is uniquely owned and immediately wrapped.
     let mut socket = unsafe { std::os::unix::net::UnixStream::from_raw_fd(fd) };
     let null = std::fs::File::open("/dev/null")?;
@@ -34,4 +39,3 @@ pub(super) fn input() -> Result<(Vec<u8>, tokio::net::UnixStream)> {
 // A malformed/non-socket inherited stdin fails here before verifier creation.
 // This bootstrap read is bounded; subsequent pause waits use the original
 // parent deadline rather than a fresh per-step timeout.
-

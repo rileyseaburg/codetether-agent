@@ -45,7 +45,9 @@ impl TaskState {
     /// Call this before requesting goal completion; replay checks it again so
     /// a review admitted during verification cannot be bypassed.
     pub fn has_pending_reviews(&self) -> bool {
-        self.reviews.values().any(|review| review.status.is_active())
+        self.reviews
+            .values()
+            .any(|review| review.status.is_active())
     }
     /// Returns tasks that are pending or in progress, ordered by id.
     pub fn open_tasks(&self) -> Vec<&Task> {

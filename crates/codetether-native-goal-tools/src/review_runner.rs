@@ -32,8 +32,16 @@ impl<F: crate::VerifierFactory + 'static> ReviewRunner<F> {
     /// ```text
     /// let runner = ReviewRunner::<ApplicationVerifier>::new(bound_inputs, model, control);
     /// ```
-    pub fn new(inputs: BoundInputs, worker_model: Option<String>,
-        control: codetether_session_control::ControlHandle) -> Self {
-        Self { inputs, worker_model, control, marker: PhantomData }
+    pub fn new(
+        inputs: BoundInputs,
+        worker_model: Option<String>,
+        control: codetether_session_control::ControlHandle,
+    ) -> Self {
+        Self {
+            inputs,
+            worker_model,
+            control,
+            marker: PhantomData,
+        }
     }
 }

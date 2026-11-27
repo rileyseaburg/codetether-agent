@@ -2,7 +2,10 @@
 use crate::{Host, params::Params};
 use anyhow::{Result, anyhow};
 use chrono::Utc;
-use codetether_goal_core::{TaskEvent, TaskLog, TaskState, review::{LegacyCompletionFence, task_revision}};
+use codetether_goal_core::{
+    TaskEvent, TaskLog, TaskState,
+    review::{LegacyCompletionFence, task_revision},
+};
 use codetether_tool_core::ToolResult;
 pub async fn task_status<H: Host>(log: &TaskLog, mut p: Params) -> Result<ToolResult> {
     let id = p.id.clone().ok_or_else(|| anyhow!("`id` is required"))?;

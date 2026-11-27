@@ -12,13 +12,17 @@ pub(super) fn build<H: Host>(
     coverage: Option<&PreparedReview>,
 ) -> Result<(String, String)> {
     match coverage {
-        None => Ok((H::system_prompt(workspace, model, request.claimed),
-            crate::user_prompt(request))),
+        None => Ok((
+            H::system_prompt(workspace, model, request.claimed),
+            crate::user_prompt(request),
+        )),
         Some(prepared) => {
-            ensure!(request.claimed == GoalStatus::Complete,
-                "REVIEW_COVERAGE_COMPLETION_ONLY");
-            let system = H::receipt_prompt(workspace, model)
-                .context("REVIEW_RECEIPT_POLICY_UNSUPPORTED")?;
+            ensure!(
+                request.claimed == GoalStatus::Complete,
+                "REVIEW_COVERAGE_COMPLETION_ONLY"
+            );
+            let system =
+                H::receipt_prompt(workspace, model).context("REVIEW_RECEIPT_POLICY_UNSUPPORTED")?;
             let user = serde_json::to_string(&serde_json::json!({
                 "objective": request.objective,
                 "success_criteria": request.success_criteria,

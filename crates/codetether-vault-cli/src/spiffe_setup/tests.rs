@@ -34,7 +34,9 @@ fn renders_agent_conf_and_systemd_units_and_parses_trust_domain() {
     let conf = render_agent_conf(&plan).unwrap();
     assert!(conf.contains("trust_domain = \"codetether.io\""));
     assert!(conf.contains("server_port = \"18082\""));
-    assert!(conf.contains("socket_path = \"/home/tester/.local/state/codetether/spire-federated/agent.sock\""));
+    assert!(conf.contains(
+        "socket_path = \"/home/tester/.local/state/codetether/spire-federated/agent.sock\""
+    ));
     assert_eq!(
         parse_agent_conf_trust_domain(&conf).as_deref(),
         Some("codetether.io")
@@ -64,7 +66,10 @@ fn rejects_unsafe_plan_inputs_and_mismatched_trust_domain() {
 #[test]
 fn parses_spire_server_json_without_echoing_join_tokens() {
     assert_eq!(parse_entry_count(r#"{"entries": []}"#).unwrap(), 0);
-    assert_eq!(parse_entry_count(r#"{"entries": [{"id": "a"}]}"#).unwrap(), 1);
+    assert_eq!(
+        parse_entry_count(r#"{"entries": [{"id": "a"}]}"#).unwrap(),
+        1
+    );
     assert_eq!(
         parse_join_token(r#"{"value": "secret-join-token-123"}"#).unwrap(),
         "secret-join-token-123"
@@ -91,13 +96,19 @@ fn probes_missing_non_socket_and_stale_socket_paths() {
         let listener = UnixListener::bind(&sock).unwrap();
         assert_eq!(probe_socket_path(&sock), SocketState::Healthy);
         drop(listener);
-        assert_eq!(probe_socket_path(&sock), SocketState::StaleConnectionRefused);
+        assert_eq!(
+            probe_socket_path(&sock),
+            SocketState::StaleConnectionRefused
+        );
     }
 }
 
 #[test]
 fn spire_socket_errors_show_spire_recovery_instead_of_generic_token_workflow() {
-    let io_err = std::io::Error::new(std::io::ErrorKind::ConnectionRefused, "Connection refused (os error 111)");
+    let io_err = std::io::Error::new(
+        std::io::ErrorKind::ConnectionRefused,
+        "Connection refused (os error 111)",
+    );
     let err = anyhow::Error::new(io_err)
         .context("Could not connect to SPIRE Workload API socket at /tmp/agent.sock");
     assert!(is_spire_socket_error(&err));

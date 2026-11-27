@@ -4,18 +4,29 @@ use anyhow::{Context, Result, ensure};
 use std::process::Output;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-pub(super) async fn run(config: &CommandReviewer, input: &[u8],
-    snapshot: Option<&std::path::Path>, execution: Option<&str>) -> Result<Output> {
-    let mut command = tokio::process::Command::from(crate::review_spawn::command_in(config, snapshot));
-    let channel = execution.map(|id| crate::review_control_pipe::Channel::attach(&mut command, id))
+pub(super) async fn run(
+    config: &CommandReviewer,
+    input: &[u8],
+    snapshot: Option<&std::path::Path>,
+    execution: Option<&str>,
+) -> Result<Output> {
+    let mut command =
+        tokio::process::Command::from(crate::review_spawn::command_in(config, snapshot));
+    let channel = execution
+        .map(|id| crate::review_control_pipe::Channel::attach(&mut command, id))
         .transpose()?;
     // Keep the existing timeout -> bwrap --die-with-parent chain. Killing the
     // wrapper ends the local PID namespace; remote request outcomes may differ.
-    let mut child = command.stderr(std::process::Stdio::piped())
-        .kill_on_drop(true).spawn()
+    let mut child = command
+        .stderr(std::process::Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
         .context("TASK_VERIFIER_UNAVAILABLE: cannot start confined reviewer")?;
     let stdin = child.stdin.take();
-    let mut stdout = child.stdout.take().context("reviewer stdout missing")?
+    let mut stdout = child
+        .stdout
+        .take()
+        .context("reviewer stdout missing")?
         .take(65_537);
     let stderr = child.stderr.take().context("reviewer stderr missing")?;
     let write = async {

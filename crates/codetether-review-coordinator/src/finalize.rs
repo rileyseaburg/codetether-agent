@@ -1,10 +1,16 @@
 //! Record a verifier outcome only after the inherited execution gate allows it.
 use crate::{Coordinator, Outcome, control, storage};
-use codetether_goal_core::{TaskLog, review::{ReviewRecord, ReviewStatus as S}};
+use codetether_goal_core::{
+    TaskLog,
+    review::{ReviewRecord, ReviewStatus as S},
+};
 
 impl Coordinator {
     pub(crate) async fn finalize(
-        &self, log: &TaskLog, record: &ReviewRecord, result: Outcome,
+        &self,
+        log: &TaskLog,
+        record: &ReviewRecord,
+        result: Outcome,
         input: &str,
     ) -> anyhow::Result<()> {
         control::ready(&record.request.session_id).await?;
@@ -28,13 +34,18 @@ impl Coordinator {
                 None,
                 Some("review inputs changed before finalization".into()),
                 None,
-            ).await?;
+            )
+            .await?;
             return Ok(());
         }
         storage::update(
             log,
             &record,
-            if result.accepted { S::Passed } else { S::Failed },
+            if result.accepted {
+                S::Passed
+            } else {
+                S::Failed
+            },
             None,
             None,
             None,

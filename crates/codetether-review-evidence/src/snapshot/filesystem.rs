@@ -1,8 +1,8 @@
 //! Capability-relative Unix operations; every component is opened no-follow.
+pub(super) use super::open_handle::open;
 use crate::Result;
 use cap_std::fs::Dir;
 use std::path::Path;
-pub(super) use super::open_handle::open;
 
 pub(super) fn child(dir: &Dir, name: &Path, create: bool) -> Result<Dir> {
     if create {

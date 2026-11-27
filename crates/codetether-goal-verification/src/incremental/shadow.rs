@@ -35,14 +35,25 @@ pub struct ShadowReview {
 /// let results = review_task_shadow::<Runtime>(&fresh, model, snapshot, task, claim, &plan).await;
 /// // Record comparisons separately; use only the fresh result for normal fencing.
 /// ```
-pub async fn review_task_shadow<H: Host>(verifier: &dyn VerifierAgent,
-    worker_model: Option<&str>, workspace: &Path, task: &Task, evidence: &str,
-    prepared: &PreparedReview) -> ShadowReview {
+pub async fn review_task_shadow<H: Host>(
+    verifier: &dyn VerifierAgent,
+    worker_model: Option<&str>,
+    workspace: &Path,
+    task: &Task,
+    evidence: &str,
+    prepared: &PreparedReview,
+) -> ShadowReview {
     let (fresh_verdict, fresh_identity, fresh_report) =
         crate::review_task(verifier, task, evidence).await;
-    let comparison = crate::runtime::review_receipts::<H>(
-        worker_model, workspace, task, evidence, prepared).await;
-    ShadowReview { fresh_verdict, fresh_identity, fresh_report, comparison }
+    let comparison =
+        crate::runtime::review_receipts::<H>(worker_model, workspace, task, evidence, prepared)
+            .await;
+    ShadowReview {
+        fresh_verdict,
+        fresh_identity,
+        fresh_report,
+        comparison,
+    }
 }
 
 // Neither result storage nor task mutation belongs to this comparison adapter.

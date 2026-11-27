@@ -31,8 +31,20 @@ impl Coordinator {
     }
     pub(crate) fn stage(&self, record: &ReviewRecord, stage: S) {
         if let Ok(id) = Id::new(&record.id) {
-            let counts = self.0.progress.latest(&id).map(|event| event.counts).unwrap_or_default();
-            let _ = self.0.progress.publish(&id, Update { stage, tool: None, counts });
+            let counts = self
+                .0
+                .progress
+                .latest(&id)
+                .map(|event| event.counts)
+                .unwrap_or_default();
+            let _ = self.0.progress.publish(
+                &id,
+                Update {
+                    stage,
+                    tool: None,
+                    counts,
+                },
+            );
         }
     }
     pub(crate) fn finish_progress(&self, record: &ReviewRecord) {

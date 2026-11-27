@@ -4,7 +4,11 @@ use serde_json::{Value, json};
 pub(crate) fn value() -> Value {
     let mut schema = crate::schema::value();
     schema["properties"]["action"]["enum"] = json!([
-        "task_add", "task_status", "list", "review_status", "review_cancel"
+        "task_add",
+        "task_status",
+        "list",
+        "review_status",
+        "review_cancel"
     ]);
     schema["properties"]["review_id"] = json!({
         "type": "string",

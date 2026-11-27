@@ -4,7 +4,9 @@ use codetether_goal_core::{TaskLog, review::ReviewRecord};
 
 impl Coordinator {
     pub(crate) async fn wait_for_parent(
-        &self, log: &TaskLog, record: &ReviewRecord,
+        &self,
+        log: &TaskLog,
+        record: &ReviewRecord,
     ) -> anyhow::Result<()> {
         let Some(control) = control::bound(&record.request.session_id)? else {
             return std::future::pending().await;

@@ -61,8 +61,8 @@ pub mod completion;
 /// Bus-aware callbacks feeding signed worker output requests.
 pub mod output_callback;
 
-mod output_target;
 mod output_request;
+mod output_target;
 
 /// Bound cancellation discovery and explicit execution-stop acknowledgments.
 pub mod cancellation;

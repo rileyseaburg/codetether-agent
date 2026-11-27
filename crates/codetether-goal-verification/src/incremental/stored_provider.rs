@@ -21,17 +21,28 @@ impl ReceiptProvider for StoredReceipts {
     }
 
     async fn recheck(&self, requirement: &Requirement, bundle: &str) -> Result<ProofLevel> {
-        ensure!(requirement.kind == RequirementKind::Requirement,
-            "REVIEW_RECEIPT_FRESH_JUDGMENT_REQUIRED");
-        let reference = self.receipts.get(&requirement.id)
+        ensure!(
+            requirement.kind == RequirementKind::Requirement,
+            "REVIEW_RECEIPT_FRESH_JUDGMENT_REQUIRED"
+        );
+        let reference = self
+            .receipts
+            .get(&requirement.id)
             .ok_or_else(|| anyhow!("REVIEW_RECEIPT_NOT_OFFERED"))?;
-        ensure!(bundle == reference.bundle.hex(), "REVIEW_RECEIPT_NOT_OFFERED");
-        let candidate = self.load(requirement).await?
+        ensure!(
+            bundle == reference.bundle.hex(),
+            "REVIEW_RECEIPT_NOT_OFFERED"
+        );
+        let candidate = self
+            .load(requirement)
+            .await?
             .ok_or_else(|| anyhow!("REVIEW_RECEIPT_NO_LONGER_APPLICABLE"))?;
-        ensure!(candidate.bundle == bundle
-            && candidate.observation.required_level == requirement.proof_level
-            && candidate.observation.observed_level == requirement.proof_level,
-            "REVIEW_RECEIPT_CATEGORY_MISMATCH");
+        ensure!(
+            candidate.bundle == bundle
+                && candidate.observation.required_level == requirement.proof_level
+                && candidate.observation.observed_level == requirement.proof_level,
+            "REVIEW_RECEIPT_CATEGORY_MISMATCH"
+        );
         Ok(candidate.observation.observed_level)
     }
 }

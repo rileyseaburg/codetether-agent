@@ -15,13 +15,17 @@ impl<H: Host> Tool for SessionTaskTool<H> {
         "Session Tasks"
     }
     fn description(&self) -> &str {
-        if self.review_wait.is_some() { return crate::tool_wait::DESCRIPTION; }
+        if self.review_wait.is_some() {
+            return crate::tool_wait::DESCRIPTION;
+        }
         crate::tool_description::value(self.review_v2)
     }
     fn parameters(&self) -> Value {
         if self.review_v2 && self.review_wait.is_none() {
             crate::schema_v2::value()
-        } else { crate::schema::value() }
+        } else {
+            crate::schema::value()
+        }
     }
 
     async fn execute(&self, params: Value) -> Result<ToolResult> {
@@ -37,8 +41,10 @@ impl<H: Host> Tool for SessionTaskTool<H> {
         crate::contract_input::bind(self.review_v2, &sid, &mut p)?;
         let log = TaskLog::at(H::log_path(&sid)?);
         if let Some(wait) = self.review_wait {
-            anyhow::ensure!(!matches!(p.action.as_str(), "review_status" | "review_cancel"),
-                "REVIEW_CONTROL_REQUIRES_V2_CLIENT");
+            anyhow::ensure!(
+                !matches!(p.action.as_str(), "review_status" | "review_cancel"),
+                "REVIEW_CONTROL_REQUIRES_V2_CLIENT"
+            );
             if p.action == "task_status" && p.status.as_deref() == Some("done") {
                 return crate::review_wait::run::<H>(&log, p, wait).await;
             }

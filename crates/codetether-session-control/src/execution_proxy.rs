@@ -43,7 +43,9 @@ impl ExecutionProxy {
 
     pub(crate) async fn request(&self, operation: ProxyOperation) -> Result<()> {
         let (reply, response) = oneshot::channel();
-        self.0.send(ProxyRequest { operation, reply }).await
+        self.0
+            .send(ProxyRequest { operation, reply })
+            .await
             .map_err(|_| anyhow::anyhow!("REVIEW_PARENT_CHANNEL_CLOSED"))?;
         response.await.context("REVIEW_PARENT_ACK_MISSING")?
     }

@@ -27,22 +27,35 @@ impl BoundInputs {
     /// let bound = BoundInputs::new(workspace, "policy-v2".into(), source)?;
     /// ```
     pub fn new(workspace: PathBuf, policy: String, source: Arc<dyn InputSource>) -> Result<Self> {
-        ensure!(!policy.trim().is_empty() && policy.len() <= 1024, "REVIEW_POLICY_REQUIRED");
+        ensure!(
+            !policy.trim().is_empty() && policy.len() <= 1024,
+            "REVIEW_POLICY_REQUIRED"
+        );
         let workspace = workspace.canonicalize()?;
         ensure!(workspace.is_dir(), "REVIEW_WORKSPACE_MISMATCH");
-        Ok(Self { workspace, policy, source })
+        Ok(Self {
+            workspace,
+            policy,
+            source,
+        })
     }
 
     /// Recheck authority and obtain the current independently captured inputs.
     /// # Errors
     /// Rejects changed authority, capture failures and noncanonical snapshots.
     pub async fn capture(&self, job: &ReviewRecord) -> Result<ReviewInputs> {
-        ensure!(std::path::Path::new(&job.request.workspace) == self.workspace
-            && job.request.policy == self.policy, "REVIEW_INPUT_AUTHORITY_MISMATCH");
+        ensure!(
+            std::path::Path::new(&job.request.workspace) == self.workspace
+                && job.request.policy == self.policy,
+            "REVIEW_INPUT_AUTHORITY_MISMATCH"
+        );
         let inputs = self.source.capture(job).await?;
-        ensure!(inputs.workspace.is_absolute() && inputs.workspace.is_dir()
-            && inputs.workspace.canonicalize()? == inputs.workspace,
-            "REVIEW_SNAPSHOT_UNAVAILABLE");
+        ensure!(
+            inputs.workspace.is_absolute()
+                && inputs.workspace.is_dir()
+                && inputs.workspace.canonicalize()? == inputs.workspace,
+            "REVIEW_SNAPSHOT_UNAVAILABLE"
+        );
         Ok(inputs)
     }
 
@@ -51,8 +64,10 @@ impl BoundInputs {
     /// Rejects absent or changed bindings before a verifier can be created.
     pub async fn execution(&self, job: &ReviewRecord) -> Result<ReviewInputs> {
         let inputs = self.capture(job).await?;
-        ensure!(job.input_digest.as_deref() == Some(inputs.digest.hex().as_str()),
-            "REVIEW_INPUT_CHANGED");
+        ensure!(
+            job.input_digest.as_deref() == Some(inputs.digest.hex().as_str()),
+            "REVIEW_INPUT_CHANGED"
+        );
         Ok(inputs)
     }
 }

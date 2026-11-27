@@ -31,10 +31,14 @@ impl ReviewSubmission {
     /// # Examples
     /// See [`ReviewSubmission`] for the invocation pattern.
     pub fn new(
-        session_id: String, task_id: String, request_id: String, revision: u64,
+        session_id: String,
+        task_id: String,
+        request_id: String,
+        revision: u64,
     ) -> Result<Self> {
         ensure!(
-            [&session_id, &task_id, &request_id].into_iter()
+            [&session_id, &task_id, &request_id]
+                .into_iter()
                 .all(|id| !id.trim().is_empty() && id.len() <= 4096),
             "REVIEW_SUBMISSION_IDENTITY_INVALID"
         );
@@ -42,6 +46,11 @@ impl ReviewSubmission {
             revision > 0 && revision < u64::MAX,
             "REVIEW_SUBMISSION_REVISION_INVALID"
         );
-        Ok(Self { session_id, task_id, request_id, revision })
+        Ok(Self {
+            session_id,
+            task_id,
+            request_id,
+            revision,
+        })
     }
 }

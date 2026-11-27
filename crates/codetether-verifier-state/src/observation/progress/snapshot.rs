@@ -27,8 +27,14 @@ pub struct ProgressSnapshot {
 }
 impl Default for ProgressSnapshot {
     fn default() -> Self {
-        Self { sequence: 1, stage: ReviewStage::ProviderResolution,
-            elapsed_ms: 0, stage_elapsed_ms: 0, heartbeat: false,
-            tool: None, counts: Counts::default() }
+        Self {
+            sequence: 1,
+            stage: ReviewStage::ProviderResolution,
+            elapsed_ms: 0,
+            stage_elapsed_ms: 0,
+            heartbeat: false,
+            tool: None,
+            counts: Counts::default(),
+        }
     }
 }

@@ -27,8 +27,15 @@ pub fn system_prompt(workspace: &Path, model: &str, claimed: GoalStatus) -> Stri
 /// `receipt_prompt(workspace, model)` is used only for opt-in shadow review.
 pub fn receipt_prompt(workspace: &Path, model: &str) -> String {
     let charter = crate::incremental::CHARTER;
-    let base = verifier_base("goal-verifier", Some("Independent receipt-aware verifier"),
-        workspace, model, charter, false, false);
+    let base = verifier_base(
+        "goal-verifier",
+        Some("Independent receipt-aware verifier"),
+        workspace,
+        model,
+        charter,
+        false,
+        false,
+    );
     format!("{base}\n\n{charter}")
 }
 

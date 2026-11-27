@@ -18,9 +18,8 @@ impl ReviewOwner {
     /// See [`ReviewOwner`] for an explicitly scoped invocation.
     pub async fn scope<T>(&self, future: impl Future<Output = T>) -> Result<T> {
         self.authorize()?;
-        crate::review_authority::scope(
-            Some(ReviewAuthority::Native(self.context.clone())), future,
-        ).await
+        crate::review_authority::scope(Some(ReviewAuthority::Native(self.context.clone())), future)
+            .await
     }
 
     /// Reconcile durable jobs under the same authenticated execution binding.

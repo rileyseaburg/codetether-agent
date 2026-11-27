@@ -13,7 +13,10 @@ pub(crate) fn apply(state: &mut TaskState, charge: &UsageObservation) {
     }
     let recorded = state.usage.goals.entry(charge.goal_id.clone()).or_default();
     recorded.total += charge.tokens;
-    recorded.executions.entry(charge.execution.clone()).or_default()
+    recorded
+        .executions
+        .entry(charge.execution.clone())
+        .or_default()
         .insert(charge.sequence, charge.tokens);
     if let Some(goal) = state.goal.as_mut().filter(|goal| goal.id == charge.goal_id) {
         goal.tokens_used += charge.tokens;

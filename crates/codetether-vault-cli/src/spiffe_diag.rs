@@ -148,7 +148,10 @@ pub(crate) fn detect_kube_context(
         && out.status.success()
     {
         let names = String::from_utf8_lossy(&out.stdout);
-        if names.lines().any(|line| line.trim() == "kubernetes-admin@cluster.local") {
+        if names
+            .lines()
+            .any(|line| line.trim() == "kubernetes-admin@cluster.local")
+        {
             return Some("kubernetes-admin@cluster.local".into());
         }
     }

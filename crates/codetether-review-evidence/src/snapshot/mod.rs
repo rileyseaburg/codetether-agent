@@ -7,19 +7,19 @@ mod capture;
 mod descriptor;
 mod files;
 mod filesystem;
+mod modes;
 pub(crate) mod open_handle;
+mod prepare;
 mod publish;
 mod selection;
-mod store;
-mod modes;
-mod prepare;
 mod selection_path;
+mod store;
 mod verify;
 mod verify_descriptor;
 mod verify_tree;
 mod walk;
-pub use selection::SnapshotSelection;
 use crate::Digest;
+pub use selection::SnapshotSelection;
 use std::path::PathBuf;
 
 /// A durably published snapshot; dropping the handle never deletes its files.
@@ -41,7 +41,11 @@ pub struct Snapshot {
 }
 impl Snapshot {
     /// Borrow the retained execution directory, not the live source directory.
-    pub fn workspace(&self) -> &std::path::Path { &self.workspace }
+    pub fn workspace(&self) -> &std::path::Path {
+        &self.workspace
+    }
     /// Return the binding over selected bytes, modes and runtime identities.
-    pub fn digest(&self) -> Digest { self.digest }
+    pub fn digest(&self) -> Digest {
+        self.digest
+    }
 }

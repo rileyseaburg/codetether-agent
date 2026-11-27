@@ -34,10 +34,14 @@ pub struct SnapshotSelection {
 impl SnapshotSelection {
     pub(super) fn validate(&self) -> Result<()> {
         if self.knowledge != DependencyKnowledge::Complete
-            || self.paths.is_empty() || self.paths.len() > 4096
-            || [&self.environment, &self.toolchain, &self.policy].iter()
+            || self.paths.is_empty()
+            || self.paths.len() > 4096
+            || [&self.environment, &self.toolchain, &self.policy]
+                .iter()
                 .any(|value| value.trim().is_empty() || value.len() > 1024)
-        { return Err(Error::InvalidInput); }
+        {
+            return Err(Error::InvalidInput);
+        }
         Ok(())
     }
 }

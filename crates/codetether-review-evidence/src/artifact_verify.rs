@@ -27,4 +27,3 @@ impl ArtifactStore {
 // The length-bounded reader cannot follow a concurrently growing file forever.
 // Hashing uses a fixed 16 KiB buffer. This establishes byte integrity, not an
 // execution result, proof category, trusted issuer or task-completion authority.
-

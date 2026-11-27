@@ -15,7 +15,9 @@ pub(crate) fn apply(state: &mut TaskState, event: &ReviewEvent) {
     }
     let expected = expected(state, record);
     if expected.as_ref().ok() != Some(record) {
-        state.review_errors.push(format!("invalid review transition: {}", record.id));
+        state
+            .review_errors
+            .push(format!("invalid review transition: {}", record.id));
         return;
     }
     if record.status == ReviewStatus::Passed {

@@ -18,7 +18,9 @@ use codetether_secrets::{
     login,
     spiffe::{self, SpiffeSource},
 };
-use config::{SetupPlan, current_uid, detect_hostname, parse_agent_conf_trust_domain, render_agent_conf};
+use config::{
+    SetupPlan, current_uid, detect_hostname, parse_agent_conf_trust_domain, render_agent_conf,
+};
 use std::{
     io::{self, BufRead, IsTerminal, Write},
     path::{Path, PathBuf},
@@ -62,7 +64,12 @@ async fn run<R: BufRead, W: Write>(ui: &mut Prompt<R, W>, args: &SpiffeSetupArgs
     if sock_state == SocketState::Healthy && !args.yes {
         if let Ok(Ok(report)) = tokio::time::timeout(
             Duration::from_secs(10),
-            spiffe::inspect(&SpiffeSource::Socket(default_sock.clone()), &args.audience, None, None),
+            spiffe::inspect(
+                &SpiffeSource::Socket(default_sock.clone()),
+                &args.audience,
+                None,
+                None,
+            ),
         )
         .await
         {
@@ -96,7 +103,11 @@ async fn run<R: BufRead, W: Write>(ui: &mut Prompt<R, W>, args: &SpiffeSetupArgs
         plan.uid,
     ))?;
 
-    if !confirm_or_yes(ui, args.yes, "Step 1/4: Sync trust bundle from spire-server and write agent.conf?")? {
+    if !confirm_or_yes(
+        ui,
+        args.yes,
+        "Step 1/4: Sync trust bundle from spire-server and write agent.conf?",
+    )? {
         ui.say("Setup cancelled before making changes.")?;
         return Ok(());
     }
@@ -117,7 +128,11 @@ async fn run<R: BufRead, W: Write>(ui: &mut Prompt<R, W>, args: &SpiffeSetupArgs
             "No SPIRE registration entry found for {}.",
             plan.workload_id
         ))?;
-        if confirm_or_yes(ui, args.yes, "Step 2/4: Register this host workload ID in spire-server?")? {
+        if confirm_or_yes(
+            ui,
+            args.yes,
+            "Step 2/4: Register this host workload ID in spire-server?",
+        )? {
             process::create_workload_entry(&plan)?;
             ui.say("Registered SPIRE workload entry.")?;
         } else {
@@ -130,7 +145,11 @@ async fn run<R: BufRead, W: Write>(ui: &mut Prompt<R, W>, args: &SpiffeSetupArgs
     }
 
     let mut ad_hoc_pids = Vec::new();
-    if confirm_or_yes(ui, args.yes, "Step 3/4: Start/verify local port-forward and spire-agent?")? {
+    if confirm_or_yes(
+        ui,
+        args.yes,
+        "Step 3/4: Start/verify local port-forward and spire-agent?",
+    )? {
         if let Some(pid) = process::ensure_port_forward(&plan)? {
             ui.say(&format!(
                 "Started kubectl port-forward on 127.0.0.1:{} (pid {pid}).",
@@ -196,7 +215,8 @@ fn collect_plan<R: BufRead, W: Write>(
 ) -> Result<SetupPlan> {
     let detected_agent = detect_agent_bin(args.agent_bin.as_deref());
     let detected_kubectl = detect_kubectl_bin();
-    let detected_ctx = detect_kube_context(args.kube_context.as_deref(), detected_kubectl.as_deref());
+    let detected_ctx =
+        detect_kube_context(args.kube_context.as_deref(), detected_kubectl.as_deref());
     let existing_domain = std::fs::read_to_string(default_dir.join("agent.conf"))
         .ok()
         .and_then(|text| parse_agent_conf_trust_domain(&text));
@@ -245,7 +265,9 @@ fn collect_plan<R: BufRead, W: Write>(
         .map(|p| p.display().to_string())
         .unwrap_or_default();
     if agent_default.is_empty() {
-        ui.say("Warning: `spire-agent` was not found on PATH or ~/.local/share/spotlessbinco/spire.")?;
+        ui.say(
+            "Warning: `spire-agent` was not found on PATH or ~/.local/share/spotlessbinco/spire.",
+        )?;
     }
     let agent_bin = PathBuf::from(ui.ask("Path to spire-agent binary", &agent_default)?);
     let kubectl_default = detected_kubectl

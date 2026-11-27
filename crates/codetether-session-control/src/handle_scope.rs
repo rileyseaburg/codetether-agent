@@ -52,11 +52,14 @@ impl ControlHandle {
         let control = Self::current();
         let proxy = crate::proxy::current();
         let recorder = crate::usage::current();
-        tokio::spawn(crate::usage::scope(recorder, crate::proxy::scope(proxy, async move {
-            match control {
-                Some(control) => control.scope(future).await,
-                None => future.await,
-            }
-        })))
+        tokio::spawn(crate::usage::scope(
+            recorder,
+            crate::proxy::scope(proxy, async move {
+                match control {
+                    Some(control) => control.scope(future).await,
+                    None => future.await,
+                }
+            }),
+        ))
     }
 }

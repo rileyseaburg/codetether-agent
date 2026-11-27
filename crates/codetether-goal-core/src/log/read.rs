@@ -37,7 +37,8 @@ fn decode(text: &str) -> Result<Vec<TaskEvent>> {
         text.is_empty() || text.ends_with('\n'),
         "goal journal has an incomplete final event"
     );
-    let events: Vec<TaskEvent> = text.lines()
+    let events: Vec<TaskEvent> = text
+        .lines()
         .enumerate()
         .filter(|(_, line)| !line.trim().is_empty())
         .map(|(index, line)| {
@@ -46,7 +47,10 @@ fn decode(text: &str) -> Result<Vec<TaskEvent>> {
         })
         .collect::<Result<_>>()?;
     let state = crate::TaskState::from_log(&events);
-    ensure!(state.review_errors.is_empty(), "invalid review journal transition");
+    ensure!(
+        state.review_errors.is_empty(),
+        "invalid review journal transition"
+    );
     state.usage.ensure_valid()?;
     Ok(events)
 }

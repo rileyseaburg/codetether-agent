@@ -5,7 +5,9 @@ tokio::task_local! { static CURRENT: Option<MetadataSink>; }
 struct Close(Option<MetadataSink>);
 impl Drop for Close {
     fn drop(&mut self) {
-        if let Some(sink) = &self.0 { sink.close(); }
+        if let Some(sink) = &self.0 {
+            sink.close();
+        }
     }
 }
 /// Capture the current invocation route, without accepting a caller-supplied ID.
@@ -33,7 +35,8 @@ pub fn current_metadata() -> Option<MetadataSink> {
 /// # });
 /// ```
 pub fn with_metadata<T>(
-    sink: Option<MetadataSink>, future: impl Future<Output = T>,
+    sink: Option<MetadataSink>,
+    future: impl Future<Output = T>,
 ) -> impl Future<Output = T> {
     let close = Close(sink.clone());
     async move {

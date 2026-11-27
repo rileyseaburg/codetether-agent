@@ -20,7 +20,9 @@ pub(super) struct Descriptor {
     pub files: BTreeMap<PathBuf, Entry>,
 }
 impl Descriptor {
-    pub fn digest(&self) -> Result<Digest> { Digest::record("review-snapshot-v1", self) }
+    pub fn digest(&self) -> Result<Digest> {
+        Digest::record("review-snapshot-v1", self)
+    }
 }
 pub(super) struct Captured {
     pub descriptor: Descriptor,

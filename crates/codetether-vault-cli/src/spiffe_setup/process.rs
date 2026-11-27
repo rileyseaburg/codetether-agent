@@ -52,7 +52,16 @@ pub(crate) fn write_private_file(path: &Path, content: &str) -> Result<()> {
 
 /// Fetch the current trust bundle PEM from the cluster SPIRE server pod.
 pub(crate) fn fetch_bundle(plan: &SetupPlan) -> Result<String> {
-    let out = kubectl_exec(plan, &["/opt/spire/bin/spire-server", "bundle", "show", "-format", "pem"])?;
+    let out = kubectl_exec(
+        plan,
+        &[
+            "/opt/spire/bin/spire-server",
+            "bundle",
+            "show",
+            "-format",
+            "pem",
+        ],
+    )?;
     ensure!(
         out.contains("BEGIN CERTIFICATE"),
         "Cluster SPIRE server did not return a PEM trust bundle"
@@ -152,9 +161,14 @@ pub(crate) fn ensure_port_forward(plan: &SetupPlan) -> Result<Option<u32>> {
     .stdout(Stdio::from(log))
     .stderr(Stdio::from(log_err));
     detach_process(&mut cmd);
-    let child = cmd.spawn().context("Failed to start kubectl port-forward")?;
+    let child = cmd
+        .spawn()
+        .context("Failed to start kubectl port-forward")?;
     let pid = child.id();
-    let _ = write_private_file(&plan.state_dir.join("port-forward.pid"), &format!("{pid}\n"));
+    let _ = write_private_file(
+        &plan.state_dir.join("port-forward.pid"),
+        &format!("{pid}\n"),
+    );
     for _ in 0..40 {
         if tcp_port_open(plan.forward_port) {
             return Ok(Some(pid));
@@ -232,15 +246,22 @@ pub(crate) fn ensure_spire_agent(plan: &SetupPlan) -> Result<Option<u32>> {
 
 /// Install and enable `systemd --user` units so port-forward and spire-agent survive reboots.
 pub(crate) fn install_systemd_user_units(plan: &SetupPlan, ad_hoc_pids: &[u32]) -> Result<()> {
-    let home = std::env::var_os("HOME").context("HOME is not set; cannot locate systemd user dir")?;
+    let home =
+        std::env::var_os("HOME").context("HOME is not set; cannot locate systemd user dir")?;
     let unit_dir = PathBuf::from(home).join(".config/systemd/user");
     std::fs::create_dir_all(&unit_dir)
         .with_context(|| format!("Failed to create {}", unit_dir.display()))?;
 
     let pf_unit = render_systemd_port_forward_unit(plan)?;
     let agent_unit = render_systemd_agent_unit(plan)?;
-    write_private_file(&unit_dir.join("codetether-spire-port-forward.service"), &pf_unit)?;
-    write_private_file(&unit_dir.join("codetether-spire-agent.service"), &agent_unit)?;
+    write_private_file(
+        &unit_dir.join("codetether-spire-port-forward.service"),
+        &pf_unit,
+    )?;
+    write_private_file(
+        &unit_dir.join("codetether-spire-agent.service"),
+        &agent_unit,
+    )?;
 
     for &pid in ad_hoc_pids {
         stop_pid(pid);

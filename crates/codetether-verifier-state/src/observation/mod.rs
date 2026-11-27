@@ -1,11 +1,11 @@
 //! Harness-owned metadata for the most recently started verification in this process.
 
+mod finish;
+mod progress;
+mod start;
 mod store;
 mod ticket;
-mod start;
-mod finish;
 mod types;
-mod progress;
 pub use progress::{Counts, ProgressReporter, ProgressSnapshot, ReviewStage, ToolKind};
 #[cfg(test)]
 mod progress_tests;

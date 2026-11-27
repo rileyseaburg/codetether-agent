@@ -25,7 +25,9 @@ pub fn complete(
 ) {
     view.reset_tool_preview_scroll();
     let notice = ReviewNotice::from_tool_output(&name, &output, success);
-    let summary = notice.as_ref().map(|notice| notice.summary.clone())
+    let summary = notice
+        .as_ref()
+        .map(|notice| notice.summary.clone())
         .unwrap_or_else(|| format!("{name}: {}", truncate_preview(&output, 600)));
     view.messages().push(ChatMessage::new(
         MessageType::ToolResult {
@@ -37,8 +39,9 @@ pub fn complete(
         summary,
     ));
     view.note_tool_completed(name.clone(), duration_ms, success);
-    let status = notice.map(|notice| notice.summary).unwrap_or_else(||
-        super::completion_status::text(view, &name, success, duration_ms, &output));
+    let status = notice.map(|notice| notice.summary).unwrap_or_else(|| {
+        super::completion_status::text(view, &name, success, duration_ms, &output)
+    });
     view.set_status(status);
     view.scroll_to_bottom();
 }

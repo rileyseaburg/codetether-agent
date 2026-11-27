@@ -23,7 +23,9 @@ use codetether_goal_core::{GoalRuntimeUpdate, GoalStatus, TaskEvent};
 /// ```
 pub async fn set_status<H: Journal>(session_id: &str, status: GoalStatus) -> Result<bool> {
     let (log, state) = current::<H>(session_id).await?;
-    if status == GoalStatus::Complete && let Some(goal) = &state.goal {
+    if status == GoalStatus::Complete
+        && let Some(goal) = &state.goal
+    {
         return super::transition_checked::set_status_if_current::<H>(session_id, goal, status)
             .await;
     }

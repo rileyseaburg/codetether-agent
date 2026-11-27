@@ -44,7 +44,9 @@ pub async fn complete<A: Accounting>(
         },
         None => provider.complete(request).await?,
     };
-    let tokens = response.usage.prompt_tokens
+    let tokens = response
+        .usage
+        .prompt_tokens
         .saturating_add(response.usage.completion_tokens);
     if codetether_session_control::proxy::record(tokens).await? {
         return Ok(response);

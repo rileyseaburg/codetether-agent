@@ -42,7 +42,10 @@ impl ObservationStore {
             .as_ref()
             .is_some_and(|item| item.verification_id == record.verification_id)
         {
-            let progress = latest.as_ref().map(|item| item.progress.clone()).unwrap_or_default();
+            let progress = latest
+                .as_ref()
+                .map(|item| item.progress.clone())
+                .unwrap_or_default();
             let mut updated = record.clone();
             updated.progress = progress;
             *latest = Some(updated);

@@ -1,10 +1,15 @@
 //! Install and resolve controls without manufacturing an independent lease.
 use crate::{ReviewControl, ReviewControlSource, ReviewOwner};
 use anyhow::{Context, Result, ensure};
-use std::{sync::Arc, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+    sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 pub(super) fn now() -> Result<i64> {
-    Ok(i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis())?)
+    Ok(i64::try_from(
+        SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis(),
+    )?)
 }
 
 impl ReviewOwner {
@@ -27,11 +32,21 @@ impl ReviewOwner {
     }
 
     pub(super) async fn parent(&self, uid: u32, namespace: &str) -> Result<ReviewControl> {
-        let parent = self.controls.as_ref().context("REVIEW_CONTROL_SOURCE_REQUIRED")?
-            .resolve(uid, namespace).await?;
-        ensure!(parent.control.session_id().is_some(), "REVIEW_ATTACHED_CONTROL_REQUIRED");
+        let parent = self
+            .controls
+            .as_ref()
+            .context("REVIEW_CONTROL_SOURCE_REQUIRED")?
+            .resolve(uid, namespace)
+            .await?;
+        ensure!(
+            parent.control.session_id().is_some(),
+            "REVIEW_ATTACHED_CONTROL_REQUIRED"
+        );
         ensure!(!parent.control.is_cancelled(), "REVIEW_PARENT_CANCELLED");
-        ensure!(parent.deadline_ms > now()?, "REVIEW_PARENT_DEADLINE_EXPIRED");
+        ensure!(
+            parent.deadline_ms > now()?,
+            "REVIEW_PARENT_DEADLINE_EXPIRED"
+        );
         Ok(parent)
     }
 }

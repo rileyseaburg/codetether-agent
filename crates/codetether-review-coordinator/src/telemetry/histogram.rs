@@ -8,8 +8,11 @@ pub(super) struct Histogram {
 }
 impl Histogram {
     pub(super) const fn new() -> Self {
-        Self { samples: AtomicU64::new(0), sum_ms: AtomicU64::new(0),
-            buckets: [const { AtomicU64::new(0) }; 13] }
+        Self {
+            samples: AtomicU64::new(0),
+            sum_ms: AtomicU64::new(0),
+            buckets: [const { AtomicU64::new(0) }; 13],
+        }
     }
     pub(super) fn snapshot(&self, operation: &'static str) -> LatencySnapshot {
         let mut total = 0_u64;
@@ -17,15 +20,21 @@ impl Histogram {
             total = total.saturating_add(self.buckets[index].load(Ordering::Relaxed));
             total
         });
-        LatencySnapshot { operation, buckets,
+        LatencySnapshot {
+            operation,
+            buckets,
             samples: self.samples.load(Ordering::Relaxed),
-            sum_ms: self.sum_ms.load(Ordering::Relaxed) }
+            sum_ms: self.sum_ms.load(Ordering::Relaxed),
+        }
     }
 }
 pub(super) fn record(measure: Measure, millis: u64) {
     let histogram = &HISTOGRAMS[measure as usize];
     for (index, bound) in BOUNDS.iter().enumerate() {
-        if millis <= *bound { add(&histogram.buckets[index], 1); break; }
+        if millis <= *bound {
+            add(&histogram.buckets[index], 1);
+            break;
+        }
     }
     add(&histogram.sum_ms, millis);
     add(&histogram.samples, 1);

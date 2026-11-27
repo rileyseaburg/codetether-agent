@@ -22,8 +22,8 @@ impl Runner for CommandRunner {
         let execution = format!("{}:{}", job.id, job.lease_generation);
         // Mount captured bytes at the original workspace path so absolute
         // references in saved requirements cannot accidentally inspect live edits.
-        self.reviewer.verify_snapshot(
-            task, &job.request.evidence, &inputs.workspace, &execution,
-        ).await
+        self.reviewer
+            .verify_snapshot(task, &job.request.evidence, &inputs.workspace, &execution)
+            .await
     }
 }

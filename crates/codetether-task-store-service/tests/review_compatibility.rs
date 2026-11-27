@@ -23,7 +23,8 @@ fn disabled_review_controls_never_create_a_journal() {
     ] {
         let request: Request = serde_json::from_value(json!({
             "key":"/repo/tasks.jsonl", "action":action
-        })).unwrap();
+        }))
+        .unwrap();
         let error = store.handle(1000, request, &Never).unwrap_err();
         assert!(error.to_string().contains("TASK_REVIEW_UNSUPPORTED"));
         assert!(!root.path().join("1000").exists());
@@ -35,11 +36,19 @@ fn legacy_read_response_has_no_new_fields_or_implicit_capability() {
     let root = tempfile::tempdir().unwrap();
     let request = serde_json::from_value(json!({
         "key":"/repo/tasks.jsonl", "action":{"operation":"read"}
-    })).unwrap();
-    let reply = Store::new(root.path().into()).handle(1000, request, &Never).unwrap();
+    }))
+    .unwrap();
+    let reply = Store::new(root.path().into())
+        .handle(1000, request, &Never)
+        .unwrap();
     let legacy = json!({"events":[], "error":null});
     assert_eq!(serde_json::to_value(reply).unwrap(), legacy);
-    assert!(serde_json::from_value::<Response>(legacy).unwrap().review.is_none());
+    assert!(
+        serde_json::from_value::<Response>(legacy)
+            .unwrap()
+            .review
+            .is_none()
+    );
 }
 
 #[test]
@@ -47,3 +56,4 @@ fn unknown_review_version_is_not_silently_downgraded() {
     let request = json!({"key":"/repo/tasks.jsonl", "action":{"operation":"capabilities",
         "protocol":"task-review-v3"}});
     assert!(serde_json::from_value::<Request>(request).is_err());
+}

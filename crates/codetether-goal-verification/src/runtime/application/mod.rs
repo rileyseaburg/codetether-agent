@@ -5,11 +5,11 @@
 //! tool, agent and workspace implementations without native crate dependencies.
 use std::marker::PhantomData;
 mod execute;
+mod host;
 mod progress;
 mod progress_bridge;
 #[cfg(test)]
 mod progress_tests;
-mod host;
 /// Verifier prompts using the shared direct-worker instruction contract.
 pub mod prompt;
 

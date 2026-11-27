@@ -10,11 +10,16 @@ pub(super) fn record(progress: &ProgressReporter, event: SwarmEvent) {
         SwarmEvent::AgentToolCallDetail { detail, .. } => {
             progress.tool_finished(category(&detail.tool_name));
         }
-        SwarmEvent::Started { .. } | SwarmEvent::Decomposed { .. }
-        | SwarmEvent::SubTaskUpdate { .. } | SwarmEvent::AgentStarted { .. }
-        | SwarmEvent::AgentMessage { .. } | SwarmEvent::AgentComplete { .. }
-        | SwarmEvent::AgentOutput { .. } | SwarmEvent::AgentError { .. }
-        | SwarmEvent::StageComplete { .. } | SwarmEvent::Complete { .. }
+        SwarmEvent::Started { .. }
+        | SwarmEvent::Decomposed { .. }
+        | SwarmEvent::SubTaskUpdate { .. }
+        | SwarmEvent::AgentStarted { .. }
+        | SwarmEvent::AgentMessage { .. }
+        | SwarmEvent::AgentComplete { .. }
+        | SwarmEvent::AgentOutput { .. }
+        | SwarmEvent::AgentError { .. }
+        | SwarmEvent::StageComplete { .. }
+        | SwarmEvent::Complete { .. }
         | SwarmEvent::Error(_) => {}
     }
 }

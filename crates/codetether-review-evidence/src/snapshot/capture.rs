@@ -25,7 +25,11 @@ impl Snapshot {
         let digest = captured.descriptor.digest()?;
         let result = publish::publish(&root, &captured)?;
         drop(captured);
-        if prepare::capture(&root, &dir, selection)?.descriptor.digest()? != digest {
+        if prepare::capture(&root, &dir, selection)?
+            .descriptor
+            .digest()?
+            != digest
+        {
             return Err(Error::Integrity);
         }
         result.verify()?;

@@ -1,6 +1,12 @@
 //! Commit a reviewed task revision atomically; protected authority stays remote.
-use codetether_goal_core::{TaskEvent, TaskLog, TaskState, review::{LegacyCompletionFence, task_revision}};
-pub(super) async fn commit(log: &TaskLog, event: TaskEvent, revision: u64,
+use codetether_goal_core::{
+    TaskEvent, TaskLog, TaskState,
+    review::{LegacyCompletionFence, task_revision},
+};
+pub(super) async fn commit(
+    log: &TaskLog,
+    event: TaskEvent,
+    revision: u64,
     fence: Option<LegacyCompletionFence>,
 ) -> anyhow::Result<bool> {
     if log.is_remote() {

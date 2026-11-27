@@ -24,27 +24,25 @@ impl ReviewOwner {
     ///     Some(submission), negotiated_tool.execute(arguments),
     /// )).await?;
     /// ```
-    pub async fn submission(
-        &self, task_id: &str, request_id: String,
-    ) -> Result<ReviewSubmission> {
+    pub async fn submission(&self, task_id: &str, request_id: String) -> Result<ReviewSubmission> {
         let log = self.authorize()?;
         let state = TaskState::from_log(&log.read_all().await?);
         self.authorize()?;
         ensure!(state.review_errors.is_empty(), "REVIEW_INVALID_JOURNAL");
         let session = &self.binding.session;
         let original = state.reviews.values().find(|record| {
-            record.request.session_id == *session
-                && record.request.request_id == request_id
+            record.request.session_id == *session && record.request.request_id == request_id
         });
         let revision = if let Some(record) = original {
-            ensure!(record.request.task_id == task_id, "REVIEW_IDEMPOTENCY_CONFLICT");
+            ensure!(
+                record.request.task_id == task_id,
+                "REVIEW_IDEMPOTENCY_CONFLICT"
+            );
             record.request.expected_revision
         } else {
             ensure!(state.tasks.contains_key(task_id), "REVIEW_TASK_NOT_FOUND");
             task_revision(&state, task_id)
         };
-        ReviewSubmission::new(
-            session.clone(), task_id.to_owned(), request_id, revision,
-        )
+        ReviewSubmission::new(session.clone(), task_id.to_owned(), request_id, revision)
     }
 }

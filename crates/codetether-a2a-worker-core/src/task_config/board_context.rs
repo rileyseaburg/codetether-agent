@@ -35,15 +35,25 @@ pub struct BoardTaskContext {
 /// ```
 pub fn parse_board_context(metadata: &Value) -> Option<BoardTaskContext> {
     let board = metadata.get("board")?.as_object()?;
-    let text = |key: &str| board.get(key)?.as_str()
-        .filter(|s| !s.is_empty() && !s.chars().any(char::is_control)).map(str::to_owned);
+    let text = |key: &str| {
+        board
+            .get(key)?
+            .as_str()
+            .filter(|s| !s.is_empty() && !s.chars().any(char::is_control))
+            .map(str::to_owned)
+    };
     Some(BoardTaskContext {
-        board_id: text("board_id")?, ticket_id: text("ticket_id")?,
-        ticket_key: text("ticket_key")?, claim_role: text("claim_role")?,
+        board_id: text("board_id")?,
+        ticket_id: text("ticket_id")?,
+        ticket_key: text("ticket_key")?,
+        claim_role: text("claim_role")?,
         claim_epoch: board.get("claim_epoch")?.as_u64().filter(|&n| n > 0)?,
         forgejo_repository: text("forgejo_repository"),
         forgejo_branch: text("forgejo_branch"),
-        forgejo_pr_number: board.get("forgejo_pr_number").and_then(Value::as_u64).filter(|&n| n > 0),
+        forgejo_pr_number: board
+            .get("forgejo_pr_number")
+            .and_then(Value::as_u64)
+            .filter(|&n| n > 0),
     })
 }
 
@@ -55,7 +65,9 @@ impl BoardTaskContext {
     /// # let ctx = parse_board_context(&serde_json::json!({"board":{"board_id":"b","ticket_id":"t","ticket_key":"BRD-14","claim_epoch":1,"claim_role":"worker"}})).unwrap();
     /// assert_eq!(ctx.heartbeat_path(), "/v1/tickets/t/heartbeat");
     /// ```
-    pub fn heartbeat_path(&self) -> String { format!("/v1/tickets/{}/heartbeat", self.ticket_id) }
+    pub fn heartbeat_path(&self) -> String {
+        format!("/v1/tickets/{}/heartbeat", self.ticket_id)
+    }
     /// Return worker/epoch JSON, clamping `lease_seconds` to 60..=86400.
     /// # Examples
     /// ```
@@ -73,7 +85,12 @@ impl BoardTaskContext {
     /// # let ctx = parse_board_context(&serde_json::json!({"board":{"board_id":"b","ticket_id":"t","ticket_key":"BRD-14","claim_epoch":1,"claim_role":"worker"}})).unwrap();
     /// assert_eq!(ctx.pr_trailers(), "Ticket: BRD-14\nCodeTether-Ticket-ID: t");
     /// ```
-    pub fn pr_trailers(&self) -> String { format!("Ticket: {}\nCodeTether-Ticket-ID: {}", self.ticket_key, self.ticket_id) }
+    pub fn pr_trailers(&self) -> String {
+        format!(
+            "Ticket: {}\nCodeTether-Ticket-ID: {}",
+            self.ticket_key, self.ticket_id
+        )
+    }
 }
 #[cfg(test)]
 #[path = "board_context_tests.rs"]

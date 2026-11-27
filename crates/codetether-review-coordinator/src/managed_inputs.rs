@@ -32,23 +32,33 @@ impl ManagedInputs {
     pub fn new(workspace: PathBuf, selection: SnapshotSelection) -> Result<Self> {
         let workspace = workspace.canonicalize()?;
         ensure!(workspace.is_dir(), "REVIEW_WORKSPACE_NOT_DIRECTORY");
-        Ok(Self { workspace, selection })
+        Ok(Self {
+            workspace,
+            selection,
+        })
     }
 }
 #[async_trait]
 impl InputSource for ManagedInputs {
     async fn capture(&self, job: &ReviewRecord) -> Result<ReviewInputs> {
-        ensure!(std::path::Path::new(&job.request.workspace) == self.workspace,
-            "REVIEW_WORKSPACE_MISMATCH");
-        ensure!(job.request.policy == self.selection.policy, "REVIEW_POLICY_MISMATCH");
+        ensure!(
+            std::path::Path::new(&job.request.workspace) == self.workspace,
+            "REVIEW_WORKSPACE_MISMATCH"
+        );
+        ensure!(
+            job.request.policy == self.selection.policy,
+            "REVIEW_POLICY_MISMATCH"
+        );
         let workspace = self.workspace.clone();
         let selection = self.selection.clone();
         // Blocking filesystem work cannot hold a Tokio worker or journal lock.
         // Cancellation may leave a retained artifact, never a completion verdict.
-        let snapshot = tokio::task::spawn_blocking(move || Snapshot::capture(&workspace, &selection))
-            .await??;
+        let snapshot =
+            tokio::task::spawn_blocking(move || Snapshot::capture(&workspace, &selection))
+                .await??;
         Ok(ReviewInputs {
-            workspace: snapshot.workspace().to_owned(), digest: snapshot.digest(),
+            workspace: snapshot.workspace().to_owned(),
+            digest: snapshot.digest(),
         })
     }
 }

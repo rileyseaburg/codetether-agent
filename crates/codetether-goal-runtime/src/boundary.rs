@@ -34,7 +34,9 @@ pub async fn ensure_running<H: Journal>(session_id: &str) -> Result<()> {
     }
     if let Some(goal) = state.goal.as_ref()
         && goal.status.is_active()
-        && goal.token_budget.is_some_and(|limit| goal.tokens_used >= limit)
+        && goal
+            .token_budget
+            .is_some_and(|limit| goal.tokens_used >= limit)
     {
         bail!("Goal execution reached its existing token budget");
     }

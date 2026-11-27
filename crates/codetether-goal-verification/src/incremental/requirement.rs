@@ -30,7 +30,9 @@ pub struct Requirement {
 }
 impl Requirement {
     /// Hash the exact original wording without trimming or normalization.
-    pub fn text_digest(&self) -> String { Digest::of(self.text.as_bytes()).hex() }
+    pub fn text_digest(&self) -> String {
+        Digest::of(self.text.as_bytes()).hex()
+    }
 }
 
 // The owner must derive this complete map from saved requirements. The model may

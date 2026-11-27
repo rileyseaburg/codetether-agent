@@ -21,7 +21,9 @@ pub(super) async fn run<H: Host>(
     tracing::info!(verifier = %id, provider = %provider.name(), model = %resolved,
         requested_model = %requested, claimed = request.claimed.as_str(), "Starting goal verifier");
     let (system, user) = super::prompts::build::<H>(workspace, &model, request, coverage)?;
-    ticket.progress().stage(codetether_verifier_state::observation::ReviewStage::ReviewStarted);
+    ticket
+        .progress()
+        .stage(codetether_verifier_state::observation::ReviewStage::ReviewStarted);
     match H::execute(Run {
         provider,
         model: &model,

@@ -2,19 +2,19 @@
 use crate::{Store, review::CommandReviewer};
 use anyhow::Result;
 use std::{io::Write, path::Path, sync::mpsc::TrySendError};
+#[cfg(test)]
+#[path = "server_concurrency_tests.rs"]
+mod concurrency_tests;
 #[path = "server_connection.rs"]
 mod connection;
+#[path = "server_dispatch.rs"]
+mod dispatch;
 #[path = "server_listener.rs"]
 mod listener;
 #[path = "server_peer.rs"]
 mod peer;
 #[path = "server_privileges.rs"]
 mod privileges;
-#[path = "server_dispatch.rs"]
-mod dispatch;
-#[cfg(test)]
-#[path = "server_concurrency_tests.rs"]
-mod concurrency_tests;
 
 /// Serve authenticated task requests without holding locks across review execution.
 /// # Arguments
@@ -53,5 +53,7 @@ fn reject(mut stream: std::os::unix::net::UnixStream, error: &str) {
         error: Some(error.into()),
         ..Default::default()
     };
-    if let Ok(bytes) = serde_json::to_vec(&reply) { let _ = stream.write_all(&bytes); }
+    if let Ok(bytes) = serde_json::to_vec(&reply) {
+        let _ = stream.write_all(&bytes);
+    }
 }

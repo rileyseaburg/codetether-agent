@@ -4,7 +4,10 @@ use anyhow::{Context, Result, ensure};
 use codetether_review_coordinator::{BoundInputs, Coordinator};
 use codetether_session_control::ControlHandle;
 use codetether_session_task::{ReviewAuthority, ReviewContext};
-use std::{sync::Arc, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+    sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 impl ReviewOwner {
     /// Construct an inactive owner from the current authenticated execution.
@@ -20,7 +23,10 @@ impl ReviewOwner {
     pub fn new<F: VerifierFactory + 'static>(options: ReviewOptions) -> Result<Self> {
         let control = ControlHandle::current().context("REVIEW_CONTROL_REQUIRED")?;
         ensure!(!control.is_cancelled(), "REVIEW_PARENT_CANCELLED");
-        let session_id = control.session_id().context("REVIEW_SESSION_REQUIRED")?.to_owned();
+        let session_id = control
+            .session_id()
+            .context("REVIEW_SESSION_REQUIRED")?
+            .to_owned();
         let now = i64::try_from(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis())?;
         ensure!(options.deadline_ms > now, "REVIEW_DEADLINE_EXPIRED");
         let workspace = options.workspace.canonicalize()?;

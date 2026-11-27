@@ -6,11 +6,15 @@ use cap_std::fs::{Dir, File, Metadata};
 pub(super) fn get(metadata: &Metadata) -> Result<u32> {
     use cap_std::fs::PermissionsExt;
     let mode = metadata.permissions().mode();
-    if mode & 0o7000 != 0 { return Err(Error::InvalidInput); }
+    if mode & 0o7000 != 0 {
+        return Err(Error::InvalidInput);
+    }
     Ok(mode & 0o777)
 }
 #[cfg(not(unix))]
-pub(super) fn get(_: &Metadata) -> Result<u32> { Err(Error::InvalidInput) }
+pub(super) fn get(_: &Metadata) -> Result<u32> {
+    Err(Error::InvalidInput)
+}
 
 #[cfg(unix)]
 pub(super) fn file(file: &File, mode: u32) -> Result<()> {
@@ -19,7 +23,9 @@ pub(super) fn file(file: &File, mode: u32) -> Result<()> {
     Ok(file.sync_all()?)
 }
 #[cfg(not(unix))]
-pub(super) fn file(_: &File, _: u32) -> Result<()> { Err(Error::InvalidInput) }
+pub(super) fn file(_: &File, _: u32) -> Result<()> {
+    Err(Error::InvalidInput)
+}
 
 #[cfg(unix)]
 pub(super) fn directory(dir: &Dir) -> Result<()> {
@@ -29,9 +35,13 @@ pub(super) fn directory(dir: &Dir) -> Result<()> {
     Ok(file.sync_all()?)
 }
 #[cfg(not(unix))]
-pub(super) fn directory(_: &Dir) -> Result<()> { Err(Error::InvalidInput) }
+pub(super) fn directory(_: &Dir) -> Result<()> {
+    Err(Error::InvalidInput)
+}
 
 pub(super) fn readonly(dir: &Dir) -> Result<()> {
-    if get(&dir.dir_metadata()?)? != 0o555 { return Err(Error::Integrity); }
+    if get(&dir.dir_metadata()?)? != 0o555 {
+        return Err(Error::Integrity);
+    }
     Ok(())
 }

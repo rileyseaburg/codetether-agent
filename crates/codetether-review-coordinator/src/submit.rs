@@ -1,7 +1,13 @@
 //! Measure admission independently of detached verification and progress sinks.
-use crate::{Coordinator, telemetry::{self, Counter, Measure, Timer}};
+use crate::{
+    Coordinator,
+    telemetry::{self, Counter, Measure, Timer},
+};
 use anyhow::Result;
-use codetether_goal_core::{TaskLog, review::{ReviewRecord, ReviewRequest}};
+use codetether_goal_core::{
+    TaskLog,
+    review::{ReviewRecord, ReviewRequest},
+};
 impl Coordinator {
     /// Durably admit a review or return the same request's existing result.
     /// # Arguments

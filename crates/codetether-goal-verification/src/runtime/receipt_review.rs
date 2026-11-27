@@ -31,13 +31,24 @@ pub async fn review_receipts<H: Host>(
     let mut raw = None;
     let report = progress_watch::run(ticket.progress(), async {
         prepared.check_task(task)?;
-        let text = execute::run::<H>(worker_model, workspace, &request, &mut ticket,
-            Some(prepared)).await?;
+        let text = execute::run::<H>(
+            worker_model,
+            workspace,
+            &request,
+            &mut ticket,
+            Some(prepared),
+        )
+        .await?;
         let result = prepared.validate(task, &text).await;
         raw = Some(text);
         result
-    }).await;
-    let execution = CoverageExecution { report, identity: ticket.identity(), raw };
+    })
+    .await;
+    let execution = CoverageExecution {
+        report,
+        identity: ticket.identity(),
+        raw,
+    };
     ticket.finish_verdict(&execution.verdict());
     execution
 }

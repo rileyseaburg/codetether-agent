@@ -5,14 +5,14 @@
 //! identity. [VerdictRecord], [journal] and [attempt_cap] retain audit history.
 //! Provider execution and session-path resolution belong to callers.
 mod agent;
-/// Owner-configured receipt-aware coverage; legacy review remains the default.
-pub mod incremental;
 pub mod attempt_cap;
 mod blocked_report;
 mod blocked_shape;
 mod charter;
 mod execution;
 mod gate;
+/// Owner-configured receipt-aware coverage; legacy review remains the default.
+pub mod incremental;
 pub mod journal;
 mod request;
 mod task_review;

@@ -2,7 +2,9 @@
 use serde_json::Value;
 pub(super) fn status(metadata: &Value) -> Option<String> {
     let envelope = metadata.get("verifier_progress")?;
-    if envelope.get("version")?.as_u64()? != 1 { return None; }
+    if envelope.get("version")?.as_u64()? != 1 {
+        return None;
+    }
     let progress = envelope.get("progress")?;
     let stage = match progress.get("stage")?.as_str()? {
         "admitted" => "admitted",
@@ -26,5 +28,7 @@ pub(super) fn status(metadata: &Value) -> Option<String> {
     let counts = progress.get("counts")?;
     let started = counts.get("tools_started")?.as_u64()?;
     let finished = counts.get("tools_finished")?.as_u64()?;
-    Some(format!("Review: {stage} • {elapsed}s • tools: {finished} returned, {started} started"))
+    Some(format!(
+        "Review: {stage} • {elapsed}s • tools: {finished} returned, {started} started"
+    ))
 }

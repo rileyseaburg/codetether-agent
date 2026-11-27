@@ -33,12 +33,17 @@ impl JournalUsageRecorder {
     /// See [`JournalUsageRecorder`] for explicit installation.
     pub async fn bind(log: TaskLog, goal_id: String) -> Result<Self> {
         ensure!(!log.is_remote(), "USAGE_OWNER_REQUIRES_LOCAL_AUTHORITY");
-        ensure!(!goal_id.trim().is_empty() && goal_id.len() <= 4096, "USAGE_ID_INVALID");
+        ensure!(
+            !goal_id.trim().is_empty() && goal_id.len() <= 4096,
+            "USAGE_ID_INVALID"
+        );
         tokio::task::spawn_blocking(move || {
             let path = std::fs::canonicalize(log.path()).context("USAGE_JOURNAL_UNAVAILABLE")?;
             let log = TaskLog::local(path);
             TaskState::from_log(&log.read_all_blocking()?).ensure_usage_goal(&goal_id)?;
             Ok(Self { log, goal_id })
-        }).await.context("USAGE_BIND_WORKER_FAILED")?
+        })
+        .await
+        .context("USAGE_BIND_WORKER_FAILED")?
     }
 }

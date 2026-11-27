@@ -19,7 +19,9 @@ pub struct Ticket {
 
 impl Ticket {
     /// Clone the redacted reporter; late updates are fenced by execution identity.
-    pub fn progress(&self) -> super::ProgressReporter { self.progress.clone() }
+    pub fn progress(&self) -> super::ProgressReporter {
+        self.progress.clone()
+    }
     /// Return the stable verification ID.
     pub fn id(&self) -> &str {
         &self.record.verification_id

@@ -13,8 +13,9 @@ pub(super) fn append(
     let expected = version(&events, &event);
     let state = TaskState::from_log(&events);
     let fence = match &event {
-        TaskEvent::TaskStatus { id, status, .. } =>
-            LegacyCompletionFence::capture(&state, id, status)?,
+        TaskEvent::TaskStatus { id, status, .. } => {
+            LegacyCompletionFence::capture(&state, id, status)?
+        }
         _ => None,
     };
     validation::validate(&state, &mut event, reviewer)?;

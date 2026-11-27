@@ -1,5 +1,5 @@
 //! Read-only metrics export; taking a snapshot cannot alter review state.
-use super::{BOUNDS, COUNTERS, HISTOGRAMS, CounterSnapshot, TelemetrySnapshot, kinds};
+use super::{BOUNDS, COUNTERS, CounterSnapshot, HISTOGRAMS, TelemetrySnapshot, kinds};
 use std::sync::atomic::Ordering;
 /// Read bounded, identifier-free, process-local review measurements.
 /// # Arguments
@@ -13,10 +13,16 @@ use std::sync::atomic::Ordering;
 pub fn snapshot() -> TelemetrySnapshot {
     TelemetrySnapshot {
         upper_bounds_ms: BOUNDS,
-        latencies: kinds::MEASURES.iter().map(|kind|
-            HISTOGRAMS[*kind as usize].snapshot(kind.label())).collect(),
-        counters: kinds::COUNTERS.iter().map(|kind| CounterSnapshot {
-            outcome: kind.label(), count: COUNTERS[*kind as usize].load(Ordering::Relaxed),
-        }).collect(),
+        latencies: kinds::MEASURES
+            .iter()
+            .map(|kind| HISTOGRAMS[*kind as usize].snapshot(kind.label()))
+            .collect(),
+        counters: kinds::COUNTERS
+            .iter()
+            .map(|kind| CounterSnapshot {
+                outcome: kind.label(),
+                count: COUNTERS[*kind as usize].load(Ordering::Relaxed),
+            })
+            .collect(),
     }
 }

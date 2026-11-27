@@ -6,11 +6,7 @@ use codetether_session_control::ControlHandle;
 use codetether_session_task::ReviewAuthority;
 
 impl Binding {
-    pub(crate) fn resolve(
-        &self,
-        log: &TaskLog,
-        session: Option<&str>,
-    ) -> Result<ReviewAuthority> {
+    pub(crate) fn resolve(&self, log: &TaskLog, session: Option<&str>) -> Result<ReviewAuthority> {
         let current = ControlHandle::current().context("REVIEW_CONTROL_REQUIRED")?;
         ensure!(
             !self.control.is_cancelled() && !current.is_cancelled(),
@@ -24,7 +20,10 @@ impl Binding {
             "REVIEW_OWNER_MISMATCH"
         );
         let protected = matches!(&self.authority, ReviewAuthority::Protected);
-        ensure!(log.is_remote() == protected, "REVIEW_REMOTE_AUTHORITY_REQUIRED");
+        ensure!(
+            log.is_remote() == protected,
+            "REVIEW_REMOTE_AUTHORITY_REQUIRED"
+        );
         ensure!(
             TaskLog::at(self.path.clone()).is_remote() == protected,
             "REVIEW_REMOTE_AUTHORITY_REQUIRED"

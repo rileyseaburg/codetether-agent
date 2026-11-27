@@ -8,9 +8,16 @@ pub(super) fn command_in(config: &CommandReviewer, snapshot: Option<&std::path::
     let mut command = Command::new("/usr/bin/timeout");
     command
         .args([
-            "--kill-after=5s", "120s", "/usr/bin/bwrap",
-            "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
-            "--ro-bind", "/", "/",
+            "--kill-after=5s",
+            "120s",
+            "/usr/bin/bwrap",
+            "--die-with-parent",
+            "--unshare-pid",
+            "--unshare-ipc",
+            "--unshare-uts",
+            "--ro-bind",
+            "/",
+            "/",
             "--proc",
             "/proc",
             "--dev",
@@ -34,7 +41,10 @@ pub(super) fn command_in(config: &CommandReviewer, snapshot: Option<&std::path::
             "/tmp/codetether-review-target",
         ]);
     if let Some(snapshot) = snapshot {
-        command.arg("--ro-bind").arg(snapshot).arg(&config.workspace);
+        command
+            .arg("--ro-bind")
+            .arg(snapshot)
+            .arg(&config.workspace);
     }
     command
         .arg("--chdir")

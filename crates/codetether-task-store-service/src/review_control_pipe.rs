@@ -12,10 +12,12 @@ pub(super) struct Channel {
 }
 
 impl Channel {
-    pub(super) fn attach(command: &mut tokio::process::Command,
-        execution: &str) -> Result<Self> {
+    pub(super) fn attach(command: &mut tokio::process::Command, execution: &str) -> Result<Self> {
         let control = ControlHandle::current().context("REVIEW_PARENT_CONTROL_REQUIRED")?;
-        ensure!(control.session_id().is_some(), "REVIEW_ATTACHED_CONTROL_REQUIRED");
+        ensure!(
+            control.session_id().is_some(),
+            "REVIEW_ATTACHED_CONTROL_REQUIRED"
+        );
         let usage = usage::current().context("REVIEW_PARENT_ACCOUNTING_REQUIRED")?;
         ensure!(!execution.is_empty(), "REVIEW_EXECUTION_ID_REQUIRED");
         #[cfg(unix)]
@@ -26,8 +28,12 @@ impl Channel {
             let descriptor: OwnedFd = child.into();
             command.stdin(std::process::Stdio::from(descriptor));
             command.arg("--parent-control-v1");
-            Ok(Self { socket: tokio::net::UnixStream::from_std(parent)?,
-                control, usage, execution: execution.to_owned() })
+            Ok(Self {
+                socket: tokio::net::UnixStream::from_std(parent)?,
+                control,
+                usage,
+                execution: execution.to_owned(),
+            })
         }
         #[cfg(not(unix))]
         {
@@ -38,7 +44,9 @@ impl Channel {
 
     pub(super) async fn run(self, input: &[u8]) -> Result<()> {
         #[cfg(unix)]
-        { super::review_control_driver::run(self, input).await }
+        {
+            super::review_control_driver::run(self, input).await
+        }
         #[cfg(not(unix))]
         {
             let _ = (self, input);

@@ -2,11 +2,11 @@
 use anyhow::{Result, ensure};
 use std::{future::Future, io::Read};
 #[cfg(unix)]
-#[path = "parent_open.rs"]
-mod open;
-#[cfg(unix)]
 #[path = "parent_driver.rs"]
 mod driver;
+#[cfg(unix)]
+#[path = "parent_open.rs"]
+mod open;
 #[cfg(unix)]
 type Channel = tokio::net::UnixStream;
 #[cfg(not(unix))]
@@ -15,10 +15,14 @@ pub(super) struct Channel;
 pub(super) fn input() -> Result<(Vec<u8>, Option<Channel>)> {
     let mut args = std::env::args_os().skip(1);
     if let Some(mode) = args.next() {
-        ensure!(mode == "--parent-control-v1" && args.next().is_none(),
-            "REVIEW_HELPER_ARGUMENT_INVALID");
+        ensure!(
+            mode == "--parent-control-v1" && args.next().is_none(),
+            "REVIEW_HELPER_ARGUMENT_INVALID"
+        );
         #[cfg(unix)]
-        { return open::input().map(|(bytes, channel)| (bytes, Some(channel))); }
+        {
+            return open::input().map(|(bytes, channel)| (bytes, Some(channel)));
+        }
         #[cfg(not(unix))]
         anyhow::bail!("REVIEW_PARENT_TRANSPORT_UNSUPPORTED");
     }
@@ -28,11 +32,14 @@ pub(super) fn input() -> Result<(Vec<u8>, Option<Channel>)> {
     Ok((bytes, None))
 }
 
-pub(super) async fn run<T>(channel: Option<Channel>, review: impl Future<Output = T>)
-    -> Result<T> {
-    let Some(channel) = channel else { return Ok(review.await) };
+pub(super) async fn run<T>(channel: Option<Channel>, review: impl Future<Output = T>) -> Result<T> {
+    let Some(channel) = channel else {
+        return Ok(review.await);
+    };
     #[cfg(unix)]
-    { driver::run(channel, review).await }
+    {
+        driver::run(channel, review).await
+    }
     #[cfg(not(unix))]
     {
         let _ = channel;

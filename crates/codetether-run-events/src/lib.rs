@@ -5,9 +5,9 @@
 //! then consume the sink with a success or failure completion.
 
 mod drain;
+mod finish;
 #[cfg(test)]
 mod progress_tests;
-mod finish;
 
 use anyhow::Result;
 use codetether_session_events::SessionEvent;

@@ -10,14 +10,26 @@ mod snapshot;
 mod terminal;
 mod timer;
 mod types;
-use std::sync::atomic::{AtomicU64, Ordering};
 pub(crate) use kinds::{Counter, Measure};
+pub use snapshot::snapshot;
+use std::sync::atomic::{AtomicU64, Ordering};
 pub(crate) use terminal::terminal;
 pub(crate) use timer::Timer;
-pub use snapshot::snapshot;
 pub use types::{CounterSnapshot, LatencySnapshot, TelemetrySnapshot};
 const BOUNDS: [u64; 13] = [
-    1, 5, 10, 25, 50, 100, 250, 500, 1000, 5000, 30000, 120000, u64::MAX,
+    1,
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000,
+    5000,
+    30000,
+    120000,
+    u64::MAX,
 ];
 static HISTOGRAMS: [histogram::Histogram; 10] = [const { histogram::Histogram::new() }; 10];
 static COUNTERS: [AtomicU64; 9] = [const { AtomicU64::new(0) }; 9];
@@ -29,6 +41,7 @@ pub(crate) fn duplicate<T>(value: T) -> T {
     value
 }
 fn add(value: &AtomicU64, delta: u64) {
-    let _ = value.fetch_update(Ordering::Relaxed, Ordering::Relaxed,
-        |old| Some(old.saturating_add(delta)));
+    let _ = value.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+        Some(old.saturating_add(delta))
+    });
 }

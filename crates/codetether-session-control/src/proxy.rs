@@ -34,7 +34,9 @@ pub fn current() -> Option<ExecutionProxy> {
 /// # Examples
 /// Existing provider/tool boundaries call `ready().await?` before execution.
 pub async fn ready() -> anyhow::Result<()> {
-    if let Some(proxy) = current() { proxy.request(ProxyOperation::Ready).await?; }
+    if let Some(proxy) = current() {
+        proxy.request(ProxyOperation::Ready).await?;
+    }
     Ok(())
 }
 
@@ -48,7 +50,9 @@ pub async fn ready() -> anyhow::Result<()> {
 /// # Examples
 /// Skip local accounting only when this function returns `Ok(true)`.
 pub async fn record(tokens: usize) -> anyhow::Result<bool> {
-    let Some(proxy) = current() else { return Ok(false) };
+    let Some(proxy) = current() else {
+        return Ok(false);
+    };
     proxy.request(ProxyOperation::Usage(tokens)).await?;
     Ok(true)
 }

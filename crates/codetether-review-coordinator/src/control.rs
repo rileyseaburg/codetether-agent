@@ -5,7 +5,10 @@ use codetether_session_control::ControlHandle;
 pub(crate) fn bound(session: &str) -> Result<Option<ControlHandle>> {
     let control = ControlHandle::current();
     if let Some(control) = &control {
-        ensure!(control.session_id() == Some(session), "REVIEW_CONTROL_OWNER_MISMATCH");
+        ensure!(
+            control.session_id() == Some(session),
+            "REVIEW_CONTROL_OWNER_MISMATCH"
+        );
     }
     Ok(control)
 }

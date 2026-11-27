@@ -8,12 +8,20 @@ use std::{sync::Arc, time::Duration};
 fn output_and_unknown_tool_names_are_not_retained() {
     let store = Arc::new(ObservationStore::default());
     let ticket = store.start();
-    progress::record(&ticket.progress(), SwarmEvent::AgentToolCall {
-        subtask_id: "private-id".into(), tool_name: "secret-tool-name".into(),
-    });
-    progress::record(&ticket.progress(), SwarmEvent::AgentOutput {
-        subtask_id: "private-id".into(), output: "private-reasoning-and-evidence".into(),
-    });
+    progress::record(
+        &ticket.progress(),
+        SwarmEvent::AgentToolCall {
+            subtask_id: "private-id".into(),
+            tool_name: "secret-tool-name".into(),
+        },
+    );
+    progress::record(
+        &ticket.progress(),
+        SwarmEvent::AgentOutput {
+            subtask_id: "private-id".into(),
+            output: "private-reasoning-and-evidence".into(),
+        },
+    );
     let snapshot = store.latest().unwrap().progress;
     assert_eq!(snapshot.tool, Some(ToolKind::Other));
     assert_eq!(snapshot.counts.tools_started, 1);
@@ -28,8 +36,15 @@ async fn closed_event_stream_does_not_spin_or_change_the_result() {
     let ticket = store.start();
     let (sender, receiver) = tokio::sync::mpsc::channel(1);
     drop(sender);
-    let work = async { tokio::time::sleep(Duration::from_millis(1)).await; 42 };
-    let result = tokio::time::timeout(Duration::from_secs(1),
-        progress_bridge::run(ticket.progress(), receiver, work)).await.unwrap();
+    let work = async {
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        42
+    };
+    let result = tokio::time::timeout(
+        Duration::from_secs(1),
+        progress_bridge::run(ticket.progress(), receiver, work),
+    )
+    .await
+    .unwrap();
     assert_eq!(result, 42);
 }

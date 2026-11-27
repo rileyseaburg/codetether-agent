@@ -29,22 +29,40 @@ impl ReviewOwner {
     /// Returns invalid configuration, canonicalization or runtime startup errors.
     /// # Examples
     /// Supply the same canonical workspace and policy enforced by the runner.
-    pub fn new(runner: Arc<dyn Runner>, limits: Limits, workspace: PathBuf,
-        policy: String) -> Result<Self> {
-        ensure!(!policy.trim().is_empty() && policy.len() <= 1024, "invalid review policy");
+    pub fn new(
+        runner: Arc<dyn Runner>,
+        limits: Limits,
+        workspace: PathBuf,
+        policy: String,
+    ) -> Result<Self> {
+        ensure!(
+            !policy.trim().is_empty() && policy.len() <= 1024,
+            "invalid review policy"
+        );
         let workspace = workspace.canonicalize()?;
         ensure!(workspace.is_dir(), "review workspace must be a directory");
-        let runtime = Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
+        let runtime = Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()?;
         let coordinator = {
             let _scope = runtime.enter();
             Coordinator::new(runner, limits)
         };
-        Ok(Self { runtime: Some(runtime), coordinator, workspace, policy,
-            admission: tokio::sync::Mutex::new(()), controls: None })
+        Ok(Self {
+            runtime: Some(runtime),
+            coordinator,
+            workspace,
+            policy,
+            admission: tokio::sync::Mutex::new(()),
+            controls: None,
+        })
     }
 }
 impl Drop for ReviewOwner {
     fn drop(&mut self) {
-        if let Some(runtime) = self.runtime.take() { runtime.shutdown_background(); }
+        if let Some(runtime) = self.runtime.take() {
+            runtime.shutdown_background();
+        }
     }
 }

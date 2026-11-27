@@ -7,10 +7,10 @@ mod prompts;
 mod receipt_review;
 pub use receipt_review::review_receipts;
 mod host;
-mod request;
-mod progress_watch;
 #[cfg(test)]
 mod progress_tests;
+mod progress_watch;
+mod request;
 use crate::{ReviewExecution, VerificationRequest};
 pub use host::Host;
 pub use request::Run;
@@ -38,8 +38,10 @@ pub async fn review<H: Host>(
     let mut ticket = codetether_verifier_state::observation::shared_observations().start();
     let progress = ticket.progress();
     let report = progress_watch::run(
-        progress, execute::run::<H>(worker_model, workspace, request, &mut ticket, None),
-    ).await;
+        progress,
+        execute::run::<H>(worker_model, workspace, request, &mut ticket, None),
+    )
+    .await;
     ticket.finish(&report);
     ReviewExecution {
         report,

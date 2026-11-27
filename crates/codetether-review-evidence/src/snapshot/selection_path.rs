@@ -13,11 +13,25 @@ pub(super) fn normalize(root: &Path, path: &Path) -> Result<PathBuf> {
             .to_str()
             .ok_or(Error::InvalidInput)?
             .to_ascii_lowercase();
-        if matches!(name.as_str(), ".git" | ".ssh" | ".aws" | ".azure"
-            | ".gnupg" | ".npmrc" | ".pypirc" | "credentials" | "credentials.json"
-            | "secrets" | ".secrets" | "id_rsa" | "id_ed25519")
-            || name.starts_with(".codetether") || name == ".env"
-            || name.starts_with(".env.") || name.ends_with(".pem")
+        if matches!(
+            name.as_str(),
+            ".git"
+                | ".ssh"
+                | ".aws"
+                | ".azure"
+                | ".gnupg"
+                | ".npmrc"
+                | ".pypirc"
+                | "credentials"
+                | "credentials.json"
+                | "secrets"
+                | ".secrets"
+                | "id_rsa"
+                | "id_ed25519"
+        ) || name.starts_with(".codetether")
+            || name == ".env"
+            || name.starts_with(".env.")
+            || name.ends_with(".pem")
             || name.ends_with(".key")
         {
             return Err(Error::InvalidInput);

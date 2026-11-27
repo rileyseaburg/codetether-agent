@@ -1,6 +1,9 @@
 //! Explicit native receipt-aware comparisons; ordinary verification stays default.
 use codetether_goal_core::Task;
-use codetether_goal_verification::{VerifierAgent, incremental::{PreparedReview, ShadowReview}};
+use codetether_goal_verification::{
+    VerifierAgent,
+    incremental::{PreparedReview, ShadowReview},
+};
 use std::path::Path;
 
 /// Run both policies through the native application runtime without enabling reuse.

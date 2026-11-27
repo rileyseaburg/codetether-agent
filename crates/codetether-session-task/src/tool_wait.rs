@@ -2,8 +2,7 @@
 use crate::{Host, SessionTaskTool};
 use std::time::Duration;
 
-pub(crate) const DESCRIPTION: &str =
-    "Manage work items, not the session goal. Done requires evidence in note and \
+pub(crate) const DESCRIPTION: &str = "Manage work items, not the session goal. Done requires evidence in note and \
      an independent durable review. This compatibility tool waits for that same \
      review and reports success only for current verified task completion. A \
      wait timeout is NOT completion and does not cancel the review. Keep the \
@@ -29,8 +28,10 @@ impl<H: Host> SessionTaskTool<H> {
     /// // Invoke inside the existing owner and with_review_submission scopes.
     /// ```
     pub fn review_wait(wait: Duration) -> anyhow::Result<Self> {
-        anyhow::ensure!(!wait.is_zero() && wait <= Duration::from_secs(600),
-            "REVIEW_WAIT_LIMIT_INVALID");
+        anyhow::ensure!(
+            !wait.is_zero() && wait <= Duration::from_secs(600),
+            "REVIEW_WAIT_LIMIT_INVALID"
+        );
         let mut tool = Self::review_v2();
         tool.review_wait = Some(wait);
         Ok(tool)

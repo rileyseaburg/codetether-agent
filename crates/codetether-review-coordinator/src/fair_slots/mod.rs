@@ -1,5 +1,8 @@
 //! Bounded round-robin session scheduling with cancellation-safe slot ownership.
-use std::{collections::VecDeque, sync::{Arc, Mutex}};
+use std::{
+    collections::VecDeque,
+    sync::{Arc, Mutex},
+};
 use tokio::sync::Notify;
 mod acquire;
 mod guard;
@@ -23,7 +26,11 @@ struct Session {
 impl FairSlots {
     pub(crate) fn new(capacity: usize) -> Self {
         Self(Arc::new(Inner {
-            state: Mutex::new(State { available: capacity, next: 1, sessions: VecDeque::new() }),
+            state: Mutex::new(State {
+                available: capacity,
+                next: 1,
+                sessions: VecDeque::new(),
+            }),
             changed: Notify::new(),
         }))
     }

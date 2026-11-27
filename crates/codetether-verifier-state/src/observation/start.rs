@@ -1,7 +1,7 @@
 //! Admission of one latest execution; identity and progress start together.
 use super::{Observation, ObservationStore, RunState, Ticket};
-use std::sync::Arc;
 use chrono::Utc;
+use std::sync::Arc;
 impl ObservationStore {
     /// Start a new latest attempt and return its identity-preserving ticket.
     pub fn start(self: &Arc<Self>) -> Ticket {
@@ -19,10 +19,12 @@ impl ObservationStore {
         };
         *latest = Some(record.clone());
         Ticket {
-            progress: super::ProgressReporter::new(Arc::clone(self), record.verification_id.clone()),
+            progress: super::ProgressReporter::new(
+                Arc::clone(self),
+                record.verification_id.clone(),
+            ),
             store: Arc::clone(self),
             record,
         }
     }
-
 }

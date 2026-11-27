@@ -21,23 +21,40 @@ impl TaskLog {
     /// Use the same request identifier after a timeout; never create a second
     /// review merely because an acknowledgment was lost.
     pub async fn remote_review(&self, operation: Operation) -> Result<ReviewResult> {
-        ensure!(matches!(&operation, Operation::ReviewSubmit { .. }
-            | Operation::ReviewStatus { .. } | Operation::ReviewCancel { .. }),
-            "REVIEW_OPERATION_REQUIRED");
+        ensure!(
+            matches!(
+                &operation,
+                Operation::ReviewSubmit { .. }
+                    | Operation::ReviewStatus { .. }
+                    | Operation::ReviewCancel { .. }
+            ),
+            "REVIEW_OPERATION_REQUIRED"
+        );
         let log = self.clone();
         tokio::task::spawn_blocking(move || {
-            let capability = log.request(Operation::Capabilities {
-                protocol: ReviewProtocol::V2,
-            })?.review.context("REVIEW_PROTOCOL_UNAVAILABLE: missing capability")?;
-            ensure!(capability.protocol == ReviewProtocol::V2 && capability.supported,
-                "REVIEW_PROTOCOL_UNAVAILABLE: service has not enabled task-review-v2");
+            let capability = log
+                .request(Operation::Capabilities {
+                    protocol: ReviewProtocol::V2,
+                })?
+                .review
+                .context("REVIEW_PROTOCOL_UNAVAILABLE: missing capability")?;
+            ensure!(
+                capability.protocol == ReviewProtocol::V2 && capability.supported,
+                "REVIEW_PROTOCOL_UNAVAILABLE: service has not enabled task-review-v2"
+            );
             if matches!(&operation, Operation::ReviewSubmit { .. }) {
                 log.read_remote()?;
             }
-            let result = log.request(operation)?.review_result
+            let result = log
+                .request(operation)?
+                .review_result
                 .context("REVIEW_RESULT_MISSING")?;
-            ensure!(result.protocol == ReviewProtocol::V2, "REVIEW_PROTOCOL_MISMATCH");
+            ensure!(
+                result.protocol == ReviewProtocol::V2,
+                "REVIEW_PROTOCOL_MISMATCH"
+            );
             Ok(result)
-        }).await?
+        })
+        .await?
     }
 }

@@ -16,7 +16,10 @@ impl Binding {
     pub(crate) fn new(authority: ReviewAuthority) -> Result<Self> {
         let control = ControlHandle::current().context("REVIEW_CONTROL_REQUIRED")?;
         ensure!(!control.is_cancelled(), "REVIEW_PARENT_CANCELLED");
-        let session = control.session_id().context("REVIEW_SESSION_REQUIRED")?.to_owned();
+        let session = control
+            .session_id()
+            .context("REVIEW_SESSION_REQUIRED")?
+            .to_owned();
         let path = codetether_native_goals::task_log_path(&session)?;
         let log = TaskLog::at(path.clone());
         match &authority {
@@ -35,7 +38,12 @@ impl Binding {
                 ensure!(log.is_remote(), "REVIEW_REMOTE_AUTHORITY_REQUIRED");
             }
         }
-        Ok(Self { authority, control, session, path })
+        Ok(Self {
+            authority,
+            control,
+            session,
+            path,
+        })
     }
 
     pub(crate) fn authority(&self) -> ReviewAuthority {

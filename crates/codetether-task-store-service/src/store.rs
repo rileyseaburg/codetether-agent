@@ -15,7 +15,10 @@ pub struct Store {
 impl Store {
     /// Select the private, service-owned storage directory.
     pub fn new(root: PathBuf) -> Self {
-        Self { root, reviews: None }
+        Self {
+            root,
+            reviews: None,
+        }
     }
     /// Attach an administrator-created, process-lifetime review owner once.
     ///

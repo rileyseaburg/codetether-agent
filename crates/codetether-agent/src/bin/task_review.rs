@@ -3,10 +3,10 @@ use anyhow::Result;
 use codetether_agent::tool::goal::verify::{LlmVerifier, Verdict};
 use codetether_goal_core::Task;
 use std::io::Write;
-#[path = "task_review/progress.rs"]
-mod progress;
 #[path = "task_review/parent.rs"]
 mod parent;
+#[path = "task_review/progress.rs"]
+mod progress;
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -23,10 +23,15 @@ async fn main() -> Result<()> {
         worker_model: None,
         workspace: std::env::current_dir()?,
     };
-    let (verdict, identity, report) =
-        parent::run(channel, progress::run(codetether_goal_verification::review_task(
-            &verifier, &request.task, &request.evidence,
-        ))).await?;
+    let (verdict, identity, report) = parent::run(
+        channel,
+        progress::run(codetether_goal_verification::review_task(
+            &verifier,
+            &request.task,
+            &request.evidence,
+        )),
+    )
+    .await?;
     let response = serde_json::json!({
         "version": 2,
         "identity": identity,

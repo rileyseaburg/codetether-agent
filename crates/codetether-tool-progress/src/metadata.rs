@@ -23,7 +23,10 @@ impl MetadataSink {
     /// # Returns
     /// A handle which the scope invalidates on return or cancellation.
     pub fn new(send: impl Fn(Value) + Send + Sync + 'static) -> Self {
-        Self(Arc::new(Route { active: RwLock::new(true), send: Box::new(send) }))
+        Self(Arc::new(Route {
+            active: RwLock::new(true),
+            send: Box::new(send),
+        }))
     }
     /// Deliver metadata while the owning scope remains active.
     /// # Arguments
@@ -40,6 +43,8 @@ impl MetadataSink {
         }
     }
     pub(crate) fn close(&self) {
-        if let Ok(mut active) = self.0.active.write() { *active = false; }
+        if let Ok(mut active) = self.0.active.write() {
+            *active = false;
+        }
     }
 }

@@ -20,7 +20,11 @@ pub struct ReceiptBundle {
 }
 impl ReceiptBundle {
     pub(crate) fn new(receipt: Receipt, observation: Digest) -> Self {
-        Self { version: Version::V1, receipt, observation }
+        Self {
+            version: Version::V1,
+            receipt,
+            observation,
+        }
     }
     /// Open an immutable bundle, without trusting its signature or applicability.
     /// # Errors
@@ -29,7 +33,9 @@ impl ReceiptBundle {
         Ok(serde_json::from_slice(&store.read_bounded(id, 1_048_576)?)?)
     }
     /// Inspect untrusted claims; use `validate` before relying on them.
-    pub fn receipt(&self) -> &Receipt { &self.receipt }
+    pub fn receipt(&self) -> &Receipt {
+        &self.receipt
+    }
     /// Read the bounded, content-addressed observation without granting trust.
     /// # Arguments
     /// `store` must be the owner's authorized artifact store.
@@ -40,6 +46,8 @@ impl ReceiptBundle {
     /// # Examples
     /// Use `bundle.read_observation(&store)?` only after checking `bundle.validate`.
     pub fn read_observation(&self, store: &ArtifactStore) -> Result<ExecutionObservation> {
-        Ok(serde_json::from_slice(&store.read_bounded(self.observation, 262_144)?)?)
+        Ok(serde_json::from_slice(
+            &store.read_bounded(self.observation, 262_144)?,
+        )?)
     }
 }

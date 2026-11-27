@@ -1,7 +1,10 @@
 //! Claim a queued review and capture its saved task in one short transaction.
 use crate::storage;
 use anyhow::{Result, ensure};
-use codetether_goal_core::{Task, TaskLog, review::{ReviewRecord, ReviewStatus as S}};
+use codetether_goal_core::{
+    Task, TaskLog,
+    review::{ReviewRecord, ReviewStatus as S},
+};
 
 pub(crate) async fn claim(log: &TaskLog, queued: &ReviewRecord) -> Result<(ReviewRecord, Task)> {
     let id = queued.id.clone();
@@ -25,8 +28,11 @@ pub(crate) async fn claim(log: &TaskLog, queued: &ReviewRecord) -> Result<(Revie
             None,
             storage::now(),
         )?;
-        let task = state.tasks.get(&next.request.task_id)
-            .ok_or_else(|| anyhow::anyhow!("TASK_NOT_FOUND"))?.clone();
+        let task = state
+            .tasks
+            .get(&next.request.task_id)
+            .ok_or_else(|| anyhow::anyhow!("TASK_NOT_FOUND"))?
+            .clone();
         Ok(((next.clone(), task), Some(next)))
     })
     .await

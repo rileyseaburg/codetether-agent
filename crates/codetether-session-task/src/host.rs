@@ -36,7 +36,9 @@ pub trait Host: Send + Sync {
         log: &codetether_goal_core::TaskLog,
         session_id: Option<&str>,
     ) -> Result<Option<crate::ReviewAuthority>> {
-        Ok(Self::review_context(log, session_id).await?.map(crate::ReviewAuthority::Native))
+        Ok(Self::review_context(log, session_id)
+            .await?
+            .map(crate::ReviewAuthority::Native))
     }
 
     /// Independently review a saved task against the worker’s evidence.

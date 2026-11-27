@@ -12,13 +12,16 @@ pub(crate) fn bind(review_v2: bool, session: &str, params: &mut Params) -> Resul
         return Ok(());
     }
     ensure!(
-        params.review_protocol.as_deref().is_none_or(|p| p == "task-review-v2"),
+        params
+            .review_protocol
+            .as_deref()
+            .is_none_or(|p| p == "task-review-v2"),
         "REVIEW_PROTOCOL_UNSUPPORTED"
     );
     params.review_protocol = Some("task-review-v2".into());
     if params.action == "task_status" && params.status.as_deref() == Some("done") {
-        let submission = crate::submission_scope::current()
-            .context("REVIEW_SUBMISSION_CONTEXT_REQUIRED")?;
+        let submission =
+            crate::submission_scope::current().context("REVIEW_SUBMISSION_CONTEXT_REQUIRED")?;
         ensure!(
             submission.session_id == session
                 && params.id.as_deref() == Some(submission.task_id.as_str()),

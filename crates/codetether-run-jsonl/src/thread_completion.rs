@@ -13,11 +13,7 @@ struct Completion<'a, 'event> {
     task_review: &'a Value,
 }
 
-pub(super) fn write<W: Write>(
-    writer: W,
-    event: &RunEvent<'_>,
-    source: &ThreadEvent,
-) -> Result<()> {
+pub(super) fn write<W: Write>(writer: W, event: &RunEvent<'_>, source: &ThreadEvent) -> Result<()> {
     if source.kind == "tool.completed"
         && let Some(task_review) = source.payload.get("task_review")
     {

@@ -54,8 +54,11 @@ pub async fn execute<S: Send + 'static>(
     let _guard =
         progress.map(|(tx, id)| codetether_tool_reporting::register_progress(id, tool_name, tx));
     let exec_input = progress_input(exec_input, progress.map(|(_, id)| id));
-    let route = progress.map(|(tx, id)| codetether_tool_reporting::metadata_route(id, tool_name, tx));
+    let route =
+        progress.map(|(tx, id)| codetether_tool_reporting::metadata_route(id, tool_name, tx));
     codetether_tool_progress::with_metadata(
-        route, crate::run::run(tool, exec_input, tool_name, session_id, exec_start),
-    ).await
+        route,
+        crate::run::run(tool, exec_input, tool_name, session_id, exec_start),
+    )
+    .await
 }

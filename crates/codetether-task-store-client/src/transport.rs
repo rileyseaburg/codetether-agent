@@ -25,8 +25,10 @@ pub fn exchange(socket: &Path, request: &Request) -> Result<Response> {
     let mut stream = UnixStream::connect(socket).context("protected task store unavailable")?;
     let wait_seconds = match &request.action {
         crate::Operation::Read | crate::Operation::Append { .. } => 150,
-        crate::Operation::Capabilities { .. } | crate::Operation::ReviewSubmit { .. }
-        | crate::Operation::ReviewStatus { .. } | crate::Operation::ReviewCancel { .. } => 5,
+        crate::Operation::Capabilities { .. }
+        | crate::Operation::ReviewSubmit { .. }
+        | crate::Operation::ReviewStatus { .. }
+        | crate::Operation::ReviewCancel { .. } => 5,
     };
     stream.set_read_timeout(Some(std::time::Duration::from_secs(wait_seconds)))?;
     stream.set_write_timeout(Some(std::time::Duration::from_secs(5)))?;
@@ -42,7 +44,7 @@ pub fn exchange(socket: &Path, request: &Request) -> Result<Response> {
     let mut reply = Vec::new();
     stream.take(16_777_217).read_to_end(&mut reply).context(
         "task-store response unavailable; a sent mutation may have been accepted; \
-         retry review submissions only with the original request_id"
+         retry review submissions only with the original request_id",
     )?;
     ensure!(reply.len() <= 16_777_216, "task-store response too large");
     let response: Response = serde_json::from_slice(&reply)?;

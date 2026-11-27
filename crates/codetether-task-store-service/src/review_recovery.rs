@@ -19,10 +19,15 @@ impl Store {
     /// Call `store.recover_reviews(authorized_uid)?` during service startup on
     /// its blocking thread, before accepting requests.
     pub fn recover_reviews(&self, uid: u32) -> Result<usize> {
-        ensure!(tokio::runtime::Handle::try_current().is_err(),
-            "review recovery requires a blocking service thread");
+        ensure!(
+            tokio::runtime::Handle::try_current().is_err(),
+            "review recovery requires a blocking service thread"
+        );
         let owner = self.reviews.as_ref().context("TASK_REVIEW_UNSUPPORTED")?;
-        let runtime = owner.runtime.as_ref().context("review owner is shutting down")?;
+        let runtime = owner
+            .runtime
+            .as_ref()
+            .context("review owner is shutting down")?;
         let location = self.path(uid, "/")?;
         let directory = location.parent().context("missing review namespace")?;
         match directory.symlink_metadata() {
@@ -38,14 +43,20 @@ impl Store {
                 continue;
             }
             ensure!(entry.file_type()?.is_file(), "invalid review journal entry");
-            let name = path.file_stem().and_then(OsStr::to_str)
+            let name = path
+                .file_stem()
+                .and_then(OsStr::to_str)
                 .context("invalid review journal name")?;
-            ensure!(name.len() == 64 && name.bytes().all(|byte|
-                byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)),
-                "invalid review journal name");
+            ensure!(
+                name.len() == 64
+                    && name
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)),
+                "invalid review journal name"
+            );
             let namespace = format!("uid-{uid}-journal-{name}");
-            count += runtime.block_on(owner.recover_bound(
-                uid, &namespace, &TaskLog::local(path)))?;
+            count +=
+                runtime.block_on(owner.recover_bound(uid, &namespace, &TaskLog::local(path)))?;
         }
         Ok(count)
     }

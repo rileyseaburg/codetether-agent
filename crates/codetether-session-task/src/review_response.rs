@@ -10,7 +10,9 @@ pub(crate) async fn result(
     owner: &codetether_review_coordinator::Coordinator,
 ) -> anyhow::Result<ToolResult> {
     let state = TaskState::from_log(&log.read_all().await?);
-    let current = state.reviews.get(&record.id)
+    let current = state
+        .reviews
+        .get(&record.id)
         .ok_or_else(|| anyhow::anyhow!("REVIEW_NOT_FOUND"))?;
     let mut result = project(&state, current)?;
     if let Some((progress, timings)) = owner.observe(current) {

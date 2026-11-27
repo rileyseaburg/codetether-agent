@@ -21,7 +21,11 @@ impl Coordinator {
     /// assert!(!record.id.is_empty());
     /// # Ok(()) }
     /// ```
-    pub(crate) async fn admit_request(&self, log: &TaskLog, request: ReviewRequest) -> Result<ReviewRecord> {
+    pub(crate) async fn admit_request(
+        &self,
+        log: &TaskLog,
+        request: ReviewRequest,
+    ) -> Result<ReviewRecord> {
         ensure!(
             serde_json::to_vec(&request)?.len() <= 65536,
             "REVIEW_REQUEST_TOO_LARGE"

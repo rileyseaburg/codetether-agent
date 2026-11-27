@@ -26,13 +26,24 @@ impl CommandReviewer {
         self.verify_bound(task, evidence, None, None).await
     }
 
-    pub(super) async fn verify_snapshot(&self, task: &Task, evidence: &str,
-        snapshot: &std::path::Path, execution: &str) -> Result<Outcome> {
-        self.verify_bound(task, evidence, Some(snapshot), Some(execution)).await
+    pub(super) async fn verify_snapshot(
+        &self,
+        task: &Task,
+        evidence: &str,
+        snapshot: &std::path::Path,
+        execution: &str,
+    ) -> Result<Outcome> {
+        self.verify_bound(task, evidence, Some(snapshot), Some(execution))
+            .await
     }
 
-    async fn verify_bound(&self, task: &Task, evidence: &str,
-        snapshot: Option<&std::path::Path>, execution: Option<&str>) -> Result<Outcome> {
+    async fn verify_bound(
+        &self,
+        task: &Task,
+        evidence: &str,
+        snapshot: Option<&std::path::Path>,
+        execution: Option<&str>,
+    ) -> Result<Outcome> {
         let input = serde_json::to_vec(&serde_json::json!({
             "task": task, "evidence": evidence,
         }))?;
@@ -40,7 +51,9 @@ impl CommandReviewer {
         let output = tokio::time::timeout(
             std::time::Duration::from_secs(120),
             crate::review_async_process::run(self, &input, snapshot, execution),
-        ).await.context("TASK_VERIFIER_UNAVAILABLE: deadline; outcome_unknown")??;
+        )
+        .await
+        .context("TASK_VERIFIER_UNAVAILABLE: deadline; outcome_unknown")??;
         crate::review_reply::parse(output)
     }
 }

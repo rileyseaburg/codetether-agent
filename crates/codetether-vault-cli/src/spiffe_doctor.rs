@@ -53,12 +53,15 @@ pub(crate) async fn run(args: &SpiffeDoctorArgs) -> Result<()> {
 
 async fn collect(args: &SpiffeDoctorArgs) -> Result<DoctorReport> {
     let profile = login::load().ok().flatten();
-    let saved = profile.as_ref().and_then(|p| p.spiffe.as_ref()).or_else(|| {
-        profile.as_ref().and_then(|p| match p.identity.as_ref() {
-            Some(login::IdentityAuth::Spiffe { settings }) => Some(settings),
-            _ => None,
-        })
-    });
+    let saved = profile
+        .as_ref()
+        .and_then(|p| p.spiffe.as_ref())
+        .or_else(|| {
+            profile.as_ref().and_then(|p| match p.identity.as_ref() {
+                Some(login::IdentityAuth::Spiffe { settings }) => Some(settings),
+                _ => None,
+            })
+        });
     let state_dir = args.state_dir.clone().or_else(default_state_dir);
     let (socket_path, socket_origin) = resolve_diagnostic_socket(args, saved, state_dir.as_ref());
     let socket_state = socket_path.as_deref().map(probe_socket_path);
@@ -141,7 +144,12 @@ fn resolve_diagnostic_socket(
     saved: Option<&login::SavedSpiffe>,
     state_dir: Option<&PathBuf>,
 ) -> (Option<PathBuf>, String) {
-    if let Some(raw) = args.status.socket.as_deref().map(str::trim).filter(|s| !s.is_empty())
+    if let Some(raw) = args
+        .status
+        .socket
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
         && let Ok(path) = spiffe::parse_socket_endpoint(raw)
     {
         return (Some(path), "cli_or_env".into());
@@ -214,27 +222,45 @@ fn build_recommendations(
 
 fn print_human(r: &DoctorReport) {
     println!("CodeTether SPIFFE / SPIRE Diagnostics");
-    println!("  Socket:         {} ({})", r.socket_path.as_deref().unwrap_or("<none>"), r.socket_origin);
+    println!(
+        "  Socket:         {} ({})",
+        r.socket_path.as_deref().unwrap_or("<none>"),
+        r.socket_origin
+    );
     if let Some(state) = &r.socket_state {
         println!("  Socket state:   {}", state.summary());
     }
-    println!("  State dir:      {} (agent.conf={}, bundle.pem={})",
+    println!(
+        "  State dir:      {} (agent.conf={}, bundle.pem={})",
         r.state_dir.as_deref().unwrap_or("<none>"),
         r.agent_conf_present,
         r.bundle_pem_present
     );
-    println!("  spire-agent:    {}", r.spire_agent_bin.as_deref().unwrap_or("NOT FOUND"));
-    println!("  kubectl:        {} (context={})",
+    println!(
+        "  spire-agent:    {}",
+        r.spire_agent_bin.as_deref().unwrap_or("NOT FOUND")
+    );
+    println!(
+        "  kubectl:        {} (context={})",
         r.kubectl_bin.as_deref().unwrap_or("NOT FOUND"),
         r.kube_context.as_deref().unwrap_or("<none>")
     );
-    println!("  Port-forward:   127.0.0.1:{} ({})",
+    println!(
+        "  Port-forward:   127.0.0.1:{} ({})",
         r.forward_port,
-        if r.forward_port_listening { "listening" } else { "not listening" }
+        if r.forward_port_listening {
+            "listening"
+        } else {
+            "not listening"
+        }
     );
-    println!("  systemd --user: available={}, units_installed={}", r.systemd_user_available, r.systemd_units_installed);
+    println!(
+        "  systemd --user: available={}, units_installed={}",
+        r.systemd_user_available, r.systemd_units_installed
+    );
     if let Some(id) = &r.live_spiffe_id {
-        println!("  Live identity:  {} (trust_domain={}, bundle_synced={})",
+        println!(
+            "  Live identity:  {} (trust_domain={}, bundle_synced={})",
             id,
             r.live_trust_domain.as_deref().unwrap_or(""),
             r.bundle_synced.unwrap_or(false)
@@ -244,7 +270,8 @@ fn print_human(r: &DoctorReport) {
         println!("  Inspect error:  {err}");
     }
     if let Some(role) = &r.saved_spiffe_role {
-        println!("  Saved profile:  role={role}, trust_domain={}, spiffe_id={}",
+        println!(
+            "  Saved profile:  role={role}, trust_domain={}, spiffe_id={}",
             r.saved_spiffe_trust_domain.as_deref().unwrap_or(""),
             r.saved_spiffe_id.as_deref().unwrap_or("")
         );

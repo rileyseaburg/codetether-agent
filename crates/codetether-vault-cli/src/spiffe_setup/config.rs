@@ -45,9 +45,18 @@ impl SetupPlan {
 
     /// Validate that paths and identifiers are safe for HCL and systemd unit generation.
     pub(crate) fn validate(&self) -> Result<()> {
-        ensure!(self.state_dir.is_absolute(), "State directory must be an absolute path");
-        ensure!(self.agent_bin.is_absolute(), "spire-agent path must be an absolute path");
-        ensure!(self.kubectl_bin.is_absolute(), "kubectl path must be an absolute path");
+        ensure!(
+            self.state_dir.is_absolute(),
+            "State directory must be an absolute path"
+        );
+        ensure!(
+            self.agent_bin.is_absolute(),
+            "spire-agent path must be an absolute path"
+        );
+        ensure!(
+            self.kubectl_bin.is_absolute(),
+            "kubectl path must be an absolute path"
+        );
         ensure!(self.forward_port > 0, "Forward port must be non-zero");
         for (label, value) in [
             ("state_dir", self.state_dir.to_string_lossy().as_ref()),
@@ -63,7 +72,9 @@ impl SetupPlan {
         ] {
             ensure!(!value.trim().is_empty(), "{label} must not be empty");
             ensure!(
-                !value.chars().any(|c| c.is_control() || c == '"' || c == '\\'),
+                !value
+                    .chars()
+                    .any(|c| c.is_control() || c == '"' || c == '\\'),
                 "{label} contains unsupported characters"
             );
         }
@@ -183,8 +194,8 @@ pub(crate) fn parse_join_token(json: &str) -> Result<String> {
     struct TokenGen {
         value: Option<String>,
     }
-    let parsed: TokenGen =
-        serde_json::from_str(json).map_err(|_| anyhow::anyhow!("Invalid JSON from spire-server token generate"))?;
+    let parsed: TokenGen = serde_json::from_str(json)
+        .map_err(|_| anyhow::anyhow!("Invalid JSON from spire-server token generate"))?;
     let token = parsed
         .value
         .map(|v| v.trim().to_owned())
@@ -240,7 +251,11 @@ pub(crate) fn current_uid() -> Result<u32> {
         .arg("-u")
         .output()
         .context("Failed to execute `id -u` to determine Unix UID for SPIRE workload selector")?;
-    ensure!(out.status.success(), "`id -u` exited with status {}", out.status);
+    ensure!(
+        out.status.success(),
+        "`id -u` exited with status {}",
+        out.status
+    );
     String::from_utf8_lossy(&out.stdout)
         .trim()
         .parse::<u32>()

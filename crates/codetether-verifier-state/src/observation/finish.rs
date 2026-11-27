@@ -1,12 +1,14 @@
 //! Terminal reviewer outcome; never a durable task-completion transition.
-use super::{Ticket, RunState};
+use super::{RunState, Ticket};
 use crate::Verdict;
 impl Ticket {
     /// Record a verdict or execution error and completion timestamp.
     pub fn finish(&mut self, report: &anyhow::Result<String>) {
         let verdict = match report.as_deref() {
             Ok(report) => Verdict::parse(report),
-            Err(error) => Verdict::Unavailable { findings: error.to_string() },
+            Err(error) => Verdict::Unavailable {
+                findings: error.to_string(),
+            },
         };
         self.finish_verdict(&verdict);
     }
@@ -23,7 +25,9 @@ impl Ticket {
         self.progress.stage(match self.record.state {
             RunState::Pass => super::ReviewStage::Passed,
             RunState::Fail => super::ReviewStage::Failed,
-            RunState::Resolving | RunState::Running | RunState::Unavailable => super::ReviewStage::Unavailable,
+            RunState::Resolving | RunState::Running | RunState::Unavailable => {
+                super::ReviewStage::Unavailable
+            }
         });
         self.record.finished_at = Some(chrono::Utc::now());
         self.store.publish(&self.record);

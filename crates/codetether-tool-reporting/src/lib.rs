@@ -8,10 +8,10 @@ mod digest;
 mod events;
 mod metadata;
 mod metadata_route;
-pub use metadata_route::metadata_route;
 pub use detail::{tool_failure_detail, tool_success_detail};
 pub use events::{complete, start};
 pub use metadata::send as send_metadata;
+pub use metadata_route::metadata_route;
 #[cfg(test)]
 mod tests;
 

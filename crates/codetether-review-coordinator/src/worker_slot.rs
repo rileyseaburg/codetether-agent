@@ -5,7 +5,10 @@ use tokio::sync::OwnedSemaphorePermit;
 
 impl Coordinator {
     pub(crate) async fn run_in_slot(
-        &self, log: &TaskLog, record: &ReviewRecord, queued: OwnedSemaphorePermit,
+        &self,
+        log: &TaskLog,
+        record: &ReviewRecord,
+        queued: OwnedSemaphorePermit,
     ) -> anyhow::Result<()> {
         loop {
             control::ready(&record.request.session_id).await?;

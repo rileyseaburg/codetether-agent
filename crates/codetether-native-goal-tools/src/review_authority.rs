@@ -37,7 +37,12 @@ pub(crate) fn resolve(
     log: &codetether_goal_core::TaskLog,
     session_id: Option<&str>,
 ) -> anyhow::Result<Option<ReviewAuthority>> {
-    CURRENT.try_with(|binding| {
-        binding.as_ref().map(|binding| binding.resolve(log, session_id)).transpose()
-    }).unwrap_or(Ok(None))
+    CURRENT
+        .try_with(|binding| {
+            binding
+                .as_ref()
+                .map(|binding| binding.resolve(log, session_id))
+                .transpose()
+        })
+        .unwrap_or(Ok(None))
 }

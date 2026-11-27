@@ -28,8 +28,10 @@ pub fn acknowledge(sequence: u64, accepted: bool) -> [u8; ACK_BYTES] {
 /// Do not advance a helper step until `check_acknowledgment(&bytes, seq)?`.
 pub fn check_acknowledgment(bytes: &[u8; ACK_BYTES], expected: u64) -> Result<()> {
     ensure!(&bytes[..4] == b"CTA1", "REVIEW_CONTROL_VERSION_INVALID");
-    ensure!(u64::from_be_bytes(bytes[4..12].try_into()?) == expected,
-        "REVIEW_CONTROL_ACK_SEQUENCE");
+    ensure!(
+        u64::from_be_bytes(bytes[4..12].try_into()?) == expected,
+        "REVIEW_CONTROL_ACK_SEQUENCE"
+    );
     ensure!(bytes[12] <= 1, "REVIEW_CONTROL_ACK_INVALID");
     ensure!(bytes[12] == 1, "REVIEW_PARENT_REFUSED");
     Ok(())

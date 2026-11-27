@@ -21,7 +21,9 @@ impl<S> SessionEvent<S> {
     /// assert!(!SessionEvent::<()>::Thinking.is_durable());
     /// ```
     pub fn is_durable(&self) -> bool {
-        if self.is_verifier_progress() { return false; }
+        if self.is_verifier_progress() {
+            return false;
+        }
         matches!(
             self,
             Self::TokenUsage(_)

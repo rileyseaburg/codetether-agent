@@ -17,11 +17,16 @@ impl<S> SessionEvent<S> {
     /// assert!(event.is_verifier_progress());
     /// ```
     pub fn is_verifier_progress(&self) -> bool {
-        let Self::ToolCallMetadata { metadata, .. } = self else { return false; };
+        let Self::ToolCallMetadata { metadata, .. } = self else {
+            return false;
+        };
         metadata.as_object().is_some_and(|fields| {
-            fields.len() == 1 && fields.get("verifier_progress")
-                .and_then(|envelope| envelope.get("version"))
-                .and_then(serde_json::Value::as_u64) == Some(1)
+            fields.len() == 1
+                && fields
+                    .get("verifier_progress")
+                    .and_then(|envelope| envelope.get("version"))
+                    .and_then(serde_json::Value::as_u64)
+                    == Some(1)
         })
     }
 }

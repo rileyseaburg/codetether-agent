@@ -23,7 +23,8 @@ tokio::task_local! {
 /// // Unknown outcome: retain original_submission for retry, never mint a new ID.
 /// ```
 pub async fn with_review_submission<T>(
-    submission: Option<ReviewSubmission>, future: impl Future<Output = T>,
+    submission: Option<ReviewSubmission>,
+    future: impl Future<Output = T>,
 ) -> T {
     SUBMISSION.scope(submission, future).await
 }

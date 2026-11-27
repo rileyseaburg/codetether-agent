@@ -20,16 +20,27 @@ impl TaskState {
     pub fn check_usage(&self, charge: &UsageObservation) -> Result<bool> {
         self.usage.ensure_valid()?;
         charge.validate()?;
-        let goal = self.usage.goals.get(&charge.goal_id).context("USAGE_GOAL_NOT_FOUND")?;
-        if let Some(previous) = goal.executions.get(&charge.execution)
+        let goal = self
+            .usage
+            .goals
+            .get(&charge.goal_id)
+            .context("USAGE_GOAL_NOT_FOUND")?;
+        if let Some(previous) = goal
+            .executions
+            .get(&charge.execution)
             .and_then(|entries| entries.get(&charge.sequence))
         {
             ensure!(*previous == charge.tokens, "USAGE_IDEMPOTENCY_CONFLICT");
             return Ok(false);
         }
-        goal.total.checked_add(charge.tokens).context("USAGE_TOKEN_OVERFLOW")?;
+        goal.total
+            .checked_add(charge.tokens)
+            .context("USAGE_TOKEN_OVERFLOW")?;
         if let Some(current) = self.goal.as_ref().filter(|goal| goal.id == charge.goal_id) {
-            current.tokens_used.checked_add(charge.tokens).context("USAGE_TOKEN_OVERFLOW")?;
+            current
+                .tokens_used
+                .checked_add(charge.tokens)
+                .context("USAGE_TOKEN_OVERFLOW")?;
         }
         Ok(true)
     }

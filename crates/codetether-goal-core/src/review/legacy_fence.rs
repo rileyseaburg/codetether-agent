@@ -33,19 +33,32 @@ impl LegacyCompletionFence {
     /// active target reviews before another independent verifier is started.
     /// # Examples
     /// See the type-level transaction sequence.
-    pub fn capture(state: &TaskState, id: &str, status: &SessionTaskStatus) -> Result<Option<Self>> {
-        if *status != SessionTaskStatus::Done { return Ok(None); }
+    pub fn capture(
+        state: &TaskState,
+        id: &str,
+        status: &SessionTaskStatus,
+    ) -> Result<Option<Self>> {
+        if *status != SessionTaskStatus::Done {
+            return Ok(None);
+        }
         ensure!(state.review_errors.is_empty(), "REVIEW_INVALID_JOURNAL");
         ensure!(state.tasks.contains_key(id), "TASK_NOT_FOUND");
         let revision = task_revision(state, id);
         ensure!(revision < u64::MAX, "TASK_REVISION_EXHAUSTED");
-        let reviews: BTreeMap<_, _> = state.reviews.iter()
+        let reviews: BTreeMap<_, _> = state
+            .reviews
+            .iter()
             .filter(|(_, record)| record.request.task_id == id)
-            .map(|(key, record)| (key.clone(), record.clone())).collect();
+            .map(|(key, record)| (key.clone(), record.clone()))
+            .collect();
         if let Some(active) = reviews.values().find(|record| record.status.is_active()) {
             anyhow::bail!("REVIEW_ALREADY_ACTIVE: {}", active.id);
         }
-        Ok(Some(Self { task_id: id.into(), revision, reviews }))
+        Ok(Some(Self {
+            task_id: id.into(),
+            revision,
+            reviews,
+        }))
     }
 
     /// Recheck immediately before appending done while holding the journal lock.
@@ -59,8 +72,10 @@ impl LegacyCompletionFence {
     /// # Examples
     /// Use `fence.check(&latest)?` inside `TaskLog::transaction_blocking`.
     pub fn check(&self, state: &TaskState) -> Result<()> {
-        ensure!(Self::capture(state, &self.task_id, &SessionTaskStatus::Done)?.as_ref()
-            == Some(self), "TASK_CHANGED_DURING_REVIEW");
+        ensure!(
+            Self::capture(state, &self.task_id, &SessionTaskStatus::Done)?.as_ref() == Some(self),
+            "TASK_CHANGED_DURING_REVIEW"
+        );
         Ok(())
     }
 }

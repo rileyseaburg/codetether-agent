@@ -26,8 +26,15 @@ pub(super) struct State {
 impl ProgressReporter {
     pub(crate) fn new(store: Arc<ObservationStore>, id: String) -> Self {
         let now = Instant::now();
-        Self { store, id, route: codetether_tool_progress::current_metadata(), state: Arc::new(Mutex::new(State {
-            snapshot: ProgressSnapshot::default(), started: now, stage_started: now,
-        })) }
+        Self {
+            store,
+            id,
+            route: codetether_tool_progress::current_metadata(),
+            state: Arc::new(Mutex::new(State {
+                snapshot: ProgressSnapshot::default(),
+                started: now,
+                stage_started: now,
+            })),
+        }
     }
 }

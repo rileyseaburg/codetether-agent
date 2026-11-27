@@ -11,10 +11,17 @@ impl StoredReceipts {
         };
         let text = Digest::of(requirement.text.as_bytes());
         let context = &self.context;
-        let binding = Fingerprint::new(text, &context.manifest, &context.environment,
-            &context.toolchain, &context.policy)?;
-        let now = SystemTime::now().duration_since(UNIX_EPOCH)
-            .map_err(|_| anyhow!("REVIEW_RECEIPT_CLOCK_INVALID"))?.as_secs();
+        let binding = Fingerprint::new(
+            text,
+            &context.manifest,
+            &context.environment,
+            &context.toolchain,
+            &context.policy,
+        )?;
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|_| anyhow!("REVIEW_RECEIPT_CLOCK_INVALID"))?
+            .as_secs();
         let expected = ReuseRequest {
             requirement_id: &requirement.id,
             required_text_digest: text,
@@ -28,9 +35,14 @@ impl StoredReceipts {
         let bundle = ReceiptBundle::open(&self.store, reference.bundle)?;
         let decision = bundle.validate(&expected, &self.trust, &self.store, &self.policy);
         match decision {
-            ReuseDecision::Reusable { observed_level } if observed_level == requirement.proof_level => {
+            ReuseDecision::Reusable { observed_level }
+                if observed_level == requirement.proof_level =>
+            {
                 let observation = bundle.read_observation(&self.store)?;
-                Ok(Some(Candidate { bundle: reference.bundle.hex(), observation }))
+                Ok(Some(Candidate {
+                    bundle: reference.bundle.hex(),
+                    observation,
+                }))
             }
             ReuseDecision::Reusable { .. } | ReuseDecision::FreshRequired(_) => Ok(None),
         }

@@ -16,7 +16,11 @@ impl Snapshot {
     pub fn open(source: &Path, digest: Digest) -> Result<Self> {
         let root = source.canonicalize()?;
         let workspace = store::path(&root, &digest.hex());
-        let result = Self { root, workspace, digest };
+        let result = Self {
+            root,
+            workspace,
+            digest,
+        };
         result.verify()?;
         Ok(result)
     }
@@ -28,13 +32,17 @@ impl Snapshot {
     /// Refuses missing/corrupt files, links, extras, changed modes and moved roots.
     pub fn verify(&self) -> Result<()> {
         let id = self.digest.hex();
-        if self.root.canonicalize()? != self.root
-            || self.workspace != store::path(&self.root, &id)
-        { return Err(Error::Integrity); }
+        if self.root.canonicalize()? != self.root || self.workspace != store::path(&self.root, &id)
+        {
+            return Err(Error::Integrity);
+        }
         let store = store::open(&self.root, false)?;
         store::registered(&store, &id)?;
         let destination = filesystem::child(&store, Path::new(&id), false)?;
         let descriptor = verify_descriptor::read(&destination, &self.root, self.digest)?;
-        verify_tree::verify(&filesystem::child(&destination, Path::new("files"), false)?, &descriptor.files)
+        verify_tree::verify(
+            &filesystem::child(&destination, Path::new("files"), false)?,
+            &descriptor.files,
+        )
     }
 }

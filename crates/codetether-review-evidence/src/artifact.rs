@@ -37,7 +37,9 @@ impl ArtifactStore {
     }
     pub(crate) fn read_bounded(&self, id: Digest, limit: u64) -> Result<Vec<u8>> {
         let file = crate::artifact_open::open(&self.dir, &id.hex())?;
-        if file.metadata()?.len() > limit { return Err(Error::Integrity); }
+        if file.metadata()?.len() > limit {
+            return Err(Error::Integrity);
+        }
         let mut bytes = Vec::new();
         file.take(limit.saturating_add(1)).read_to_end(&mut bytes)?;
         if bytes.len() as u64 > limit || Digest::of(&bytes) != id {

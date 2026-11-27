@@ -22,15 +22,27 @@ impl CoverageExecution {
     pub fn verdict(&self) -> Verdict {
         let report = match &self.report {
             Ok(report) => report,
-            Err(error) => return Verdict::Unavailable { findings: error.to_string() },
+            Err(error) => {
+                return Verdict::Unavailable {
+                    findings: error.to_string(),
+                };
+            }
         };
         if report.decisions.is_empty()
-            || report.decisions.iter().any(|node| node.verdict == NodeVerdict::Unavailable) {
+            || report
+                .decisions
+                .iter()
+                .any(|node| node.verdict == NodeVerdict::Unavailable)
+        {
             return Verdict::Unavailable {
                 findings: "Receipt-aware coverage contains unverified obligations".into(),
             };
         }
-        if report.decisions.iter().any(|node| node.verdict == NodeVerdict::Fail) {
+        if report
+            .decisions
+            .iter()
+            .any(|node| node.verdict == NodeVerdict::Fail)
+        {
             return Verdict::Fail {
                 findings: "Receipt-aware coverage contains rejected obligations".into(),
             };
