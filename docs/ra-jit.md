@@ -31,10 +31,18 @@ codetether rust --cwd /path/to/workspace --package app --bin app run --arg=--hel
 codetether rust --cwd /path/to/workspace --package app check
 ```
 
-`extensions/codetether-rust` contains the first-party VS Code extension. Run it
-in an Extension Development Host with `code --extensionDevelopmentPath=<absolute
-path to extensions/codetether-rust>`, or package with `npx @vscode/vsce package`
-from that directory and install the VSIX. It requires a trusted workspace and
+The VS Code language extension now lives in the standalone Blaze repository,
+not in `codetether-agent`. On this machine its source is
+`/home/riley/blaze/extensions/codetether-rust`. CodeTether remains an optional
+agent/CLI layer above the language tooling. The former `vendor/blaze-editor`
+checkout is now `/home/riley/blaze`; the extension, its inspection scripts,
+Blaze workflow documents and artifacts moved with it. Historical build/delivery
+helpers and receipts retain their original paths; they are not current standalone
+entry points and must be ported before reuse.
+
+Run the extension in an Extension Development Host with
+`code --extensionDevelopmentPath=<absolute extension path>`, or package with
+`npx @vscode/vsce package` from its directory and install the VSIX. It requires a trusted workspace and
 uses VS Code process tasks (no shell), task output, cancellation, and its own
 `$codetether-rustc` matcher. Diagnostics appear under source **CodeTether Rust**
 in Problems, including for open files. A failed task opens Problems and reports
