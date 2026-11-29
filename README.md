@@ -156,6 +156,15 @@ Credential guides:
 - [Unix Vault setup](docs/install_unix_vault.md)
 - [Windows Vault setup](docs/install_windows_vault.md)
 - [Vault token renewal](docs/vault_token_renewal.md)
+- [SPIFFE Vault authentication and SPIRE sync](docs/vault_spiffe.md)
+
+## Workload identity (SPIFFE / SPIRE)
+
+For SPIRE-attested workloads, `codetether` supports exchanging short-lived SPIFFE
+JWT-SVIDs against Vault's `spiffe` auth mount (`VAULT_AUTH_METHOD=spiffe` or
+`codetether vault login spiffe --role <role>`) and inspecting or setting up local
+SPIRE access via `codetether vault spiffe` (`doctor` and `setup`). See
+[SPIFFE Vault Authentication and SPIRE Synchronization](docs/vault_spiffe.md).
 
 ## Common commands
 
