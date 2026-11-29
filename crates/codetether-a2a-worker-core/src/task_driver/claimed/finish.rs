@@ -2,6 +2,8 @@ use crate::{outcome::TaskInner, preparation::session::SessionState, task_timelin
 pub(super) async fn finish<S: SessionState>(
     session: &mut S,
     task_id: &str,
+    title: &str,
+    context: &crate::task_config::TaskContext,
     mut status: &'static str,
     mut result: Option<String>,
     mut error: Option<String>,
@@ -22,6 +24,22 @@ pub(super) async fn finish<S: SessionState>(
         timeline,
     )
     .await?;
+    if status == "completed"
+        && let Some(board_ctx) = crate::task_config::board_context::parse_board_context(
+            &serde_json::Value::Object(context.metadata.clone()),
+        )
+        && let Some(pr_url) = crate::finalization::board_pr::ensure_pr_after_push(
+            &board_ctx,
+            title,
+            result.as_deref().unwrap_or(""),
+        )
+        .await
+    {
+        result = Some(format!(
+            "{}\n\nPull Request: {pr_url}",
+            result.unwrap_or_default()
+        ));
+    }
     Ok((
         status,
         result,

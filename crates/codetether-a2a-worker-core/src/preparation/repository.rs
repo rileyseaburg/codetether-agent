@@ -54,7 +54,13 @@ pub async fn prepare_git(
         crate::task_config::metadata_str(
             &context.metadata,
             &["branch_name", "git_branch", "pr_head"],
-        ),
+        )
+        .or_else(|| {
+            crate::task_config::board_context::parse_board_context(&serde_json::Value::Object(
+                context.metadata.clone(),
+            ))
+            .and_then(|board| board.forgejo_branch)
+        }),
     )
     .await
 }

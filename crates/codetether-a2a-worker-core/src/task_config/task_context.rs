@@ -7,6 +7,21 @@ use super::task_context_helpers;
 
 pub(super) use super::task_context_struct::TaskContext;
 
+trait BoardPromptPreamble {
+    fn prompt_preamble(&self) -> String;
+}
+impl BoardPromptPreamble for super::board_context::BoardTaskContext {
+    fn prompt_preamble(&self) -> String {
+        format!(
+            "Board Ticket: {}\nClaim Role: {}\nClaim Epoch: {}\nTarget Branch: {}",
+            self.ticket_key,
+            self.claim_role,
+            self.claim_epoch,
+            self.forgejo_branch.as_deref().unwrap_or("")
+        )
+    }
+}
+
 /// Derive execution settings without creating a session or invoking an agent.
 ///
 /// # Arguments
@@ -32,6 +47,16 @@ pub fn build_task_context(task: &serde_json::Value, title: &str) -> TaskContext 
     let context_id = super::metadata_str(&metadata, &["context_id", "conversation_id"]);
     let preserve_session_workspace =
         task_author_binding::preserve_workspace(&metadata, &resume_session_id);
+    let base_prompt = super::task_str(task, "prompt")
+        .or_else(|| super::task_str(task, "description"))
+        .unwrap_or(title);
+    let board_metadata = serde_json::Value::Object(metadata.clone());
+    let prompt = match super::board_context::parse_board_context(&board_metadata) {
+        Some(board) if !base_prompt.starts_with("Board Ticket:") => {
+            format!("{}\n\n{base_prompt}", board.prompt_preamble())
+        }
+        _ => base_prompt.to_string(),
+    };
     TaskContext {
         worker_personality: super::metadata_str(
             &metadata,
@@ -43,10 +68,7 @@ pub fn build_task_context(task: &serde_json::Value, title: &str) -> TaskContext 
             .or_else(|| super::task_str(task, "agent"))
             .unwrap_or("build")
             .to_string(),
-        prompt: super::task_str(task, "prompt")
-            .or_else(|| super::task_str(task, "description"))
-            .unwrap_or(title)
-            .to_string(),
+        prompt,
         is_virtual_task: workspace_id
             .as_deref()
             .is_some_and(|v| v == "global" || v.is_empty()),

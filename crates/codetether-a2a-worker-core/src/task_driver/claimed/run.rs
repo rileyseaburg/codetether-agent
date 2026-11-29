@@ -58,6 +58,8 @@ pub async fn execute<H: Host>(
     super::finish::finish(
         &mut session,
         task_id,
+        title,
+        &context,
         status,
         result,
         error,
