@@ -10,7 +10,7 @@ TUI, one-shot prompts, persistent mux sessions, managed Git worktrees,
 provider-backed model routing, MCP, A2A workers, swarm execution, and a
 TetherScript plugin runtime.
 
-![CodeTether terminal interface](docs/tui-screenshot.png)
+![CodeTether terminal interface](codetether-agent.png)
 
 ## What it is
 
