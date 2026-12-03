@@ -22,12 +22,22 @@ mod tests;
 /// * `normalize_arguments` - Caller-owned tool argument normalization.
 ///
 /// # Returns
-/// Serialized messages following the selected format.
+/// Serialized messages following the selected format, including ordered user image blocks.
 ///
 /// # Examples
 /// ```
 /// use codetether_provider_zai::history::{convert, HistoryFormat};
-/// assert!(convert(&[], false, HistoryFormat::SingleReply, str::to_owned).is_empty());
+/// use codetether_provider_core::{ContentPart, Message, Role};
+/// let url = "https://example.org/card.png";
+/// let message = Message { role: Role::User, content: vec![
+///     ContentPart::Text { text: "Read the card.".into() },
+///     ContentPart::Image { url: url.into(), mime_type: Some("image/png".into()) },
+/// ]};
+/// for format in [HistoryFormat::SingleReply, HistoryFormat::ExpandedReplies] {
+///     let out = convert(std::slice::from_ref(&message), false, format, str::to_owned);
+///     assert_eq!(out[0]["content"][0]["text"], "Read the card.");
+///     assert_eq!(out[0]["content"][1]["image_url"]["url"], url);
+/// }
 /// ```
 pub fn convert(
     messages: &[Message],
@@ -44,7 +54,11 @@ pub fn convert(
                 &normalize_arguments,
             )],
             Role::Tool => tools::convert(message, format),
-            Role::System | Role::Developer | Role::User => vec![ordinary::convert(message, format)],
+            Role::User => codetether_provider_core::chat_images::convert(
+                std::slice::from_ref(message),
+                |user| ordinary::convert(user, format),
+            ),
+            Role::System | Role::Developer => vec![ordinary::convert(message, format)],
         })
         .collect()
 }
