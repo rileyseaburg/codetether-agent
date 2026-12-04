@@ -35,6 +35,7 @@ pub async fn git_clone_repo(
             "-c".into(),
             "credential.useHttpPath=true".into(),
             "clone".into(),
+            "--filter=blob:none".into(),
             "--single-branch".into(),
             "--branch".into(),
             branch.to_string(),

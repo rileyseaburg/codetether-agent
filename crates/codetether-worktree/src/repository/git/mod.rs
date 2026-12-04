@@ -10,10 +10,14 @@ use tokio::process::Command;
 mod branch;
 mod checkout;
 mod clone;
+#[cfg(test)]
+mod clone_tests;
 mod command;
 mod current_branch;
 mod refresh;
 mod stash;
+#[cfg(test)]
+mod test_repository;
 pub use branch::ensure_metadata_checked_out;
 use checkout::ensure_checked_out;
 pub use clone::git_clone_repo;
