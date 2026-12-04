@@ -3,6 +3,7 @@
 #[path = "capture.rs"]
 mod capture;
 mod catalog;
+mod correction;
 mod dedupe;
 mod part;
 mod protocol;
@@ -11,6 +12,7 @@ mod window;
 
 use anyhow::Result;
 use codetether_provider_core::{Message, Role, ToolDefinition};
+pub use correction::{correction, retry_after_extension_refusal};
 
 /// Render messages using the same XML protocol expected from model responses.
 pub fn render(messages: &[Message], tools: &[ToolDefinition]) -> Result<String> {

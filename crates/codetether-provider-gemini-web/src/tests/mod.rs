@@ -1,5 +1,6 @@
 //! Existing provider compatibility and protocol tests.
 use crate::GeminiWebProvider;
+mod ask_validated_extension_path;
 mod extract_protocol_error_code_reads_error_event;
 mod extract_protocol_request_id_reads_wrapped_id;
 mod extract_tool_calls_accepts_escaped_tool_markup;

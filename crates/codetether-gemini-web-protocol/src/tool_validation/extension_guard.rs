@@ -6,8 +6,9 @@
 //! features are off on the account, Gemini aborts generation and returns a
 //! canned refusal instead of answering or emitting a `<tool_call>`.
 //!
-//! Rejecting that refusal here lets `ask_validated` retry once with a
-//! corrective instruction forbidding Google app extensions.
+//! Rejecting that refusal here lets `ask_validated` retry with a corrective
+//! suffix that names no Google app and points at the advertised tool catalog
+//! instead (`crate::prompt::retry_after_extension_refusal`).
 
 use anyhow::{Result, bail};
 

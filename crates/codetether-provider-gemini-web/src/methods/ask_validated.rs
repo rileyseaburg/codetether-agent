@@ -1,4 +1,5 @@
 //! Provider ask validated.
+use super::protocol_retry::Retry;
 use crate::*;
 impl GeminiWebProvider {
     pub(crate) async fn ask_validated(
@@ -8,18 +9,23 @@ impl GeminiWebProvider {
         tools: &[ToolDefinition],
         messages: &[Message],
     ) -> Result<(String, Vec<(String, String)>)> {
-        let text = self.ask(prompt, model).await?;
-        let first_error = match tool_validation::extract(&text, tools, messages) {
-            Ok(parts) => return Ok(parts),
-            Err(error) => error,
-        };
-        tracing::warn!(
-            error = %format!("{first_error:#}"),
-            "Gemini Web emitted invalid tool protocol; retrying once"
-        );
-        let corrected = prompt::retry(prompt, &format!("{first_error:#}"));
-        let text = self.ask(&corrected, model).await?;
-        tool_validation::extract(&text, tools, messages)
-            .context("Gemini Web tool protocol retry failed")
+        let mut text = self.ask(prompt, model).await?;
+        let mut previous = None;
+        loop {
+            let error = match tool_validation::extract(&text, tools, messages) {
+                Ok(parts) => return Ok(parts),
+                Err(error) => error,
+            };
+            let Some(retry) = Retry::after(previous, prompt, &text, &format!("{error:#}")) else {
+                return Err(error).context("Gemini Web tool protocol retry failed");
+            };
+            tracing::warn!(
+                error = %format!("{error:#}"),
+                extension_free = retry.extension_free,
+                "Gemini Web emitted invalid tool protocol; retrying with a corrective suffix"
+            );
+            text = self.ask(&retry.prompt, model).await?;
+            previous = Some(retry);
+        }
     }
 }
