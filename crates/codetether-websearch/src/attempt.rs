@@ -1,5 +1,5 @@
 //! One backend attempt and its execution evidence.
-use crate::{Backend, SearchFailure, WebSearchTool, result::SearchResult};
+use crate::{Backend, SearchFailure, WebSearchTool, backend::BackendContext, result::SearchResult};
 use serde_json::{Value, json};
 
 /// What one backend request actually returned.
@@ -35,9 +35,9 @@ impl WebSearchTool {
         backend: Backend,
         query: &str,
         max: usize,
-        brave_creds: Option<&crate::brave::BraveCredentials>,
+        ctx: &BackendContext<'_>,
     ) -> Attempt {
-        let fetched = match backend.request(query, max, brave_creds) {
+        let fetched = match backend.request(query, max, ctx) {
             Ok(spec) => self.fetch(&spec).await,
             Err(failure) => Err(failure),
         };

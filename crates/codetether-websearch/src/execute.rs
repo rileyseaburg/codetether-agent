@@ -1,5 +1,7 @@
 //! execute for web search.
 use super::*;
+use crate::backend::BackendContext;
+
 impl WebSearchTool {
     pub(crate) async fn run(&self, params: Value) -> Result<ToolResult> {
         let p: Params = serde_json::from_value(params).context("Invalid params")?;
@@ -14,22 +16,45 @@ impl WebSearchTool {
             .filter(|v| !v.is_empty())
             .map(str::to_owned)
             .or_else(|| std::env::var(BACKEND_ENV).ok());
-        let searxng = searxng::configured().is_some();
-        let brave_creds = if needs_brave(selected.as_deref()) {
-            brave::resolve().await
-        } else {
-            None
-        };
-        let order = match backend_order(selected.as_deref(), searxng, brave_creds.is_some()) {
+        let (searxng_url, brave_creds) = tokio::join!(
+            async {
+                match needs_searxng(selected.as_deref()) {
+                    true => searxng::resolve(&self.client).await,
+                    false => None,
+                }
+            },
+            async {
+                match needs_brave(selected.as_deref()) {
+                    true => brave::resolve().await,
+                    false => None,
+                }
+            }
+        );
+        let order = match backend_order(
+            selected.as_deref(),
+            searxng_url.is_some(),
+            brave_creds.is_some(),
+        ) {
             Ok(order) => order,
             Err(failure) => return Ok(report::config_error(&p.query, &failure)),
         };
+        let ctx = BackendContext {
+            searxng_url: searxng_url.as_deref(),
+            brave: brave_creds.as_ref(),
+        };
         let max = p.max_results.clamp(1, 20);
         Ok(crate::fallback::search(&p.query, order, |backend| {
-            self.attempt(backend, &p.query, max, brave_creds.as_ref())
+            self.attempt(backend, &p.query, max, &ctx)
         })
         .await)
     }
+}
+
+fn needs_searxng(selected: Option<&str>) -> bool {
+    matches!(
+        selected.map(|v| v.trim().to_ascii_lowercase()).as_deref(),
+        None | Some("" | "auto" | "searxng")
+    )
 }
 
 fn needs_brave(selected: Option<&str>) -> bool {

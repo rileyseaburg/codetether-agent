@@ -10345,6 +10345,7 @@ dependencies = [
  "codetether-secrets",
  "codetether-tool-core",
  "html-escape",
+ "mdns-sd",
  "regex",
  "reqwest 0.13.4",
  "serde",

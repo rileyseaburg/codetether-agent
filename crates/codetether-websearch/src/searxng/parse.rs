@@ -1,14 +1,6 @@
-//! Self-hosted SearXNG JSON API request and parsing.
-//!
-//! The instance must enable the `json` output format
-//! (`search.formats: [html, json]`); otherwise SearXNG answers 403, which is
-//! reported as [`SearchFailure::Forbidden`].
+//! SearXNG JSON search URL builder and response parser.
 use crate::{SearchFailure, result::SearchResult, text::strip_tags};
 use serde::Deserialize;
-
-/// Environment variable holding the SearXNG base URL, e.g.
-/// `http://searxng.searxng.svc.cluster.local:8080`.
-pub const SEARXNG_URL_ENV: &str = "CODETETHER_SEARXNG_URL";
 
 #[derive(Deserialize)]
 struct Response {
@@ -26,18 +18,6 @@ struct Item {
     url: String,
     #[serde(default)]
     content: String,
-}
-
-/// Configured instance base URL, if [`SEARXNG_URL_ENV`] is set and non-empty.
-pub(crate) fn configured() -> Option<String> {
-    let value = std::env::var(SEARXNG_URL_ENV).ok()?;
-    let trimmed = value.trim();
-    (!trimmed.is_empty()).then(|| trimmed.to_string())
-}
-
-/// Base URL or a config failure when SearXNG was selected but not configured.
-pub(crate) fn base_url() -> Result<String, SearchFailure> {
-    configured().ok_or_else(|| SearchFailure::Config(format!("{SEARXNG_URL_ENV} is not set")))
 }
 
 /// JSON search URL for `query` against the instance at `base`.

@@ -4,6 +4,12 @@ use crate::{
     searxng,
 };
 
+/// Resolved backend credentials passed into one request build.
+pub(crate) struct BackendContext<'a> {
+    pub(crate) searxng_url: Option<&'a str>,
+    pub(crate) brave: Option<&'a brave::BraveCredentials>,
+}
+
 /// A concrete web-search provider contacted by [`crate::WebSearchTool`].
 ///
 /// # Examples
@@ -30,9 +36,9 @@ use crate::{
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Backend {
-    /// Self-hosted SearXNG JSON API at [`crate::SEARXNG_URL_ENV`].
+    /// Self-hosted SearXNG JSON API (configured via [`crate::SEARXNG_URL_ENV`] or auto-detected).
     SearXng,
-    /// Brave Search API Web Search (`/res/v1/web/search`) via [`crate::BRAVE_API_KEY_ENV`].
+    /// Brave Search API Web Search (`/res/v1/web/search`) via Vault or [`crate::BRAVE_API_KEY_ENV`].
     Brave,
     /// Brave Search API LLM Context (`/res/v1/llm/context`) for pre-extracted agent grounding.
     BraveLlmContext,
@@ -59,12 +65,15 @@ impl Backend {
         self,
         query: &str,
         max: usize,
-        brave_creds: Option<&brave::BraveCredentials>,
+        ctx: &BackendContext<'_>,
     ) -> Result<RequestSpec, SearchFailure> {
         match self {
-            Self::SearXng => Ok(RequestSpec::get(searxng::url(&searxng::base_url()?, query))),
-            Self::Brave => brave::request_web(query, max, brave_creds),
-            Self::BraveLlmContext => brave::request_llm_context(query, max, brave_creds),
+            Self::SearXng => {
+                let base = ctx.searxng_url.ok_or_else(searxng::missing_url)?;
+                Ok(RequestSpec::get(searxng::url(base, query)))
+            }
+            Self::Brave => brave::request_web(query, max, ctx.brave),
+            Self::BraveLlmContext => brave::request_llm_context(query, max, ctx.brave),
             Self::Bing => Ok(RequestSpec::get(bing::url(query)).with_id_header("x-eventid")),
             Self::DuckDuckGo => Ok(RequestSpec::get(duckduckgo::url(query))),
         }

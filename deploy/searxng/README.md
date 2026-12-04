@@ -17,11 +17,18 @@ kubectl label namespace <worker-namespace> codetether.run/searxng-client=true
 
 ## Point CodeTether at it
 
-Set this on workers (Deployment `env`) or locally:
+CodeTether automatically detects SearXNG on the local network when
+`CODETETHER_SEARXNG_URL` is unset (checking Vault `secret/codetether/searxng`,
+mDNS `_searxng._tcp.local.` / `_http._tcp.local.`, in-cluster DNS when running
+in Kubernetes, `searxng.local`, `searxng`, and `127.0.0.1:{8080,8888}`, verified
+via `GET /config`). Set `CODETETHER_SEARXNG_AUTODETECT=0` to disable probing, or
+`CODETETHER_SEARXNG_DISCOVERY_URLS` to add extra LAN URLs.
+
+You can also point workers or local sessions explicitly:
 
 ```bash
 export CODETETHER_SEARXNG_URL=http://searxng.searxng.svc.cluster.local:8080
-# optional: auto (default) | searxng | bing | duckduckgo
+# optional: auto (default) | searxng | brave | brave-llm-context | bing | duckduckgo
 export CODETETHER_WEBSEARCH_BACKEND=auto
 ```
 

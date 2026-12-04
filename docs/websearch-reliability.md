@@ -8,7 +8,19 @@ first, with local env var fallback unless `CODETETHER_DISABLE_ENV_FALLBACK=1`)
 ## Backends and configuration
 
 - **SearXNG**: Set `CODETETHER_SEARXNG_URL` to a reachable SearXNG base URL
-  with JSON output enabled (`search.formats: [html, json]`).
+  with JSON output enabled (`search.formats: [html, json]`), or store
+  `base_url` in Vault at `secret/codetether/searxng`. When unset, CodeTether
+  automatically probes the local network (cached for 5 minutes on hit / 60s on
+  miss):
+  - mDNS / DNS-SD (`_searxng._tcp.local.` or `_http._tcp.local.` entries named
+    `searxng` or tagged `service=searxng`)
+  - `CODETETHER_SEARXNG_DISCOVERY_URLS` (optional comma-separated LAN URLs)
+  - In-cluster Kubernetes DNS (`http://searxng.searxng.svc.cluster.local:8080`
+    when `KUBERNETES_SERVICE_HOST` is set)
+  - Local/LAN hostnames (`127.0.0.1:8080`, `127.0.0.1:8888`,
+    `searxng.local:8080`, `searxng.local`, `searxng:8080`, `searxng`)
+  - Each candidate is verified via `GET /config` to confirm it is SearXNG with
+    JSON output enabled. Set `CODETETHER_SEARXNG_AUTODETECT=0` to disable probing.
 - **Brave Search API**: Store the key in HashiCorp Vault at
   `secret/codetether/brave-search` (API path `/v1/secret/data/codetether/brave-search`,
   e.g. `vault kv put -mount="secret" "codetether/brave-search" api_key=...`).
