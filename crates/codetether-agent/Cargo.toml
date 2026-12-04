@@ -1,7 +1,7 @@
 [package]
 name = "codetether-agent"
 default-run = "codetether"
-version = "4.7.6-dev.105"
+version = "4.7.6-dev.106"
 
 
 edition = "2024"
