@@ -10342,6 +10342,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "base64 0.22.1",
+ "codetether-secrets",
  "codetether-tool-core",
  "html-escape",
  "regex",
@@ -10349,6 +10350,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tracing",
  "urlencoding",
 ]
 

@@ -1,6 +1,7 @@
 //! construct for web search.
 use super::*;
-/// Search through SearXNG (when configured), DuckDuckGo HTML, then Bing HTML.
+/// Search through SearXNG and Brave Search API (when configured), DuckDuckGo
+/// HTML, then Bing HTML.
 ///
 /// # Examples
 /// ```rust

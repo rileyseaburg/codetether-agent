@@ -77,11 +77,11 @@ fn searxng_json_parses_and_outage_is_not_zero_results() {
 fn backend_order_prefers_searxng_only_when_configured() {
     use crate::backend_order;
     assert_eq!(
-        backend_order(Some("auto"), true).unwrap(),
+        backend_order(Some("auto"), true, false).unwrap(),
         vec![Backend::SearXng, Backend::DuckDuckGo, Backend::Bing]
     );
     assert_eq!(
-        backend_order(Some("searxng"), false).unwrap(),
+        backend_order(Some("searxng"), false, false).unwrap(),
         vec![Backend::SearXng]
     );
 }

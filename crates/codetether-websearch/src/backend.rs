@@ -1,28 +1,41 @@
-//! Search backend identity, selection order, and request routing.
-use crate::{SearchFailure, bing, duckduckgo, result::SearchResult, searxng};
-
-/// Environment variable selecting backends: `auto` (default), `searxng`,
-/// `bing`, `duckduckgo`.
-pub const BACKEND_ENV: &str = "CODETETHER_WEBSEARCH_BACKEND";
+//! Search backend identity and request/parser routing.
+use crate::{
+    SearchFailure, bing, brave, duckduckgo, request_spec::RequestSpec, result::SearchResult,
+    searxng,
+};
 
 /// A concrete web-search provider contacted by [`crate::WebSearchTool`].
 ///
 /// # Examples
 /// ```rust
 /// use codetether_websearch::{Backend, backend_order};
-/// assert_eq!(backend_order(None, false).unwrap(), vec![Backend::DuckDuckGo, Backend::Bing]);
-/// assert_eq!(backend_order(None, true).unwrap()[0], Backend::SearXng);
-/// assert_eq!(backend_order(Some("bing"), true).unwrap(), vec![Backend::Bing]);
-/// assert!(backend_order(Some("altavista"), false).is_err());
-/// match Backend::Bing {
-///     Backend::Bing => assert_eq!(Backend::Bing.id(), "bing"),
-///     Backend::DuckDuckGo | Backend::SearXng => unreachable!(),
+/// assert_eq!(
+///     backend_order(None, false, false).unwrap(),
+///     vec![Backend::DuckDuckGo, Backend::Bing]
+/// );
+/// assert_eq!(backend_order(None, true, false).unwrap()[0], Backend::SearXng);
+/// assert_eq!(backend_order(None, false, true).unwrap()[0], Backend::Brave);
+/// assert_eq!(
+///     backend_order(Some("brave-llm-context"), false, true).unwrap(),
+///     vec![Backend::BraveLlmContext]
+/// );
+/// assert!(backend_order(Some("altavista"), false, false).is_err());
+/// match Backend::Brave {
+///     Backend::Brave => assert_eq!(Backend::Brave.id(), "brave"),
+///     Backend::BraveLlmContext
+///     | Backend::Bing
+///     | Backend::DuckDuckGo
+///     | Backend::SearXng => unreachable!(),
 /// }
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Backend {
     /// Self-hosted SearXNG JSON API at [`crate::SEARXNG_URL_ENV`].
     SearXng,
+    /// Brave Search API Web Search (`/res/v1/web/search`) via [`crate::BRAVE_API_KEY_ENV`].
+    Brave,
+    /// Brave Search API LLM Context (`/res/v1/llm/context`) for pre-extracted agent grounding.
+    BraveLlmContext,
     /// Bing HTML results (`www.bing.com/search`).
     Bing,
     /// DuckDuckGo HTML results (`html.duckduckgo.com/html`).
@@ -34,24 +47,30 @@ impl Backend {
     pub fn id(self) -> &'static str {
         match self {
             Self::SearXng => "searxng",
+            Self::Brave => "brave",
+            Self::BraveLlmContext => "brave_llm_context",
             Self::Bing => "bing",
             Self::DuckDuckGo => "duckduckgo",
         }
     }
 
-    /// Request URL and the response header carrying a provider request ID.
+    /// Build the HTTP request specification for `query` and `max` results.
     pub(crate) fn request(
         self,
         query: &str,
-    ) -> Result<(String, Option<&'static str>), SearchFailure> {
+        max: usize,
+        brave_creds: Option<&brave::BraveCredentials>,
+    ) -> Result<RequestSpec, SearchFailure> {
         match self {
-            Self::SearXng => Ok((searxng::url(&searxng::base_url()?, query), None)),
-            Self::Bing => Ok((bing::url(query), Some("x-eventid"))),
-            Self::DuckDuckGo => Ok((duckduckgo::url(query), None)),
+            Self::SearXng => Ok(RequestSpec::get(searxng::url(&searxng::base_url()?, query))),
+            Self::Brave => brave::request_web(query, max, brave_creds),
+            Self::BraveLlmContext => brave::request_llm_context(query, max, brave_creds),
+            Self::Bing => Ok(RequestSpec::get(bing::url(query)).with_id_header("x-eventid")),
+            Self::DuckDuckGo => Ok(RequestSpec::get(duckduckgo::url(query))),
         }
     }
 
-    /// Parse a provider page into results or a typed failure.
+    /// Parse a provider response into results or a typed failure.
     pub(crate) fn parse(
         self,
         status: u16,
@@ -60,36 +79,10 @@ impl Backend {
     ) -> Result<Vec<SearchResult>, SearchFailure> {
         match self {
             Self::SearXng => searxng::parse(status, body, max),
+            Self::Brave => brave::parse_web(status, body, max),
+            Self::BraveLlmContext => brave::parse_llm_context(status, body, max),
             Self::Bing => bing::parse(status, body, max),
             Self::DuckDuckGo => duckduckgo::parse(status, body, max),
         }
-    }
-}
-
-/// Resolve the ordered backend list from a [`BACKEND_ENV`] value.
-///
-/// `auto` tries SearXNG first when `searxng_configured` (i.e.
-/// [`crate::SEARXNG_URL_ENV`] is set), then DuckDuckGo, then Bing, stopping
-/// at the first success. Explicit values never fall back. Every attempt is
-/// recorded in the search evidence line.
-///
-/// # Errors
-/// Returns [`SearchFailure::Config`] for unsupported values.
-pub fn backend_order(
-    value: Option<&str>,
-    searxng_configured: bool,
-) -> Result<Vec<Backend>, SearchFailure> {
-    let auto = match searxng_configured {
-        true => vec![Backend::SearXng, Backend::DuckDuckGo, Backend::Bing],
-        false => vec![Backend::DuckDuckGo, Backend::Bing],
-    };
-    match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
-        None | Some("" | "auto") => Ok(auto),
-        Some("searxng") => Ok(vec![Backend::SearXng]),
-        Some("bing") => Ok(vec![Backend::Bing]),
-        Some("duckduckgo" | "ddg") => Ok(vec![Backend::DuckDuckGo]),
-        Some(other) => Err(SearchFailure::Config(format!(
-            "{BACKEND_ENV}={other} is not one of auto, searxng, bing, duckduckgo"
-        ))),
     }
 }

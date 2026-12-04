@@ -30,9 +30,15 @@ impl Attempt {
 
 impl WebSearchTool {
     /// Contact one backend and classify its response.
-    pub(crate) async fn attempt(&self, backend: Backend, query: &str, max: usize) -> Attempt {
-        let fetched = match backend.request(query) {
-            Ok((url, id_header)) => self.fetch(&url, id_header).await,
+    pub(crate) async fn attempt(
+        &self,
+        backend: Backend,
+        query: &str,
+        max: usize,
+        brave_creds: Option<&crate::brave::BraveCredentials>,
+    ) -> Attempt {
+        let fetched = match backend.request(query, max, brave_creds) {
+            Ok(spec) => self.fetch(&spec).await,
             Err(failure) => Err(failure),
         };
         match fetched {

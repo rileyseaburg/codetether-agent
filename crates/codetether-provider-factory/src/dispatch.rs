@@ -70,6 +70,9 @@ pub fn dispatch<H: crate::Host>(
     if provider_id == "gemini-web" {
         return crate::special::dispatch_gemini_web(secrets);
     }
+    if matches!(provider_id, "brave" | "brave-search" | "brave_search") {
+        return None;
+    }
     if let Some(provider) = crate::models::dispatch::<H>(provider_id, secrets) {
         return provider;
     }

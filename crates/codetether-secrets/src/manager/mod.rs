@@ -9,6 +9,7 @@ mod key;
 mod kubernetes;
 mod kubernetes_login;
 mod list;
+mod path;
 mod provider;
 mod provider_strict;
 mod reachable;

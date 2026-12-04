@@ -41,7 +41,7 @@ async fn unrelated_response_falls_back() {
 #[tokio::test]
 async fn all_bad_backends_fail_and_explicit_selection_stays_bounded() {
     for (setting, count) in [(None, 3), (Some("bing"), 1)] {
-        let order = crate::backend_order(setting, true).unwrap();
+        let order = crate::backend_order(setting, true, false).unwrap();
         let result = crate::fallback::search("Rockwall dinner", order, |b| {
             std::future::ready(attempt(b, false))
         })
