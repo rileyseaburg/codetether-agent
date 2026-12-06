@@ -15,9 +15,10 @@ pub(crate) use tools::tools;
 mod tests;
 
 pub(crate) fn body(request: &CompletionRequest) -> Value {
+    let include_reasoning = crate::thinking::should_preserve_reasoning_for_request(request);
     encode_buffered(
         request,
-        crate::messages::convert(&request.messages, false),
+        crate::messages::convert(&request.messages, include_reasoning),
         tools(request),
         crate::thinking::thinking_config_for_request(request),
         BufferedFormat::ExplicitControls,

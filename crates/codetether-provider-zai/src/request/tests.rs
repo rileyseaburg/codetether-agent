@@ -25,7 +25,7 @@ fn formats_preserve_their_existing_optional_fields() {
         assert!(app.get(key).is_none(), "application must omit {key}");
     }
     assert_eq!(injected["stream"], false);
-    assert_eq!(injected["top_p"], json!(0.9));
+    assert_eq!(injected["top_p"], json!(request.top_p.unwrap()));
     assert_eq!(injected["stop"], json!(["STOP"]));
     for key in ["model", "messages", "temperature", "thinking", "max_tokens"] {
         assert_eq!(app[key], injected[key], "common field {key}");

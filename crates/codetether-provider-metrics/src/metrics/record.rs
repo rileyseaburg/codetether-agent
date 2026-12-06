@@ -17,7 +17,7 @@ pub(super) async fn request(
     success: bool,
 ) {
     let record = build::new(provider, model, start, None, Some(usage), success);
-    log::write(&record, "Provider request completed");
+    log::write(&record, usage.cache_read_tokens, "Provider request completed");
     PROVIDER_METRICS.record(record).await;
 }
 
@@ -31,6 +31,10 @@ pub(super) async fn stream(
     success: bool,
 ) {
     let record = build::new(provider, model, start, ttft_ms, usage, success);
-    log::write(&record, "Provider streaming request completed");
+    log::write(
+        &record,
+        usage.and_then(|u| u.cache_read_tokens),
+        "Provider streaming request completed",
+    );
     PROVIDER_METRICS.record(record).await;
 }

@@ -10,7 +10,16 @@ pub type Entry = (
 );
 
 pub const KNOWN_MODELS: &[Entry] = &[
+    ("glm-5.4", "GLM-5.4", 1_000_000, 128_000, None, None),
     ("glm-5.3", "GLM-5.3", 1_000_000, 128_000, None, None),
+    (
+        "glm-5.3-flash",
+        "GLM-5.3 Flash",
+        1_000_000,
+        128_000,
+        None,
+        None,
+    ),
     ("glm-5.2", "GLM-5.2", 1_000_000, 128_000, None, None),
     ("glm-5.1", "GLM-5.1", 200_000, 128_000, None, None),
     ("glm-5", "GLM-5", 200_000, 128_000, None, None),

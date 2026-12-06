@@ -1,6 +1,6 @@
 //! Prepare and delegate an application complete request.
 use super::ZaiProvider;
-use crate::thinking::thinking_config_for_request;
+use crate::thinking::{should_preserve_reasoning_for_request, thinking_config_for_request};
 use crate::{CompletionRequest, CompletionResponse};
 use anyhow::Result;
 impl ZaiProvider {
@@ -8,10 +8,10 @@ impl ZaiProvider {
         &self,
         request: CompletionRequest,
     ) -> Result<CompletionResponse> {
-        // Compatibility-first mode: omit historical reasoning_content from
-        // request messages to avoid strict parameter validation errors on some
-        // endpoint variants.
-        let messages = Self::convert_messages(&request.messages, false);
+        // Replay unmodified historical reasoning_content when preserved /
+        // interleaved thinking is enabled for this request.
+        let include_reasoning = should_preserve_reasoning_for_request(&request);
+        let messages = Self::convert_messages(&request.messages, include_reasoning);
         let tools = Self::convert_tools(&request.tools);
 
         let body = crate::request::encode_buffered(

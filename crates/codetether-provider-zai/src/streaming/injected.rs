@@ -32,9 +32,10 @@ impl ZaiProvider {
         let tool_stream = ["glm-5", "glm-4.7", "glm-4.6"]
             .iter()
             .any(|model| request.model.contains(model));
+        let include_reasoning = crate::thinking::should_preserve_reasoning_for_request(&request);
         let body = crate::stream_request::build_body(
             &request,
-            crate::messages::convert(&request.messages, false),
+            crate::messages::convert(&request.messages, include_reasoning),
             crate::request::tools(&request),
             crate::thinking::thinking_config_for_request(&request),
             tool_stream,

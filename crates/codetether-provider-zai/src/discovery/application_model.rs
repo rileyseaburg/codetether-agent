@@ -18,7 +18,10 @@ pub(super) fn decode(entry: &Value) -> Option<ModelInfo> {
         .unwrap_or(&id)
         .to_string();
     Some(ModelInfo {
-        context_window: if id.contains("glm-5.3") || id.contains("glm-5.2") {
+        context_window: if id.contains("glm-5.4")
+            || id.contains("glm-5.3")
+            || id.contains("glm-5.2")
+        {
             1_000_000
         } else if id.contains("glm-5") {
             200_000

@@ -2,10 +2,16 @@ use super::merge_known;
 use crate::ModelInfo;
 
 #[test]
-fn merge_known_adds_glm_5_3_to_discovery() {
+fn merge_known_adds_glm_5_4_and_5_3_to_discovery() {
     let models = merge_known(vec![model("glm-5")]);
 
+    let glm54 = models
+        .iter()
+        .find(|model| model.id == "glm-5.4")
+        .expect("glm-5.4 should be in catalog");
+    assert_eq!(glm54.context_window, 1_000_000);
     assert!(models.iter().any(|model| model.id == "glm-5.3"));
+    assert!(models.iter().any(|model| model.id == "glm-5.3-flash"));
     assert_eq!(models.iter().filter(|model| model.id == "glm-5").count(), 1);
 }
 

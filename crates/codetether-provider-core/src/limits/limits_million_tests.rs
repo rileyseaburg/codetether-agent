@@ -23,10 +23,14 @@ fn opus_5_has_million_token_context() {
 }
 
 #[test]
-fn opus_47_and_glm_52_still_match() {
+fn opus_47_and_glm_52_through_54_match() {
     assert!(has_million_token_context("claude-opus-4-7"));
     assert!(has_million_token_context("claude-opus-4.7"));
     assert!(has_million_token_context("glm-5.2"));
+    assert!(has_million_token_context("glm-5.3"));
+    assert!(has_million_token_context("glm-5.3-flash"));
+    assert!(has_million_token_context("glm-5.4"));
+    assert_eq!(context_window_for_model("zai/glm-5.4"), 1_000_000);
 }
 
 #[test]

@@ -21,7 +21,7 @@
 ///
 /// # Returns
 ///
-/// `true` for GPT-6 Astra, Claude Opus 5/4.7, and GLM 5.2 family IDs.
+/// `true` for GPT-6 Astra, Claude Opus 5/4.7, and GLM 5.2–5.4 family IDs.
 ///
 /// # Examples
 /// ```
@@ -34,6 +34,10 @@ pub fn has_million_token_context(m: &str) -> bool {
         || m.contains("claude-opus-4-7")
         || m.contains("claude-opus-4.7")
         || m.contains("4.7-opus")
+        || m.contains("glm-5.4")
+        || m.contains("glm5.4")
+        || m.contains("glm-5.3")
+        || m.contains("glm5.3")
         || m.contains("glm-5.2")
         || m.contains("glm5.2")
 }

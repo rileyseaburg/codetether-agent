@@ -1,14 +1,15 @@
-//! config for Z.AI thinking requests.
+//! Config for Z.AI thinking requests.
 use super::should_disable_thinking_for_request;
 use crate::CompletionRequest;
 use serde_json::{Value, json};
 /// Build the thinking configuration from the shared request policy.
 ///
 /// # Arguments
-/// * request - Request whose messages and token limit determine the policy.
+/// * `request` - Request whose model, messages, and token limit determine the policy.
 ///
 /// # Returns
-/// Disabled thinking, or enabled thinking with cleared historical reasoning.
+/// Disabled thinking for short-answer turns on non-forced models, or enabled
+/// preserved thinking (`clear_thinking: false`) otherwise.
 ///
 /// # Examples
 ///
@@ -22,7 +23,7 @@ pub fn thinking_config_for_request(request: &CompletionRequest) -> Value {
     } else {
         json!({
             "type": "enabled",
-            "clear_thinking": true
+            "clear_thinking": false
         })
     }
 }
