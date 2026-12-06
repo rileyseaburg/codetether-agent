@@ -11,11 +11,15 @@ mod register_gemini_cli;
 mod register_glm5;
 mod register_huggingface;
 mod register_local_cuda;
+mod register_qwen4;
+mod register_unsloth;
 mod usai_base_url_from_env;
 use register_gemini_cli::register_gemini_cli;
 use register_glm5::register_glm5;
 use register_huggingface::register_huggingface;
 use register_local_cuda::register_local_cuda;
+use register_qwen4::register_qwen4;
+use register_unsloth::register_unsloth;
 use usai_base_url_from_env::usai_base_url_from_env;
 
 type Ctor = fn(String) -> Result<Arc<dyn Provider>>;
@@ -60,5 +64,7 @@ pub fn register_env_fallbacks<H: crate::Host>(registry: &mut impl Registry) {
     register_glm5(registry);
     register_gemini_cli(registry);
     register_local_cuda::<H>(registry);
+    register_qwen4(registry);
+    register_unsloth(registry);
     crate::bonsai::environment(registry);
 }

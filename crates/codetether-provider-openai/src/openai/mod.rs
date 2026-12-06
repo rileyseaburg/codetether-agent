@@ -25,6 +25,7 @@ mod model_caps;
 mod model_entry;
 mod openai_models;
 mod parse_models;
+pub(crate) mod qwen4;
 mod sse_body;
 mod sse_drive;
 mod sse_frame;
@@ -44,5 +45,6 @@ mod sse_tools;
 mod sse_types;
 mod sse_usage;
 mod streaming;
+pub(crate) mod unsloth;
 #[cfg(test)]
 mod tests;

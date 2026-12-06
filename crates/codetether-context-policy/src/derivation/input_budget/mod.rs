@@ -3,7 +3,7 @@
 
 use codetether_provider_core::limits::context_window_for_model;
 
-use super::completion_limit::session_completion_max_tokens;
+use super::completion_limit::session_completion_max_tokens_for_model;
 
 const SAFETY_PERCENT: usize = 90;
 
@@ -11,7 +11,7 @@ const PROTOCOL_OVERHEAD_TOKENS: usize = 2_048;
 
 /// Return the safe request-input budget for `model`.
 pub fn usable(model: &str) -> usize {
-    for_completion(model, session_completion_max_tokens())
+    for_completion(model, session_completion_max_tokens_for_model(model))
 }
 #[cfg(test)]
 #[path = "input_budget_tests/mod.rs"]

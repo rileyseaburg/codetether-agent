@@ -1327,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.106"
+version = "4.7.6-dev.111"
 dependencies = [
  "anyhow",
  "arboard",
@@ -7179,6 +7179,7 @@ dependencies = [
  "codetether-secrets",
  "futures",
  "serde_json",
+ "tokio",
  "tracing",
 ]
 

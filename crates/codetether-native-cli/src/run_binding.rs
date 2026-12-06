@@ -39,6 +39,18 @@ macro_rules! impl_run_session {
             {
                 $crate::__private::ProviderRegistry::shared_from_vault().await
             }
+            async fn load_registry_for_session(
+                &self,
+            ) -> $crate::__private::Result<::std::sync::Arc<$crate::__private::ProviderRegistry>>
+            {
+                if self.metadata.delegation.config.enabled {
+                    return Self::load_registry().await;
+                }
+                $crate::__private::ProviderRegistry::shared_from_vault_for_model(
+                    self.metadata.model.as_deref(),
+                )
+                .await
+            }
             async fn prompt(
                 &mut self,
                 message: &str,

@@ -16,6 +16,12 @@ impl Provider for OpenAIProvider {
             groq_roles::prepare(&mut request);
             self.cap_groq_output(&mut request).await;
         }
+        if self.is_unsloth() {
+            self.resolve_unsloth_model(&mut request).await;
+        }
+        if self.is_qwen4() {
+            self.resolve_qwen4_model(&mut request).await;
+        }
         if self.is_lmstudio() {
             return self.local_complete(request).await;
         }
@@ -29,6 +35,12 @@ impl Provider for OpenAIProvider {
             groq::validate(&request)?;
             groq_roles::prepare(&mut request);
             self.cap_groq_output(&mut request).await;
+        }
+        if self.is_unsloth() {
+            self.resolve_unsloth_model(&mut request).await;
+        }
+        if self.is_qwen4() {
+            self.resolve_qwen4_model(&mut request).await;
         }
         if self.is_lmstudio() {
             return self.local_stream(request).await;

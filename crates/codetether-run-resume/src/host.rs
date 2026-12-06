@@ -33,6 +33,15 @@ pub trait RunSession: Storage + Sized + Send + Sync {
     /// # Errors
     /// Returns provider initialization errors.
     async fn load_registry() -> Result<Arc<Self::Registry>>;
+    /// Load the native registry tailored for this session when possible.
+    ///
+    /// Defaults to [`Self::load_registry`]. Applications may override this to
+    /// load only the provider configured on the session for single-model runs.
+    /// # Errors
+    /// Returns provider initialization errors.
+    async fn load_registry_for_session(&self) -> Result<Arc<Self::Registry>> {
+        Self::load_registry().await
+    }
     /// Execute a plain prompt attempt.
     /// # Errors
     /// Returns native execution errors.

@@ -45,6 +45,13 @@ impl OpenAIProvider {
         provider_name: &str,
     ) -> Result<Self> {
         let api_key = api_key.filter(|key| !key.trim().is_empty());
+        let base_url = if unsloth::is_unsloth_provider(provider_name) {
+            unsloth::normalize_unsloth_base_url(&base_url)?
+        } else if qwen4::is_qwen4_provider(provider_name) {
+            qwen4::normalize_qwen4_base_url(&base_url)?
+        } else {
+            base_url
+        };
         tracing::debug!(
             provider = provider_name,
             base_url = %base_url,

@@ -29,6 +29,15 @@ pub fn default_model_for_provider(provider: &str) -> String {
         "openrouter" => "z-ai/glm-5".to_string(),
         "novita" => "qwen/qwen3.5-35b-a3b".to_string(),
         "github-copilot" | "github-copilot-enterprise" => "gpt-5-mini".to_string(),
+        "unsloth" | "unsloth-studio" | "remote-llm" | "remote_llm" => "default".to_string(),
+        "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4" => {
+            std::env::var("QWEN4_MODEL")
+                .or_else(|_| std::env::var("CODETETHER_QWEN4_MODEL"))
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| "qwen4-35b".to_string())
+        }
         "human-relay" => "human-relay".to_string(),
         _ => "gpt-4o".to_string(),
     }

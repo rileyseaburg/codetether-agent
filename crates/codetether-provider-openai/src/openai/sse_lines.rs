@@ -16,7 +16,10 @@ pub(super) fn drain_lines(
     while let Some(end) = buffer.find('\n') {
         let line = buffer[..end].trim().to_string();
         *buffer = buffer[end + 1..].to_string();
-        if line == "data: [DONE]" {
+        let Some(data) = line.strip_prefix("data:").map(str::trim_start) else {
+            continue;
+        };
+        if data == "[DONE]" {
             if !*produced {
                 out.push(StreamChunk::Error(
                     "stream ended without producing any content (empty response)".to_string(),
@@ -27,9 +30,6 @@ pub(super) fn drain_lines(
             });
             continue;
         }
-        let Some(data) = line.strip_prefix("data: ") else {
-            continue;
-        };
         let Ok(parsed) = serde_json::from_str::<SseResponse>(data) else {
             continue;
         };

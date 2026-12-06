@@ -42,8 +42,10 @@ mod groq_roles;
 mod groq_stream;
 mod groq_validation;
 mod lmstudio;
+mod qwen4;
 mod reasoning_stream;
 mod typed_stream;
+mod unsloth;
 
 mod request;
 use request::request;

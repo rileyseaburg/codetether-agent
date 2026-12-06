@@ -24,14 +24,19 @@ impl OpenAIProvider {
             req_builder.top_p(top_p);
         }
         if let Some(max) = request.max_tokens {
-            if matches!(self.provider_name.as_str(), "openai" | "groq") {
+            if matches!(self.provider_name.as_str(), "openai" | "groq")
+                || self.is_unsloth()
+                || self.is_qwen4()
+            {
                 req_builder.max_completion_tokens(max as u32);
             } else {
                 req_builder.max_tokens(max as u32);
             }
         }
 
-        if self.provider_name == "groq" && !request.stop.is_empty() {
+        if (self.provider_name == "groq" || self.is_unsloth() || self.is_qwen4())
+            && !request.stop.is_empty()
+        {
             req_builder.stop(async_openai::types::chat::StopConfiguration::StringArray(
                 request.stop.clone(),
             ));

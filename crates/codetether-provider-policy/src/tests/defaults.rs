@@ -28,3 +28,23 @@ fn zhipuai_aliases_resolve_to_glm() {
 fn novita_default_uses_canonical_model_id() {
     assert_eq!(default_model_for_provider("novita"), "qwen/qwen3.5-35b-a3b");
 }
+
+#[test]
+fn unsloth_aliases_default_to_active_model() {
+    for provider in ["unsloth", "unsloth-studio", "remote-llm", "remote_llm"] {
+        assert_eq!(default_model_for_provider(provider), "default");
+    }
+}
+
+#[test]
+fn qwen4_aliases_default_to_qwen4_35b() {
+    for provider in [
+        "qwen4",
+        "qwen4-local",
+        "qwen4_local",
+        "local-qwen4",
+        "local_qwen4",
+    ] {
+        assert_eq!(default_model_for_provider(provider), "qwen4-35b");
+    }
+}

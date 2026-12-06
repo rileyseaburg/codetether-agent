@@ -26,8 +26,10 @@
 /// assert!(!prefers_light_system_prompt("openai"));
 /// ```
 pub fn prefers_light_system_prompt(provider: &str) -> bool {
-    provider == "lmstudio"
-        || super::provider::is_local_cuda_provider(provider)
+    matches!(
+        provider,
+        "lmstudio" | "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4"
+    ) || super::provider::is_local_cuda_provider(provider)
         || light_prompt_forced()
 }
 

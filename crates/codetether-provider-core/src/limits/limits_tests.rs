@@ -20,6 +20,13 @@ fn known_models() {
     assert_eq!(context_window_for_model("minimax/m3"), 1_000_000);
     assert_eq!(context_window_for_model("minimax-m2.5"), 256_000);
     assert_eq!(context_window_for_model("qwen-2.5-coder"), 131_072);
+    assert_eq!(context_window_for_model("qwen4-35b"), 32_768);
+    assert_eq!(context_window_for_model("qwen4/qwen4-35b"), 32_768);
+    assert_eq!(context_window_for_model("qwen4-local/qwen4-35b"), 32_768);
+    assert_eq!(
+        context_window_for_model("unsloth/unsloth/Qwen4-35B-A3B-GGUF"),
+        131_072
+    );
     assert_eq!(context_window_for_model("deepseek-v4-flash"), 1_048_576);
     assert_eq!(context_window_for_model("deepseek-chat"), 128_000);
     assert_eq!(context_window_for_model("deepseek-reasoner"), 128_000);

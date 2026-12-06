@@ -28,6 +28,10 @@ fn admits_models_from_every_provider() {
         model_ref("openrouter", &model("openrouter/openai/gpt-5.5")).as_deref(),
         Some("openrouter/openai/gpt-5.5")
     );
+    assert_eq!(
+        model_ref("unsloth", &model("unsloth/Qwen4-35B-A3B-GGUF")).as_deref(),
+        Some("unsloth/unsloth/Qwen4-35B-A3B-GGUF")
+    );
     assert!(model_ref("", &model("gpt-5.6-sol")).is_none());
     assert!(model_ref("openai-codex", &model(" ")).is_none());
 }

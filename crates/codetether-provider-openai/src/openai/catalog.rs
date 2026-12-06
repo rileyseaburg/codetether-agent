@@ -7,14 +7,19 @@ use super::OpenAIProvider;
 impl OpenAIProvider {
     /// Return known models for specific OpenAI-compatible providers.
     pub(super) fn provider_default_models(&self) -> Vec<ModelInfo> {
+        let (context_window, max_output_tokens) = if self.is_qwen4() {
+            (super::qwen4::QWEN4_DEFAULT_CONTEXT_WINDOW, Some(8_192))
+        } else {
+            (128_000, Some(16_384))
+        };
         default_pairs(&self.provider_name)
             .into_iter()
             .map(|(id, name)| ModelInfo {
                 id: id.to_string(),
                 name: name.to_string(),
                 provider: self.provider_name.clone(),
-                context_window: 128_000,
-                max_output_tokens: Some(16_384),
+                context_window,
+                max_output_tokens,
                 supports_vision: false,
                 supports_tools: true,
                 supports_streaming: true,
@@ -26,6 +31,12 @@ impl OpenAIProvider {
 }
 
 fn default_pairs(provider_name: &str) -> Vec<(&'static str, &'static str)> {
+    if super::qwen4::is_qwen4_provider(provider_name) {
+        return vec![(
+            super::qwen4::QWEN4_DEFAULT_MODEL,
+            "Qwen4 35B A3B (Local llama.cpp)",
+        )];
+    }
     match provider_name {
         "cerebras" => vec![
             ("gpt-oss-120b", "GPT-OSS 120B"),

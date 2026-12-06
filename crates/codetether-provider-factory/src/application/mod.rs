@@ -11,7 +11,7 @@ pub use codetether_provider_local_cuda::construction::LocalProvider;
 /// Provider factory using caller identity and a local runtime constructor.
 /// # Examples
 /// ```no_run
-/// # fn create<I: codetether_provider_copilot::application::Identity, L: codetether_provider_factory::application::LocalProvider>(key: String) -> anyhow::Result<()> {
+/// # fn create<I: codetether_provider_copilot::application::Identity + 'static, L: codetether_provider_factory::application::LocalProvider + 'static>(key: String) -> anyhow::Result<()> {
 /// use codetether_provider_factory::{Host, application::ApplicationHost};
 /// let _provider = ApplicationHost::<I, L>::copilot_new(key)?;
 /// # Ok(()) }

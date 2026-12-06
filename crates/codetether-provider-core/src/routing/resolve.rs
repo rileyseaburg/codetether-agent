@@ -32,6 +32,8 @@ pub fn resolve_model(
             "local-cuda" | "localcuda" => "local_cuda",
             "zhipuai" => "zai",
             "gsai" | "usai-gov" => "usai",
+            "unsloth-studio" | "remote-llm" | "remote_llm" => "unsloth",
+            "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4" => "qwen4",
             other => other,
         };
 

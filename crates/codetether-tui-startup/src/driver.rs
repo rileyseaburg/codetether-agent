@@ -66,11 +66,15 @@ pub async fn run<H: Host>(
     let cwd = std::env::current_dir().unwrap_or_default();
     let mut app = H::draw(&mut terminal_runtime.terminal, &cwd, allow_network)?;
     let bus = crate::bus::start();
-    let peer = H::peer(a2a_options, bus.clone()).await;
 
-    // Resolve the durable session before hydrating the session-backed frame.
-    // This prevents a blank placeholder from being allocated and discarded.
-    let mut startup = crate::load::<H>(&cwd, bus.clone(), session_id.as_deref()).await;
+    // Start the optional A2A peer concurrently with provider, session, config
+    // and workspace hydration so listener/mDNS setup never sits serially in
+    // front of startup loading. Resolve the durable session before hydrating
+    // the session-backed frame so no blank placeholder is allocated and dropped.
+    let (peer, mut startup) = tokio::join!(
+        H::peer(a2a_options, bus.clone()),
+        crate::load::<H>(&cwd, bus.clone(), session_id.as_deref()),
+    );
     let resolved = H::resolve(startup.session_load.take(), &bus).await?;
     let mut session = resolved.session;
 

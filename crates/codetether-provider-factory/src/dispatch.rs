@@ -181,6 +181,9 @@ pub fn dispatch<H: crate::Host>(
                 provider_id
             );
         }
+        "unsloth" | "unsloth-studio" | "remote-llm" | "remote_llm" => {
+            crate::unsloth::dispatch(api_key, secrets)
+        }
         "groq" | "togetherai" | "fireworks-ai" | "mistral" | "nvidia" | "alibaba" | "openai"
         | "azure" | "novita" => {
             crate::special::dispatch_openai_compat(api_key, secrets, provider_id)

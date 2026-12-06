@@ -37,5 +37,28 @@ pub(super) fn register(registry: &mut impl Registry, config: &Config) -> Result<
             }
         }
     }
+    for provider_name in ["unsloth", "unsloth-studio", "remote-llm", "remote_llm"] {
+        if let Some(pc) = config.providers.get(provider_name)
+            && let Some(key) = &pc.api_key
+        {
+            registry.register(crate::unsloth::provider(key, pc.base_url.as_deref())?);
+            break;
+        }
+    }
+    for provider_name in [
+        "qwen4",
+        "qwen4-local",
+        "qwen4_local",
+        "local-qwen4",
+        "local_qwen4",
+    ] {
+        if let Some(pc) = config.providers.get(provider_name) {
+            registry.register(crate::qwen4::provider(
+                pc.api_key.as_deref(),
+                pc.base_url.as_deref(),
+            )?);
+            break;
+        }
+    }
     Ok(())
 }

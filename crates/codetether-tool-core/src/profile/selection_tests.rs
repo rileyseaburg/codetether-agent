@@ -27,6 +27,22 @@ fn automatic_mode_uses_discovery_for_web_routed_providers() {
         RequestedProfile::Automatic,
         "lmstudio"
     ));
+    assert!(provider_rules::resolve_discovery(
+        RequestedProfile::Automatic,
+        "qwen4"
+    ));
+    assert!(!provider_rules::resolve_discovery(
+        RequestedProfile::Full,
+        "qwen4"
+    ));
+    assert!(provider_rules::resolve_discovery(
+        RequestedProfile::Automatic,
+        "qwen4"
+    ));
+    assert!(!provider_rules::resolve_discovery(
+        RequestedProfile::Full,
+        "qwen4"
+    ));
     assert!(!provider_rules::resolve_discovery(
         RequestedProfile::Full,
         "lmstudio"

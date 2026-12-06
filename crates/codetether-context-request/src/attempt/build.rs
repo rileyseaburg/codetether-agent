@@ -36,7 +36,8 @@ pub async fn build(host: &mut impl Host) -> anyhow::Result<CompletionRequest> {
         temperature: target.temperature,
         top_p: None,
         max_tokens: Some(
-            codetether_context_policy::derivation::completion_limit::session_completion_max_tokens(
+            codetether_context_policy::derivation::completion_limit::session_completion_max_tokens_for_model(
+                target.model,
             ),
         ),
         stop: Vec::new(),

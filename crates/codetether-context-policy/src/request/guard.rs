@@ -1,5 +1,5 @@
 //! Mandatory input budgets and optional-context insertion.
-use crate::derivation::completion_limit::session_completion_max_tokens;
+use crate::derivation::completion_limit::session_completion_max_tokens_for_model;
 use anyhow::{Result, ensure};
 use codetether_provider_core::{CompletionRequest, Message, Role, ToolDefinition};
 
@@ -37,7 +37,7 @@ pub fn finish(
         &request.model,
         request
             .max_tokens
-            .unwrap_or_else(session_completion_max_tokens),
+            .unwrap_or_else(|| session_completion_max_tokens_for_model(&request.model)),
     );
     let mut used = estimate_request(&request.messages, &request.tools);
     ensure!(

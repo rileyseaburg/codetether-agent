@@ -3,6 +3,15 @@ use crate::{Registry, fallback_policy};
 use anyhow::{Context, Result};
 use codetether_bedrock_auth::AwsCredentials;
 mod register;
+mod single;
+pub use single::populate_single_from_vault;
+
+pub(super) fn spawn_bedrock_refresh<H: crate::Host>() {
+    if let Ok(handle) = tokio::runtime::Handle::try_current() {
+        handle.spawn(H::ensure_bedrock_fresh());
+    }
+}
+
 /// Populate a registry from Vault before considering environment fallbacks.
 ///
 /// # Arguments
@@ -25,13 +34,12 @@ pub async fn populate_from_vault<H: crate::Host>(registry: &mut impl Registry) -
     let disable_env = fallback_policy::env_fallback_disabled();
 
     if let Some(mgr) = codetether_secrets::ensure_secrets_manager().await? {
-        // Proactively assess the stored Bedrock key: if it is expired or
-        // near expiry and SSO refresh metadata exists, silently re-mint
-        // and re-save it before any provider is built. No-op otherwise.
-        H::ensure_bedrock_fresh().await;
-
         let providers = mgr.list_configured_providers().await?;
         tracing::info!("Found {} providers configured in Vault", providers.len());
+
+        let has_bedrock_in_vault = providers
+            .iter()
+            .any(|pid| matches!(pid.as_str(), "bedrock" | "aws-bedrock"));
 
         // Fetch every provider's secrets concurrently; each fetch is an
         // independent Vault HTTP round-trip so there's no reason to
@@ -47,6 +55,13 @@ pub async fn populate_from_vault<H: crate::Host>(registry: &mut impl Registry) -
             let secrets = secrets
                 .with_context(|| format!("Vault provider configuration unreadable for '{pid}'"))?;
             register::provider::<H>(registry, pid, Ok(secrets));
+        }
+
+        // Proactively assess the stored Bedrock key in the background so
+        // startup never blocks on AWS SSO network I/O. BedrockProvider adopts
+        // refreshed Vault keys automatically on preflight or 401/403 recovery.
+        if has_bedrock_in_vault {
+            spawn_bedrock_refresh::<H>();
         }
     } else {
         tracing::warn!("Vault not configured, no providers loaded from Vault");

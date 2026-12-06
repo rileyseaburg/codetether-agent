@@ -28,7 +28,15 @@ pub fn system_prompt_for(
 ) -> String {
     let prompt = if prefers_light_system_prompt(selected_provider) {
         codetether_agent_core::builtin::append_project_instructions(
-            if selected_provider == "lmstudio" {
+            if matches!(
+                selected_provider,
+                "lmstudio"
+                    | "qwen4"
+                    | "qwen4-local"
+                    | "qwen4_local"
+                    | "local-qwen4"
+                    | "local_qwen4"
+            ) {
                 "You are CodeTether, a local coding assistant. Be concise. Use tools only when needed. \
 Discover additional tools with list_tools instead of guessing tool arguments. \
 Read applicable repository instructions before editing. Preserve unrelated changes. \

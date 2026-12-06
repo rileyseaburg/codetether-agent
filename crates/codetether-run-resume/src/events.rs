@@ -30,7 +30,7 @@ pub async fn execute_prompt_with_resume_events<S: crate::RunSession>(
     workspace: &Path,
     event_tx: mpsc::Sender<SessionEvent<S>>,
 ) -> Result<SessionResult> {
-    let registry = S::load_registry().await?;
+    let registry = session.load_registry_for_session().await?;
     let mut prompt_text = message.to_string();
     let mut resumes_left = resume_attempts.unwrap_or(0);
     loop {

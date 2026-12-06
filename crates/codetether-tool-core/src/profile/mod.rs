@@ -55,7 +55,10 @@ pub fn apply_for_provider(definitions: Vec<ToolDefinition>, provider: &str) -> V
         return catalog::sort(catalog::retain_mux_manager_tools(definitions));
     }
     if selection::use_discovery_profile(provider) {
-        if provider == "lmstudio" {
+        if matches!(
+            provider,
+            "lmstudio" | "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4"
+        ) {
             // Keep startup schemas small; list_tools can promote specialists
             // without removing them from the executable registry.
             let local = lmstudio::retain_tools(definitions);

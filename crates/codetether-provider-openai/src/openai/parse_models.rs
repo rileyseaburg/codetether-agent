@@ -8,6 +8,12 @@ use super::OpenAIProvider;
 
 impl OpenAIProvider {
     pub(super) fn parse_models_payload(payload: &Value, provider_name: &str) -> Vec<ModelInfo> {
+        if super::unsloth::is_unsloth_provider(provider_name) {
+            return super::unsloth::parse_models(payload, provider_name);
+        }
+        if super::qwen4::is_qwen4_provider(provider_name) {
+            return super::qwen4::parse_models(payload, provider_name);
+        }
         payload
             .get("data")
             .and_then(Value::as_array)

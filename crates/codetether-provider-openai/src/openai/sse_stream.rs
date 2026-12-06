@@ -16,7 +16,10 @@ use super::sse_drive::drive;
 impl OpenAIProvider {
     /// True for providers whose models stream vendor `reasoning_content`.
     pub(super) fn uses_reasoning_stream(&self) -> bool {
-        matches!(self.provider_name.as_str(), "cerebras" | "groq") || self.is_lmstudio()
+        matches!(self.provider_name.as_str(), "cerebras" | "groq")
+            || self.is_lmstudio()
+            || self.is_unsloth()
+            || self.is_qwen4()
     }
 
     /// Stream a completion via raw SSE, capturing reasoning content.
@@ -27,8 +30,10 @@ impl OpenAIProvider {
     ) -> Result<futures::stream::BoxStream<'static, StreamChunk>> {
         let url = format!("{}/chat/completions", self.api_base.trim_end_matches('/'));
         let mut req = self.http.post(url).json(&body);
-        if self.is_lmstudio() {
-            // Cold local prefill can exceed the default 45-second HTTP budget.
+        if self.is_qwen4() {
+            req = req.timeout(super::qwen4::request_timeout());
+        } else if self.is_lmstudio() || self.is_unsloth() {
+            // Cold local or self-hosted remote prefill can exceed the default 45-second HTTP budget.
             req = req.timeout(std::time::Duration::from_secs(600));
         }
         if let Some(key) = self.api_key.as_deref().filter(|k| !k.is_empty()) {

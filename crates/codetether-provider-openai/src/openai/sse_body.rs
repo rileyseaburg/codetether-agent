@@ -44,6 +44,10 @@ impl OpenAIProvider {
         }
         if self.provider_name == "groq" {
             super::groq::streaming_options(&mut body, request);
+        } else if self.is_unsloth() {
+            super::unsloth::streaming_options(&mut body, request);
+        } else if self.is_qwen4() {
+            super::qwen4::streaming_options(&mut body, request);
         }
         body
     }

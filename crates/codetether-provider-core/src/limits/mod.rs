@@ -46,6 +46,15 @@ pub fn context_window_for_model(model: &str) -> usize {
     // ── Most specific patterns first ───────────────────────────────
     if limits_million::has_million_token_context(&m) {
         1_000_000
+    } else if m == "qwen4-35b"
+        || m.starts_with("qwen4/")
+        || m.starts_with("qwen4-local/")
+        || m.starts_with("qwen4_local/")
+        || m.starts_with("local-qwen4/")
+        || m.starts_with("local_qwen4/")
+    {
+        // Local llama.cpp Qwen4-35B-A3B (`run-qwen4.sh`) runs with `-c 32768`.
+        32_768
     } else if m.contains("glm-5") || m.contains("glm5") {
         200_000
     } else if m.contains("kimi-k2") || m.contains("kimi.k2") {

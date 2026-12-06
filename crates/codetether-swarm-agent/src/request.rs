@@ -10,7 +10,9 @@ pub(super) async fn execute<H: crate::Host>(state: &State<H>) -> Result<Outcome>
         &state.inner.tools,
         &state.inner.model,
         state.inner.conversation.temperature,
-        codetether_context_policy::derivation::completion_limit::session_completion_max_tokens(),
+        codetether_context_policy::derivation::completion_limit::session_completion_max_tokens_for_model(
+            &state.inner.model,
+        ),
     );
     codetether_swarm_core::agent_loop::request::execute(
         state.inner.conversation.deadline,
