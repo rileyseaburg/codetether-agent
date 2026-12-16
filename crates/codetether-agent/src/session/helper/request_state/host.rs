@@ -38,6 +38,11 @@ impl codetether_request_preparation::Host for NativeHost<'_> {
         super::tools::advertised_tools(supported, tools, provider)
     }
     fn compose(&self, prompt: &str) -> String {
+        if codetether_provider_openai::is_qwen4_provider(self.provider.name())
+            && matches!(self.session.agent.as_str(), "build" | "default")
+        {
+            return crate::session::tasks::turn_instructions::local_coding(prompt.to_owned());
+        }
         crate::session::tasks::runtime::compose(prompt, &self.session.id)
     }
 }

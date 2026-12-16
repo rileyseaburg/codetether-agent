@@ -26,17 +26,16 @@ pub fn system_prompt_for(
     cwd: &Path,
     prior_context_allowed: bool,
 ) -> String {
+    if is_qwen4_provider(selected_provider) {
+        let mut prompt = qwen4_system_prompt(cwd);
+        if !model_supports_tools && !advertised_tools.is_empty() {
+            prompt = inject_tool_prompt(&prompt, advertised_tools);
+        }
+        return prompt;
+    }
     let prompt = if prefers_light_system_prompt(selected_provider) {
         codetether_agent_core::builtin::append_project_instructions(
-            if matches!(
-                selected_provider,
-                "lmstudio"
-                    | "qwen4"
-                    | "qwen4-local"
-                    | "qwen4_local"
-                    | "local-qwen4"
-                    | "local_qwen4"
-            ) {
+            if selected_provider == "lmstudio" {
                 "You are CodeTether, a local coding assistant. Be concise. Use tools only when needed. \
 Discover additional tools with list_tools instead of guessing tool arguments. \
 Read applicable repository instructions before editing. Preserve unrelated changes. \
@@ -58,3 +57,9 @@ Never invent tool results or claim tests ran without evidence."
     };
     codetether_a2a_discovery::peer_prompt::append(prompt)
 }
+
+mod qwen4;
+use qwen4::{is_qwen4_provider, qwen4_system_prompt};
+
+#[cfg(test)]
+mod tests;

@@ -10,16 +10,14 @@ pub(crate) fn parse(value: &Value) -> Vec<ModelInfo> {
         .flatten()
         .filter_map(|entry| {
             let id = entry.as_str().or_else(|| entry.get("id")?.as_str())?;
-            let context_window = if id.contains("glm-5.2")
-                || id.contains("glm-5.3")
-                || id.contains("glm-5.4")
-            {
-                1_000_000
-            } else if id.contains("glm-5") {
-                200_000
-            } else {
-                128_000
-            };
+            let context_window =
+                if id.contains("glm-5.2") || id.contains("glm-5.3") || id.contains("glm-5.4") {
+                    1_000_000
+                } else if id.contains("glm-5") {
+                    200_000
+                } else {
+                    128_000
+                };
             Some(ModelInfo {
                 id: id.into(),
                 name: id.into(),

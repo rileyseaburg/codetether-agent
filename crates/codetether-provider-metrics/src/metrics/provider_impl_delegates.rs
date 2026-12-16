@@ -9,6 +9,10 @@ macro_rules! delegate_metrics_provider_basics {
             self.inner.resolved_model_identity(model)
         }
 
+        fn supports_reasoning_replay(&self) -> bool {
+            self.inner.supports_reasoning_replay()
+        }
+
         fn supports_structured_streaming(&self) -> bool {
             self.inner.supports_structured_streaming()
         }

@@ -18,7 +18,7 @@ pub enum RustAction {
     Run,
     /// Execute tests with ra-jit (not authoritative rustc validation).
     Test,
-    /// Normal Cargo checking, including borrow checking.
+    /// Check workspace targets with default features, including borrow checking.
     Check,
     /// Build with the repository release pipeline, then attempt guarded publication.
     #[serde(rename = "cache-build")]

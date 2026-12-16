@@ -12,11 +12,11 @@ struct AgentImageView: View {
         }.task(id: path) {
             failed = false
             do {
-                guard let token = try TokenStore.read() else { throw ClientError.missingToken }
                 var url = URLComponents(url: ServerClient.origin.appendingPathComponent("mobile/image"), resolvingAgainstBaseURL: false)!
                 url.queryItems = [URLQueryItem(name: "path", value: path)]
                 var request = URLRequest(url: url.url!)
-                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                request.httpMethod = "GET"
+                request = try await AuthCoordinator.shared.authorize(request)
                 let session = URLSession(configuration: .ephemeral, delegate: RejectRedirects(), delegateQueue: nil)
                 defer { session.invalidateAndCancel() }
                 let (data, response) = try await session.data(for: request)

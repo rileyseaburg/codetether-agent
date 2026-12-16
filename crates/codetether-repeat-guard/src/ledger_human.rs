@@ -37,6 +37,7 @@ impl ProgressLedger {
     /// assert_eq!(ledger.stagnant_results, 0);
     /// ```
     pub fn new_user_epoch(&mut self) {
+        self.step.human = self.step.human.saturating_add(1);
         self.epoch = self.epoch.saturating_add(1);
         self.stagnant_results = 0;
         self.review = Default::default();

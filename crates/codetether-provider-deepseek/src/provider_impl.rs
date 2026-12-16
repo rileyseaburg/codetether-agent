@@ -12,12 +12,12 @@ use super::DeepSeekProvider;
 
 #[async_trait]
 impl Provider for DeepSeekProvider {
-    fn name(&self) -> &str {
-        "deepseek"
+    fn supports_reasoning_replay(&self) -> bool {
+        true
     }
 
-    fn supports_structured_streaming(&self) -> bool {
-        false
+    fn name(&self) -> &str {
+        "deepseek"
     }
 
     async fn list_models(&self) -> Result<Vec<ModelInfo>> {
@@ -25,16 +25,14 @@ impl Provider for DeepSeekProvider {
     }
 
     async fn complete(&self, request: CompletionRequest) -> Result<CompletionResponse> {
-        self.complete_non_streaming(request).await
+        let stream = self.complete_stream(request).await?;
+        codetether_stream_drain::collect_stream_completion_with_events::<()>(stream, None).await
     }
 
     async fn complete_stream(
         &self,
-        _request: CompletionRequest,
+        request: CompletionRequest,
     ) -> Result<BoxStream<'static, StreamChunk>> {
-        anyhow::bail!(
-            "Provider '{}' does not support structured streaming",
-            self.name()
-        )
+        self.open_stream(request).await
     }
 }

@@ -16,7 +16,7 @@ pub(super) async fn consume(stream: &mut BoxStream<'static, StreamChunk>) -> Res
                 break;
             }
             StreamChunk::Error(error) => anyhow::bail!(error),
-            StreamChunk::KeepAlive => {}
+            StreamChunk::KeepAlive | StreamChunk::PromptProgress { .. } => {}
             other => anyhow::bail!("Unexpected Bonsai event: {other:?}"),
         }
     }

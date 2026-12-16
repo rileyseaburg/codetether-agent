@@ -29,6 +29,9 @@ pub fn build<H: Factory>(
     let mut registry = H::provider(Arc::clone(&provider), model.to_string());
     H::application_mcp(&mut registry);
     commands(&mut registry, cwd);
+    registry.register(Arc::new(codetether_skill_tool::SkillTool::for_workspace(
+        cwd,
+    )));
     registry.register(H::lsp(file_uri::build(cwd)));
     H::search(&mut registry, provider);
     if !prior_context_allowed {

@@ -12,6 +12,11 @@ pub struct LoopState {
     pub output: String,
     /// Optional maximum provider/tool iterations allowed for the turn.
     pub max_steps: Option<usize>,
+    pub(crate) build: Option<crate::response::BuildEvidence>,
+    pub(crate) stagnant_steps: u32,
+    pub(crate) tracked_files: usize,
+    pub(crate) shorter_requested: bool,
+    pub(crate) human_epoch: u64,
     /// Number of failed post-edit validation attempts.
     pub validation_retries: u8,
     /// Exact tool invocations declined by the user during this turn.
@@ -22,6 +27,13 @@ pub struct LoopState {
     pub build_retries: u8,
     /// Retries after prose promised but omitted a native tool call.
     pub native_retries: u8,
+    /// Consecutive completions with hidden reasoning and no visible text or calls.
+    pub(crate) thinking_only_turns: u8,
+    pub(crate) thinking_lengths: Option<(String, String, u8)>,
+    /// Output budget on the last dispatched completion request.
+    pub(crate) max_tokens: Option<usize>,
+    /// Tool invocations during this run, excluding rejected and malformed calls.
+    pub tools_executed: usize,
     /// Correlation identifier used for agent-bus messages.
     pub turn_id: String,
     /// Baseline for durable goal elapsed-time accounting.

@@ -9,6 +9,10 @@ pub(super) fn parameters() -> Value {
                 "description": "Action to perform: 'list' (show available skills) or 'load' (load a skill)",
                 "enum": ["list", "load"]
             },
+            "query": {
+                "type": "string",
+                "description": "Optional case-insensitive name or description filter for list"
+            },
             "skill_name": {
                 "type": "string",
                 "description": "Name of the skill to load (required for 'load' action)"

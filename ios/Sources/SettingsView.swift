@@ -3,43 +3,70 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var model: ConnectionModel
     @Environment(\.dismiss) private var dismiss
-    @State private var token = ""
-    @State private var error: String?
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Server") { Text(ServerClient.origin.absoluteString).font(.footnote) }
-                Section {
-                    SecureField("Bearer token", text: $token)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .privacySensitive()
-                    Button("Save & connect") { save() }
-                        .disabled(token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                } header: { Text("Authentication") } footer: {
-                    Text("Stored only in this iPhone’s Keychain. Never included in the app or synced to iCloud.")
+                Section("Server") {
+                    LabeledContent("API", value: ServerClient.origin.absoluteString)
+                        .font(.footnote)
+                    LabeledContent("Identity", value: OIDCConfig.issuer)
+                        .font(.footnote)
                 }
-                if let error { Text(error).foregroundStyle(.red) }
-                Button("Remove saved token", role: .destructive) {
-                    do { try model.disconnect(); token = ""; dismiss() }
-                    catch { self.error = error.localizedDescription }
+
+                Section {
+                    if let account = model.account {
+                        LabeledContent("User", value: account.username ?? account.email ?? account.subject)
+                        if let email = account.email {
+                            LabeledContent("Email", value: email)
+                        }
+                        LabeledContent("Device Key", value: String(account.keyThumbprint.prefix(12)) + "…")
+                            .font(.footnote.monospaced())
+                        Button("Refresh connection") {
+                            Task { await model.refresh() }
+                        }
+                        .disabled(model.busy)
+                    } else {
+                        Button {
+                            Task {
+                                await model.signIn()
+                                if model.account != nil { dismiss() }
+                            }
+                        } label: {
+                            HStack {
+                                Image(systemName: "person.badge.key.fill")
+                                Text(model.busy ? "Signing in…" : "Sign in with Keycloak")
+                            }
+                        }
+                        .disabled(model.busy)
+                    }
+                } header: {
+                    Text("Zero-Trust Authentication")
+                } footer: {
+                    Text("Authenticates with Keycloak (PKCE S256) and binds tokens to a non-exportable Secure Enclave device key (RFC 9449 DPoP). No static bearer token is stored.")
+                }
+
+                if let error = model.error {
+                    Text(error).foregroundStyle(.red)
+                }
+
+                if model.pendingRemoteRevocation {
+                    Text("Signed out locally. Remote session revocation will complete when online.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                if model.isSignedIn {
+                    Button("Sign out", role: .destructive) {
+                        Task {
+                            await model.disconnect()
+                            dismiss()
+                        }
+                    }
                 }
             }
             .navigationTitle("Settings")
             .toolbar { Button("Done") { dismiss() } }
         }
-    }
-
-    private func save() {
-        let clean = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty, clean.rangeOfCharacter(from: .controlCharacters) == nil else {
-            error = "Enter a single bearer token."; return
-        }
-        do {
-            try TokenStore.save(clean)
-            token = ""
-            dismiss()
-            Task { await model.refresh() }
-        } catch { self.error = error.localizedDescription }
     }
 }

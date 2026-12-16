@@ -22,6 +22,14 @@ pub async fn record(
     elapsed: Duration,
 ) -> anyhow::Result<()> {
     let (provider, model) = host.target();
+    tracing::debug!(
+        provider, model, finish_reason = ?response.finish_reason,
+        prompt_tokens = response.usage.prompt_tokens,
+        completion_tokens = response.usage.completion_tokens,
+        total_tokens = response.usage.total_tokens,
+        elapsed_ms = elapsed.as_millis() as u64,
+        "Provider step completed"
+    );
     codetether_provider_metrics::record_step_usage(provider, model, &response.usage);
     super::account::account_goal(host, response).await?;
     let Some(tx) = host.events() else {

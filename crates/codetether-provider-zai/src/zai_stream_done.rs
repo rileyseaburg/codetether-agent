@@ -34,6 +34,12 @@ pub(super) fn finish(
     if let Some(msg) = super::capture::fault::check(*seen, frames_seen, last_finish) {
         chunks.push(StreamChunk::Error(msg));
     }
+    if last_finish.is_some() {
+        chunks.push(StreamChunk::FinishReason(crate::completion::finish(
+            last_finish,
+            seen.tool_calls,
+        )));
+    }
     chunks.push(StreamChunk::Done { usage });
 }
 

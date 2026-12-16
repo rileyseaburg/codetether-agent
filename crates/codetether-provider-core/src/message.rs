@@ -20,3 +20,43 @@ pub struct Message {
     /// Ordered content blocks (text, images, tool calls, etc.).
     pub content: Vec<ContentPart>,
 }
+
+impl Message {
+    /// Recognize a standalone greeting without treating a greeting plus a task as chat.
+    ///
+    /// # Arguments
+    /// * `text` — The entire human message, before prompt enrichment.
+    /// # Returns
+    /// True only for a short, complete salutation.
+    /// # Examples
+    /// ```
+    /// use codetether_provider_core::Message;
+    /// assert!(Message::is_greeting_text("Hello!"));
+    /// assert!(!Message::is_greeting_text("Hello, fix the build"));
+    /// ```
+    pub fn is_greeting_text(text: &str) -> bool {
+        if text.len() > 64 {
+            return false;
+        }
+        matches!(
+            text.trim()
+                .trim_end_matches(['!', '.', '?'])
+                .trim_end()
+                .to_ascii_lowercase()
+                .as_str(),
+            "hello"
+                | "hi"
+                | "hey"
+                | "hello there"
+                | "hi there"
+                | "hey there"
+                | "good morning"
+                | "good afternoon"
+                | "good evening"
+                | "👋"
+        )
+    }
+}
+#[cfg(test)]
+#[path = "greeting_tests.rs"]
+mod greeting_tests;

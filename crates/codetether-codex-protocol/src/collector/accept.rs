@@ -7,7 +7,9 @@ impl CompletionCollector {
     /// Returns the provider error carried by an error chunk.
     pub fn accept(&mut self, chunk: StreamChunk) -> Result<()> {
         match chunk {
-            StreamChunk::KeepAlive => {}
+            StreamChunk::KeepAlive
+            | StreamChunk::PromptProgress { .. }
+            | StreamChunk::FinishReason(_) => {}
             StreamChunk::Text(delta) => self.text.push_str(&delta),
             StreamChunk::ToolCallStart { id, name } => self.start_tool(id, name),
             StreamChunk::ToolCallDelta {

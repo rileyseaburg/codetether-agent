@@ -22,7 +22,15 @@ impl SseChunkStream {
             "content_block_start" => self.blocks.start(&event),
             "content_block_delta" => self.blocks.delta(&event),
             "message_start" | "message_delta" => {
-                super::super::sse_message_delta::parse(&event, &mut self.usage)
+                let done = super::super::sse_message_delta::parse(&event, &mut self.usage)?;
+                if let Some(reason) = event["delta"]["stop_reason"]
+                    .as_str()
+                    .and_then(codetether_provider_core::FinishReason::from_wire)
+                {
+                    self.pending_done = Some(done);
+                    return Some(StreamChunk::FinishReason(reason));
+                }
+                Some(done)
             }
             _ => None,
         }

@@ -36,14 +36,18 @@ pub const CAPTURE_DIR_ENV: &str = "CODETETHER_ZAI_CAPTURE_DIR";
 /// assert_eq!(record("data: {}\n"), "data: {}\n");
 /// ```
 pub fn record(fragment: &str) -> &str {
-    if let Ok(dir) = std::env::var(CAPTURE_DIR_ENV) {
-        append(&dir, fragment);
-    }
+    record_bytes(fragment.as_bytes());
     fragment
 }
 
+pub(crate) fn record_bytes(fragment: &[u8]) {
+    if let Ok(dir) = std::env::var(CAPTURE_DIR_ENV) {
+        append(&dir, fragment);
+    }
+}
+
 /// Appends `fragment` to a per-process capture file inside `dir`.
-pub(crate) fn append(dir: &str, fragment: &str) {
+pub(crate) fn append(dir: &str, fragment: impl AsRef<[u8]>) {
     let dir = PathBuf::from(dir.trim());
     if dir.as_os_str().is_empty() || std::fs::create_dir_all(&dir).is_err() {
         return;
@@ -58,7 +62,7 @@ pub(crate) fn append(dir: &str, fragment: &str) {
         .append(true)
         .open(path)
     {
-        let _ = file.write_all(fragment.as_bytes());
+        let _ = file.write_all(fragment.as_ref());
     }
 }
 

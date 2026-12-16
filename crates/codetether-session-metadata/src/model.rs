@@ -1,9 +1,6 @@
 //! Persistent configuration attached to one conversation session.
 
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-
-use crate::defaults as support;
 
 /// Persistent, user-facing configuration for a session.
 /// # Examples
@@ -15,7 +12,7 @@ use crate::defaults as support;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct SessionMetadata {
     /// Workspace directory the session operates in.
-    pub directory: Option<PathBuf>,
+    pub directory: Option<std::path::PathBuf>,
     /// Keep a task-owned checkout when parent settings are refreshed on resume.
     /// Spawned worktree children pin their directory for their entire lifetime.
     #[serde(default)]
@@ -23,7 +20,7 @@ pub struct SessionMetadata {
     /// Provider/model selector for the session.
     pub model: Option<String>,
     /// Optional snapshot of the workspace knowledge graph.
-    pub knowledge_snapshot: Option<PathBuf>,
+    pub knowledge_snapshot: Option<std::path::PathBuf>,
     /// Execution provenance retained for audit records.
     pub provenance: Option<codetether_provenance::ExecutionProvenance>,
     /// Whether pending edit previews are applied automatically.
@@ -42,10 +39,10 @@ pub struct SessionMetadata {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inherited_prior_context_allowed: Option<bool>,
     /// Whether slash-command autocomplete is enabled.
-    #[serde(default = "support::slash_autocomplete")]
+    #[serde(default = "crate::defaults::slash_autocomplete")]
     pub slash_autocomplete: bool,
     /// Whether commands should use an isolated worktree.
-    #[serde(default = "support::use_worktree")]
+    #[serde(default = "crate::defaults::use_worktree")]
     pub use_worktree: bool,
     /// Whether the session has been publicly shared.
     pub shared: bool,
@@ -60,6 +57,9 @@ pub struct SessionMetadata {
     /// Learned delegation routing state.
     #[serde(default)]
     pub delegation: codetether_context_policy::delegation::DelegationState,
+    /// Last local coding boundary, independent of the CLI step-limit checkpoint.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_checkpoint: Option<crate::LocalCheckpoint>,
     /// Resumable agent-loop checkpoint.
     #[serde(default)]
     pub run_checkpoint: Option<codetether_run_checkpoint::RunCheckpoint>,

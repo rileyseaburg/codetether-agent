@@ -32,7 +32,10 @@ pub async fn generate_with<S: TitleSession>(
     if session.title().is_some() {
         return Ok(());
     }
-    if provider.name() == "bedrock" {
+    if matches!(
+        provider.name(),
+        "bedrock" | "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4"
+    ) {
         return crate::lifecycle::generate(session).await;
     }
     let Some(seed) = crate::seed::first_user_text(session.messages()) else {

@@ -39,11 +39,16 @@ impl OpenAIProvider {
         if let Some(key) = self.api_key.as_deref().filter(|k| !k.is_empty()) {
             req = req.bearer_auth(key);
         }
-        let response = req.send().await.context("send reasoning stream request")?;
+        let response = req
+            .send()
+            .await
+            .context("send reasoning stream request")
+            .map_err(|err| self.qwen4_restart_hint(err))?;
         let status = response.status();
         if !status.is_success() {
             let text = response.text().await.unwrap_or_default();
-            let msg = format!("{} stream error ({status}): {}", request.model, text);
+            let hint = self.qwen4_loading_hint(status, &text);
+            let msg = format!("{} stream error ({status}): {text}{hint}", request.model);
             return Ok(futures::stream::iter(vec![
                 StreamChunk::Error(msg),
                 StreamChunk::Done { usage: None },

@@ -46,6 +46,11 @@ pub fn context_window_for_model(model: &str) -> usize {
     // ── Most specific patterns first ───────────────────────────────
     if limits_million::has_million_token_context(&m) {
         1_000_000
+    } else if m.contains("gpt-6.3-astra") {
+        // GPT-6.3 Astra: 272k working window (872k maximum) per the Codex
+        // bundled catalog in openai/codex@219674a. Unlike `gpt-6-astra`, it is
+        // not treated as a million-token model.
+        272_000
     } else if m == "qwen4-35b"
         || m.starts_with("qwen4/")
         || m.starts_with("qwen4-local/")
@@ -82,5 +87,9 @@ pub fn context_window_for_model(model: &str) -> usize {
 #[cfg(test)]
 #[path = "limits_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "limits_gpt_6_3_astra_tests.rs"]
+mod gpt_6_3_astra_tests;
 
 mod families;

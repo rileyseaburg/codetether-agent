@@ -1,31 +1,33 @@
-//! Format discovered skills or the empty-directory help message.
-use super::SkillTool;
-use anyhow::Result;
+//! Render the refreshed catalog, including the source of each winning skill.
+use super::{catalog, roots::Scope};
 use codetether_tool_core::ToolResult;
-impl SkillTool {
-    pub(super) async fn list_result(&self) -> Result<ToolResult> {
-        let skills = self.list_skills().await?;
-        if skills.is_empty() {
-            Ok(ToolResult::success(format!(
-                "No skills found. Create skills in: {}\n\
-                        \n\
-                        Skill format:\n\
-                        - Directory: ~/.codetether/skills/<skill-name>/SKILL.md\n\
-                        - File: ~/.codetether/skills/<skill-name>.md\n\
-                        \n\
-                        A skill file contains markdown instructions the agent follows.",
-                self.skills_dir.display()
-            )))
+use std::fmt::Write;
+
+pub(super) fn list(scope: &Scope, query: &str) -> ToolResult {
+    let query = query.to_lowercase();
+    let mut skills: Vec<_> = catalog::entries(scope).map(|(skill, _)| skill).collect();
+    skills.retain(|skill| {
+        skill.name.to_lowercase().contains(&query)
+            || skill.description.to_lowercase().contains(&query)
+    });
+    if skills.is_empty() {
+        return ToolResult::success(if query.is_empty() {
+            "No skills found. Create .codetether/skills/<name>/SKILL.md or ~/.codetether/skills/<name>.md."
         } else {
-            Ok(ToolResult::success(format!(
-                "Available skills ({}):\n{}",
-                skills.len(),
-                skills
-                    .iter()
-                    .map(|s| format!("  - {}", s))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            )))
-        }
+            "No matching skills. Omit query to list all skills."
+        });
     }
+    let mut text = format!("Available skills ({}):", skills.len());
+    skills.sort_unstable_by(|a, b| a.name.cmp(&b.name));
+    for skill in skills {
+        let name = skill.name;
+        let mode = if skill.manual { " [manual]" } else { "" };
+        let _ = write!(
+            text,
+            "\n- {name}{mode} — {}\n  {}",
+            skill.description,
+            skill.path.display()
+        );
+    }
+    ToolResult::success(text).truncate_to(codetether_tool_core::tool_output_budget())
 }

@@ -6,11 +6,9 @@
 //! extracts live `meta.n_ctx` from `/v1/models`, enables raw-SSE reasoning +
 //! tool streaming, and honors `QWEN4_TIMEOUT` and `QWEN4_THINKING`.
 
-use std::time::Duration;
-
 use anyhow::{Result, ensure};
 use codetether_provider_core::{CompletionRequest, ModelInfo};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::OpenAIProvider;
 use super::parse_models::value_to_usize;
@@ -168,36 +166,14 @@ pub(super) fn parse_models(payload: &Value, provider_name: &str) -> Vec<ModelInf
         .collect()
 }
 
-pub(super) fn thinking_override_from_env() -> Option<bool> {
-    ["CODETETHER_QWEN4_THINKING", "QWEN4_THINKING"]
-        .iter()
-        .find_map(|var| std::env::var(var).ok())
-        .and_then(|value| match value.trim().to_ascii_lowercase().as_str() {
-            "1" | "true" | "yes" | "on" => Some(true),
-            "0" | "false" | "no" | "off" => Some(false),
-            _ => None,
-        })
-}
+mod options;
+mod recovery;
+mod scope;
+pub(super) use options::streaming_options;
+pub use scope::with_qwen4_thinking;
 
-pub(super) fn streaming_options(body: &mut Value, request: &CompletionRequest) {
-    if !request.stop.is_empty() {
-        body["stop"] = json!(request.stop);
-    }
-    if let Some(enable_thinking) = thinking_override_from_env() {
-        body["chat_template_kwargs"] = json!({ "enable_thinking": enable_thinking });
-    }
-}
-
-pub(super) fn request_timeout() -> Duration {
-    let secs = ["CODETETHER_QWEN4_TIMEOUT", "QWEN4_TIMEOUT"]
-        .iter()
-        .find_map(|var| std::env::var(var).ok())
-        .and_then(|value| value.trim().parse::<u64>().ok())
-        .filter(|&secs| secs > 0)
-        .unwrap_or(QWEN4_DEFAULT_TIMEOUT_SECS)
-        .clamp(10, 3_600);
-    Duration::from_secs(secs)
-}
+mod timeout;
+pub(super) use timeout::request_timeout;
 
 fn default_model_from_env() -> String {
     ["QWEN4_MODEL", "CODETETHER_QWEN4_MODEL"]
@@ -216,6 +192,24 @@ impl OpenAIProvider {
         is_qwen4_provider(&self.provider_name)
     }
 
+    /// Discover and cache `/v1/models` once per `OpenAIProvider` instance so
+    /// startup context probing and `"default"` alias resolution share a single
+    /// round-trip. Empty results are not cached so cold-start retries succeed.
+    pub(super) async fn qwen4_discovered_models(&self) -> Vec<ModelInfo> {
+        self.qwen4_models
+            .get_or_try_init(|| async {
+                let models = self.discover_models_from_api().await;
+                if models.is_empty() {
+                    Err(())
+                } else {
+                    Ok(models)
+                }
+            })
+            .await
+            .cloned()
+            .unwrap_or_default()
+    }
+
     /// Resolve `"default"`, `"qwen4"`, or an empty model id to the active
     /// `llama-server` model alias reported by `/v1/models` (or `qwen4-35b`).
     pub(super) async fn resolve_qwen4_model(&self, request: &mut CompletionRequest) {
@@ -223,7 +217,7 @@ impl OpenAIProvider {
         if !requested.is_empty() && requested != "default" && requested != QWEN4_PROVIDER_NAME {
             return;
         }
-        let models = self.discover_models_from_api().await;
+        let models = self.qwen4_discovered_models().await;
         let resolved = models
             .first()
             .map(|model| model.id.clone())

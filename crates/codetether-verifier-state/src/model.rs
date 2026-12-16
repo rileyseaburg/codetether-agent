@@ -38,13 +38,9 @@ pub fn select_verifier_model(
     current: Option<&str>,
     default: Option<&str>,
 ) -> Option<String> {
-    let independent_default = default.filter(|d| !super::is_self_review(d, current));
-    [override_model, independent_default, current, default]
-        .into_iter()
-        .flatten()
-        .map(str::trim)
-        .find(|model| !model.is_empty())
-        .map(str::to_string)
+    crate::attempts::verifier_model_attempts(override_model, current, default)
+        .first()
+        .cloned()
 }
 
 /// Resolve the verifier model from the TUI selection, environment, worker, and config.
@@ -68,17 +64,9 @@ pub fn select_verifier_model(
 /// # });
 /// ```
 pub async fn resolve_verifier_model(current: Option<&str>) -> anyhow::Result<String> {
-    let override_model =
-        super::selected_verifier_model().or_else(|| std::env::var(VERIFIER_MODEL_ENV).ok());
-    let config = codetether_config::Config::load().await?;
-    let model = select_verifier_model(
-        override_model.as_deref(),
-        current,
-        config.default_model.as_deref(),
-    )
-    .ok_or_else(|| {
-        anyhow::anyhow!("no model available for the goal verifier; set {VERIFIER_MODEL_ENV}")
-    })?;
+    let mut attempts = crate::attempts::resolve_verifier_model_attempts(current).await?;
+    // The resolver errors instead of returning an empty list.
+    let model = attempts.remove(0);
     super::warn_if_self_review(&model, current);
     Ok(model)
 }

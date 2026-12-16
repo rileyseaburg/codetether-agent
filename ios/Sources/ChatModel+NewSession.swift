@@ -35,7 +35,7 @@ extension ChatModel {
         loading = true
         defer { if generation == conversationID { loading = false } }
         do {
-            guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+            let token = try await AuthCoordinator.shared.validAccessToken()
             _ = try await ensureSession(token: token, title: "iPhone: New conversation")
             return generation == conversationID
         } catch {

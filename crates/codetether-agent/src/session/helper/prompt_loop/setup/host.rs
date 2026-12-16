@@ -16,7 +16,11 @@ impl codetether_prompt_loop::setup::Host for Native<'_> {
     }
     fn resolve_model(&mut self) -> anyhow::Result<Self::Model> {
         self.session.resolve_subcall_provider(self.registry);
-        crate::session::helper::step_model_restore::resolve_initial(self.session, self.registry)
+        crate::session::helper::step_model_restore::resolve_initial(
+            self.session,
+            self.greeting,
+            self.registry,
+        )
     }
     fn directory(&self) -> Option<PathBuf> {
         self.session.metadata.directory.clone()

@@ -15,6 +15,8 @@ use super::{ContentPart, Usage};
 pub enum StreamChunk {
     /// Transport activity without model output.
     KeepAlive,
+    /// Input tokens processed so far, including cached tokens. This is not generated output.
+    PromptProgress { processed: usize, total: usize },
     /// Incremental text delta.
     Text(String),
     /// Model thinking/reasoning content.
@@ -27,6 +29,8 @@ pub enum StreamChunk {
     ToolCallEnd { id: String },
     /// One complete Responses output item that can survive a later disconnect.
     OutputItemDone { content: ContentPart },
+    /// Provider-reported generation stop. Usage and [Self::Done] may follow.
+    FinishReason(super::FinishReason),
     /// Stream finished.
     Done { usage: Option<Usage> },
     /// Terminal stream error.

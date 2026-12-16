@@ -12,6 +12,8 @@ mod boundary;
 mod continuation;
 mod journal;
 mod load;
+mod local;
+pub use local::compose_local;
 mod prompt;
 mod resume;
 pub mod state_cache;

@@ -11,7 +11,7 @@ pub(super) fn classify(
     metadata: Option<&HashMap<String, Value>>,
     pending: bool,
 ) -> (u64, bool) {
-    if !pending {
+    if success && !pending {
         codetether_validation::track_touched_files(
             context.touched,
             context.cwd,
@@ -25,3 +25,7 @@ pub(super) fn classify(
         codetether_prompt_policy::is_codesearch_no_match_output(context.tool, success, rendered);
     (duration_ms, missed)
 }
+
+#[cfg(test)]
+#[path = "classify_tests.rs"]
+mod tests;

@@ -1,6 +1,9 @@
-// Session completion output-token configuration.
-
-use codetether_provider_core::limits::context_window_for_model;
+//! Session output limits for initial requests and length-truncated GLM retries.
+//! Use [for_target] when the provider and model are available separately.
+mod target;
+pub use target::for_target;
+#[cfg(test)]
+mod tests;
 
 const PROTOCOL_OVERHEAD_TOKENS: usize = 2_048;
 
@@ -13,11 +16,14 @@ const PROTOCOL_OVERHEAD_TOKENS: usize = 2_048;
 /// assert!(limit > 0);
 /// ```
 pub fn session_completion_max_tokens() -> usize {
-    std::env::var("CODETETHER_SESSION_MAX_TOKENS")
+    positive_setting("CODETETHER_SESSION_MAX_TOKENS").unwrap_or(8_192)
+}
+
+fn positive_setting(key: &str) -> Option<usize> {
+    std::env::var(key)
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|value| *value > 0)
-        .unwrap_or(8192)
 }
 
 /// Clamp a configured output-token limit so it cannot exhaust a smaller model's
@@ -49,7 +55,7 @@ pub fn cap_for_window(configured: usize, window: usize) -> usize {
     }
 }
 
-/// Returns [`session_completion_max_tokens`] bounded to the context window of `model`.
+/// Return the initial model-specific output budget, bounded by the context window.
 ///
 /// # Examples
 ///
@@ -58,8 +64,6 @@ pub fn cap_for_window(configured: usize, window: usize) -> usize {
 /// assert!(limit > 0 && limit <= 16_384);
 /// ```
 pub fn session_completion_max_tokens_for_model(model: &str) -> usize {
-    cap_for_window(
-        session_completion_max_tokens(),
-        context_window_for_model(model),
-    )
+    let (provider, _) = codetether_provider_core::routing::parse_model_string(model);
+    for_target(provider.unwrap_or_default(), model, 0)
 }

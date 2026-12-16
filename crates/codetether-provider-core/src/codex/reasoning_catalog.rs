@@ -73,3 +73,7 @@ fn base_model(model: &str) -> &str {
     let model = model.rsplit('/').next().unwrap_or(model);
     model.split(':').next().unwrap_or(model)
 }
+
+#[cfg(test)]
+#[path = "reasoning_catalog_astra_63_tests.rs"]
+mod astra_63_tests;

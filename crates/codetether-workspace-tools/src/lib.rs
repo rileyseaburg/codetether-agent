@@ -45,3 +45,6 @@ pub mod composition;
 
 /// Session workspace registration, prior-context filtering and autonomous mode.
 pub mod session;
+
+#[cfg(test)]
+mod skill_tests;

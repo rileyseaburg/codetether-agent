@@ -7,7 +7,7 @@ pub(super) async fn run(runner: &mut Runner<'_>, calls: &[ToolCall]) -> anyhow::
     let Some(events) = &runner.inner.events else {
         return Ok(false);
     };
-    super::super::super::tool_parallel::try_execute(
+    let executed = super::super::super::tool_parallel::try_execute(
         runner.inner.session,
         calls,
         &runner.inner.model.registry,
@@ -17,5 +17,9 @@ pub(super) async fn run(runner: &mut Runner<'_>, calls: &[ToolCall]) -> anyhow::
         events,
         &mut runner.inner.progress.codesearch_misses,
     )
-    .await
+    .await?;
+    if executed {
+        runner.inner.progress.tools_executed += calls.len();
+    }
+    Ok(executed)
 }

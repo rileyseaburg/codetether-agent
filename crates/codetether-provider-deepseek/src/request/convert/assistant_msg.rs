@@ -1,9 +1,8 @@
 //! assistant msg conversion.
 use super::*;
 
-pub(super) fn assistant_msg(m: &Message) -> Value {
+pub(super) fn assistant_msg(m: &Message, calls: Vec<Value>) -> Value {
     let txt = convert_helpers::collect_text(m);
-    let calls = convert_helpers::collect_calls(m);
     let reason = convert_helpers::collect_thinking(m);
     tracing::debug!(tool_calls = calls.len(), "DeepSeek convert assistant msg");
     if calls.is_empty() {
@@ -16,7 +15,7 @@ pub(super) fn assistant_msg(m: &Message) -> Value {
         json!({
             "role": "assistant",
             "content": if txt.is_empty() { Value::Null } else { json!(txt) },
-            "reasoning_content": if reason.is_empty() { Value::Null } else { json!(reason) },
+            "reasoning_content": reason,
             "tool_calls": calls
         })
     }

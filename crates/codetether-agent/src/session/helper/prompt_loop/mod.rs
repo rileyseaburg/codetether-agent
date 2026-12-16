@@ -3,6 +3,7 @@
 mod completion;
 mod finish;
 mod goal_recovery;
+mod inference;
 mod input;
 mod lifecycle;
 mod model;

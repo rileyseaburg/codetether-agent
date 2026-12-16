@@ -19,7 +19,7 @@ pub trait Host {
     fn gate(&self, call: &Call, input: Value) -> impl Future<Output = ApprovalGate> + Send;
     /// Execute an approved call with the existing heartbeat and runtime gates.
     fn approved(
-        &self,
+        &mut self,
         call: &Call,
         input: &Value,
         started: Instant,

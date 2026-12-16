@@ -49,6 +49,7 @@ mod provider;
 pub use provider::Provider;
 pub mod codex;
 pub mod model_identity;
+pub mod openai_model_catalog;
 
 #[cfg(test)]
 mod provider_tests;

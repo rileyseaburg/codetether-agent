@@ -33,7 +33,8 @@ impl codetether_prompt_loop::tool_driver::invocation::Host for Runner<'_> {
             ApprovalGate::Ready(input, Vec::new())
         }
     }
-    async fn approved(&self, call: &Call, input: &Value, started: Instant) -> ToolTuple {
+    async fn approved(&mut self, call: &Call, input: &Value, started: Instant) -> ToolTuple {
+        self.inner.progress.tools_executed += 1;
         approved::run(self, call, input, started).await
     }
     async fn render(

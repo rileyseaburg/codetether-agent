@@ -18,7 +18,7 @@ final class ScreenModelSelection: ObservableObject {
         error = nil
         defer { loading = false }
         do {
-            guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+            let token = try await AuthCoordinator.shared.validAccessToken()
             let catalog: ModelCatalog = try await client.get("v1/models", token: token)
             try Task.checkCancellation()
             models = Array(Set(catalog.data.map(\.id).filter(ScreenInput.model))).sorted()

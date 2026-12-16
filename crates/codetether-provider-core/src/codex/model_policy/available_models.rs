@@ -13,6 +13,8 @@ use super::*;
 /// ```
 pub fn available_models(chatgpt_backend: bool) -> Vec<ModelInfo> {
     let mut models = vec![
+        astra_63_model::info("gpt-6.3-astra", "GPT-6.3 Astra"),
+        astra_63_model::info("gpt-6.3-astra-fast", "GPT-6.3 Astra Fast"),
         astra_model::info("gpt-6-astra", "GPT-6 Astra"),
         astra_model::info("gpt-6-astra-fast", "GPT-6 Astra Fast"),
         model_info("gpt-5.5", "GPT-5.5", 272_000, 128_000, false),
@@ -38,3 +40,7 @@ pub fn available_models(chatgpt_backend: bool) -> Vec<ModelInfo> {
     }
     models
 }
+
+#[cfg(test)]
+#[path = "available_models_tests.rs"]
+mod tests;

@@ -8,19 +8,24 @@ pub(crate) fn process(
     chunks: &mut Vec<StreamChunk>,
     text_buf: &mut String,
 ) {
-    if let Some(reasoning) = choice.delta.reasoning_content.as_deref()
+    let empty = Default::default();
+    let delta = choice.delta.as_ref().unwrap_or(&empty);
+    if let Some(reasoning) = delta.reasoning_content.as_deref()
         && !reasoning.is_empty()
     {
         state.seen.text = true;
+        state.reasoning_bytes += reasoning.len();
         crate::delta::push_reasoning(chunks, text_buf, reasoning);
     }
-    if let Some(content) = choice.delta.content.as_deref()
+    if let Some(content) = delta.content.as_deref()
         && !content.is_empty()
     {
         state.seen.text = true;
         text_buf.push_str(content);
     }
-    if let Some(tool_calls) = choice.delta.tool_calls.as_ref() {
+    if let Some(tool_calls) = &delta.tool_calls
+        && !tool_calls.is_empty()
+    {
         flush(chunks, text_buf);
         state.seen.tool_calls = true;
         append_stream_tool_call_chunks(

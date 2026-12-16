@@ -174,4 +174,6 @@ pub enum ToolKind {
     SendMessage,
     /// Register the TetherScript tool.
     TetherScript,
+    /// Register the SPIFFE-authenticated Vault tool.
+    Vault,
 }

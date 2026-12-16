@@ -19,7 +19,9 @@ pub async fn initialize<H: Host>(host: &mut H) -> Result<Parts<H::Model, H::Rout
     let cwd = host
         .directory()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
-    let baseline_dirty = host.capture_dirty(&cwd).await;
+    // `validation_scope()` derives scope from `touched` files, so avoid
+    // spawning three sequential `git` subprocesses before Step 1.
+    let baseline_dirty = HashSet::new();
     let max_steps = host.max_steps();
     let lease_owner = format!("{}:{}", host.session_id(), uuid::Uuid::new_v4());
     Ok(Parts {

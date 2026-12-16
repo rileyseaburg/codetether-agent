@@ -32,6 +32,7 @@ impl codetether_prompt_loop::tool_publication::Host for Runner<'_> {
             super::feedback::hold_question(self.inner.session, &reply).await?;
             super::feedback::append_question(self.inner.session, reply);
         }
+        super::super::super::inference::record(self);
         super::super::super::super::persist::after_tool(self.inner.session).await
     }
     fn record_codesearch(&mut self, missed: bool) {

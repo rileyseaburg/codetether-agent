@@ -81,7 +81,7 @@ macro_rules! declare_event_pipeline {
                 .record($crate::activity::label(&evt));
             app.state.message_cache.invalidate_streaming();
             app.state.needs_redraw = true;
-            if matches!(evt, $crate::SessionEvent::ProviderKeepalive) {
+            if evt.is_provider_wait() {
                 app.state.watchdog.last_event_at = Some(::std::time::Instant::now());
                 return;
             }

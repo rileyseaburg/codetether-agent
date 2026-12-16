@@ -20,5 +20,25 @@ pub(in crate::session::helper::prompt_loop) async fn handle(
     step: usize,
     response: CompletionResponse,
 ) -> Result<StepFlow> {
-    codetether_prompt_loop::driver::handle(runner, step, response).await
+    let before = runner.inner.session.metadata.progress.step;
+    let inner = &mut runner.inner;
+    inner.progress.prepare_step(
+        before,
+        codetether_prompt_loop::response::BuildContext {
+            agent: &inner.session.agent,
+            messages: &inner.session.messages,
+            tools: &inner.model.tools,
+            cwd: &inner.workspace.cwd,
+        },
+    );
+    let flow = codetether_prompt_loop::driver::handle(runner, step, response).await?;
+    if !matches!(flow, StepFlow::Finish) {
+        let inner = &mut runner.inner;
+        inner.progress.record_step(
+            before,
+            inner.session.metadata.progress.step,
+            inner.workspace.touched.len(),
+        )?;
+    }
+    Ok(flow)
 }

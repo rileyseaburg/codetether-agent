@@ -1,5 +1,6 @@
 //! Prompt-time recall injection before the first provider request.
 
+use super::visible::already_in;
 use codetether_provider_core::{ContentPart, Message, Role};
 
 const PREFETCH_LIMIT: usize = 3;
@@ -11,8 +12,9 @@ const PREFETCH_MINIMUM_SCORE: f32 = 0.45;
 /// # Arguments
 /// Receives the current session view and native recall query host.
 /// # Returns
-/// A system message with up to three relevant evidence hits, or None when
-/// denied, missing query inputs, search fails, or no evidence is found.
+/// A system message with up to three evidence hits that the transcript no
+/// longer carries, or None when denied, missing query inputs, search fails,
+/// no evidence is found, or every hit is still visible in the transcript.
 /// # Examples
 /// ```no_run
 /// # async fn example(source: &impl codetether_recall_context::Source, host: &impl codetether_recall_query::Host) {
@@ -41,6 +43,10 @@ pub async fn message<S: crate::Source, H: codetether_recall_query::Host>(
     )
     .await
     .ok()?;
+    let hits: Vec<_> = hits
+        .into_iter()
+        .filter(|hit| !already_in(session.messages(), hit))
+        .collect();
     if hits.is_empty() {
         return None;
     }

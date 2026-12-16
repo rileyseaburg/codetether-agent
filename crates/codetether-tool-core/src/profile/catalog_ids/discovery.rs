@@ -15,6 +15,7 @@ pub(crate) const DISCOVERY: &[&str] = &[
     "read",
     "rg",
     "session_task",
+    "skill",
     "update_goal",
     "write_stdin",
 ];

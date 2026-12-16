@@ -7,6 +7,7 @@ mod flatten;
 mod parts;
 mod prefetch;
 mod source;
+mod visible;
 pub use flatten::{flatten_messages, flatten_messages_with_budget};
 pub use prefetch::message;
 pub use source::Source;
@@ -14,6 +15,8 @@ pub use source::Source;
 mod prefetch_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod visible_tests;
 
 /// Implementation support for application-local session binding.
 #[doc(hidden)]

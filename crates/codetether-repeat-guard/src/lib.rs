@@ -12,6 +12,8 @@ mod limits;
 mod signature;
 pub use guard::RepeatGuard;
 mod ledger;
+mod step_evidence;
+pub use step_evidence::StepEvidence;
 mod ledger_edit;
 mod ledger_human;
 mod ledger_nudge;

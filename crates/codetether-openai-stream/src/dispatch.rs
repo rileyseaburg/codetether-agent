@@ -30,7 +30,12 @@ impl Encoder {
                     None,
                 )))
             }
+            Chunk::FinishReason(reason) => {
+                self.finish_reason = Some(reason);
+                Emission::Skip
+            }
             Chunk::KeepAlive
+            | Chunk::PromptProgress { .. }
             | Chunk::ToolCallEnd { .. }
             | Chunk::OutputItemDone { .. }
             | Chunk::Done { .. }

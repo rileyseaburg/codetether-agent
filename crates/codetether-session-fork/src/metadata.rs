@@ -14,6 +14,7 @@ pub(super) fn branch_metadata(source: &SessionMetadata, id: &str, agent: &str) -
     metadata
 }
 pub(super) fn reset_execution(metadata: &mut SessionMetadata) {
+    metadata.local_checkpoint = None;
     metadata.run_checkpoint = None;
     metadata.run_checkpoint_cleared = true;
     metadata.progress = Default::default();

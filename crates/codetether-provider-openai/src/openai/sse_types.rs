@@ -8,6 +8,8 @@ pub(super) struct SseResponse {
     #[serde(default)]
     pub(super) choices: Vec<SseChoice>,
     #[serde(default)]
+    pub(super) prompt_progress: Option<Value>,
+    #[serde(default)]
     pub(super) usage: Option<SseUsage>,
     #[serde(default)]
     pub(super) x_groq: Option<GroqMetadata>,
@@ -15,7 +17,9 @@ pub(super) struct SseResponse {
 
 #[derive(Debug, Deserialize)]
 pub(super) struct SseChoice {
+    #[serde(default)]
     pub(super) delta: SseDelta,
+    pub(super) finish_reason: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Default)]

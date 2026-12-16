@@ -8,6 +8,10 @@ use async_trait::async_trait;
 use codetether_provider_core::Provider;
 #[async_trait]
 impl Provider for ZaiProvider {
+    fn supports_reasoning_replay(&self) -> bool {
+        true
+    }
+
     fn name(&self) -> &str {
         "zai"
     }

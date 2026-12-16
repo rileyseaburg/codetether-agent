@@ -8,9 +8,7 @@
 
 /// Reminder sent when the build-mode agent responds with a plan-only answer
 /// despite the user asking for a file change.
-pub const BUILD_MODE_TOOL_FIRST_NUDGE: &str = "Build mode policy reminder: execute directly. \
-Start by calling at least one appropriate tool now (or emit <tool_call> markup for non-native \
-tool providers). Do not ask for permission and do not provide a plan-only response.";
+pub const BUILD_MODE_TOOL_FIRST_NUDGE: &str = "The requested work has no verified result yet. Use an appropriate tool to complete it. For a requested file change, a search or read alone is insufficient. Respect approval requirements and report any blocker accurately.";
 
 /// Maximum number of "tool-first" retries before we surface an error to the
 /// caller instead of nudging again.
@@ -28,7 +26,7 @@ pub const MAX_CONSECUTIVE_CODESEARCH_NO_MATCHES: u32 = 5;
 /// we give up and surface the report to the caller.
 pub const POST_EDIT_VALIDATION_MAX_RETRIES: u8 = 3;
 
-/// Repeated returned observations before offering nonterminal recovery guidance.
+/// Limit on unproductive prompt steps and threshold for repeated-result guidance.
 pub const MAX_STEPS_WITHOUT_PROGRESS: u32 = 15;
 
 /// Nudge sent when the model keeps trying punctuation/casing variants of the

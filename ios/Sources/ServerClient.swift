@@ -26,13 +26,20 @@ final class ServerClient {
         guard !clean.isEmpty, clean.rangeOfCharacter(from: .controlCharacters) == nil else {
             throw ClientError.missingToken
         }
-        var request = URLRequest(url: try ServerURL.path(path))
+        let url = try ServerURL.path(path)
+        var request = URLRequest(url: url)
         request.httpMethod = body == nil ? "GET" : "POST"
         request.httpBody = body
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         request.timeoutInterval = body == nil ? 30 : 180
-        request.setValue("Bearer \(clean)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if await AuthCoordinator.shared.isSignedIn {
+            request = try await AuthCoordinator.shared.authorize(request)
+        } else {
+            let proof = try DPoPKeyPair.makeProof(method: request.httpMethod ?? "GET", url: url, accessToken: clean)
+            request.setValue("DPoP \(clean)", forHTTPHeaderField: "Authorization")
+            request.setValue(proof, forHTTPHeaderField: "DPoP")
+        }
         let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse else { throw ClientError.invalidResponse }
         switch response.statusCode {

@@ -18,7 +18,10 @@ pub(super) async fn run<S>(
         match next_with_keepalive(stream, event_tx, IDLE_TIMEOUT).await {
             Next::Chunk(Some(StreamChunk::Error(msg))) => break fault_from(&msg),
             Next::Chunk(Some(c)) => {
-                got_chunk = true;
+                got_chunk |= !matches!(
+                    c,
+                    StreamChunk::PromptProgress { .. } | StreamChunk::KeepAlive
+                );
                 let done = matches!(c, StreamChunk::Done { .. });
                 if let Err(e) = apply(state, c, event_tx).await {
                     break fault_from(&e.to_string());

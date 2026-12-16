@@ -25,6 +25,7 @@ pub(crate) struct SseChunkStream {
     blocks: BlockParser,
     /// Usage accumulated from message-start and message-delta events.
     usage: Option<Usage>,
+    pub(crate) pending_done: Option<codetether_provider_core::StreamChunk>,
     /// Set to `true` once a real [`Done`](codetether_provider_core::StreamChunk::Done) has been yielded from
     /// a `message_delta` SSE event. Used by the poll impl to distinguish a
     /// clean byte-stream close (after a real Done) from a premature EOF.
@@ -42,6 +43,7 @@ impl SseChunkStream {
             pending_event: None,
             blocks: BlockParser::new(),
             usage: None,
+            pending_done: None,
             saw_done: false,
             eof_reported: false,
         }

@@ -20,6 +20,10 @@ use tokio::fs;
 /// ```
 pub async fn clear<S: Storage>(session: &mut S) -> Result<()> {
     let path = super::path::checkpoint_path::<S>(session.id())?;
+    let sidecar_exists = fs::try_exists(&path).await.unwrap_or(false);
+    if session.checkpoint().is_none() && !sidecar_exists {
+        return Ok(());
+    }
     let previous = session.checkpoint().cloned();
     let previously_cleared = session.checkpoint_cleared();
     session.set_checkpoint(None);

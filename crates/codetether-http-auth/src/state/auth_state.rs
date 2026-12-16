@@ -1,4 +1,5 @@
 use super::{default_public_paths, load_token};
+use crate::oidc::{OidcDpopConfig, OidcDpopVerifier};
 use std::{collections::HashSet, sync::Arc};
 
 /// Shared authentication state for the HTTP server.
@@ -17,6 +18,7 @@ use std::{collections::HashSet, sync::Arc};
 pub struct AuthState {
     token: Arc<String>,
     public_paths: Arc<HashSet<String>>,
+    oidc_verifier: Option<Arc<OidcDpopVerifier>>,
 }
 
 impl AuthState {
@@ -36,9 +38,19 @@ impl AuthState {
     /// ```
     pub fn from_env() -> Self {
         let token = load_token();
+        let oidc_verifier = OidcDpopConfig::from_env().map(|cfg| {
+            tracing::info!(
+                issuer = %cfg.issuer,
+                audience = %cfg.audience,
+                origin = %cfg.external_origin,
+                "Enabled Keycloak OIDC + DPoP authentication"
+            );
+            Arc::new(OidcDpopVerifier::new(cfg))
+        });
         Self {
             token: Arc::new(token),
             public_paths: Arc::new(default_public_paths()),
+            oidc_verifier,
         }
     }
 
@@ -56,7 +68,19 @@ impl AuthState {
         Self {
             token: Arc::new(token.into()),
             public_paths: Arc::new(default_public_paths()),
+            oidc_verifier: None,
         }
+    }
+
+    /// Attach a Keycloak OIDC + DPoP verifier to this auth state.
+    pub fn with_oidc_verifier(mut self, verifier: OidcDpopVerifier) -> Self {
+        self.oidc_verifier = Some(Arc::new(verifier));
+        self
+    }
+
+    /// Return the configured OIDC + DPoP verifier, if enabled.
+    pub fn oidc_verifier(&self) -> Option<&OidcDpopVerifier> {
+        self.oidc_verifier.as_deref()
     }
 
     /// Return the active bearer token.

@@ -14,6 +14,7 @@ fn is_mutating_tool(tool_name: &str) -> bool {
             | "multiedit"
             | "confirm_multiedit"
             | "patch"
+            | "apply_patch"
     )
 }
 

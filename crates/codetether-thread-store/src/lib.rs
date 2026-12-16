@@ -10,6 +10,7 @@ mod read;
 mod store;
 mod types;
 
+pub use append::ThreadAppender;
 pub use store::ThreadStore;
 pub use types::ThreadEvent;
 

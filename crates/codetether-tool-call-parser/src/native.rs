@@ -34,6 +34,8 @@ pub fn parse_tool_calls(
             else {
                 return None;
             };
+            tracing::debug!(tool = %name, tool_call_id = %id, args_len = arguments.len(),
+                "Parsing assembled tool arguments");
             match parse_arguments(arguments) {
                 Ok(args) => Some((id.clone(), name.clone(), args)),
                 Err(e) => {
@@ -41,8 +43,10 @@ pub fn parse_tool_calls(
                         tool = %name,
                         tool_call_id = %id,
                         args_len = arguments.len(),
-                        error = %e,
-                        "Tool call arguments failed to parse (likely truncated by max_tokens)"
+                        category = ?e.classify(),
+                        line = e.line(),
+                        column = e.column(),
+                        "Invalid JSON in assembled tool arguments"
                     );
                     truncated_tool_ids.push((id.clone(), name.clone()));
                     None

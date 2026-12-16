@@ -5,11 +5,11 @@ final class AgentSocket: AgentTransport {
     private var socket: URLSessionWebSocketTask?
     private let decoder = AgentFrameDecoder()
     func prompt(sessionID: String, message: String, model: String, status: @escaping (AgentFrame.Event) -> Void) async throws -> AgentReply {
-        guard let token = try TokenStore.read() else { throw ClientError.missingToken }
         guard UUID(uuidString: sessionID) != nil else { throw ClientError.invalidResponse }
         let url = URL(string: "wss://server.codetether.run/api/realtime/session/\(sessionID)")!
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpMethod = "GET"
+        request = try await AuthCoordinator.shared.authorize(request)
         let session = URLSession(configuration: .ephemeral, delegate: RejectRedirects(), delegateQueue: nil)
         let connection = session.webSocketTask(with: request)
         socket = connection

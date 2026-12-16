@@ -2,6 +2,8 @@
 use crate::provider::Provider;
 use crate::session::Session;
 use std::sync::Arc;
+#[path = "request_state/greeting.rs"]
+pub(super) mod greeting;
 #[path = "request_state/host.rs"]
 mod host;
 #[path = "request_state/session_context.rs"]

@@ -1,32 +1,21 @@
-//! Enumerate supported skill files and directories.
-use super::SkillTool;
-use anyhow::Result;
-impl SkillTool {
-    pub(super) async fn list_skills(&self) -> Result<Vec<String>> {
-        let mut skills = Vec::new();
+//! Resolve identical names in search order for listing, advertising and loading.
+use crate::{files, roots::Scope};
+use std::{collections::HashSet, fs::File};
 
-        if !self.skills_dir.exists() {
-            return Ok(skills);
-        }
+mod entry;
+pub(crate) use entry::Skill;
 
-        let mut entries = tokio::fs::read_dir(&self.skills_dir).await?;
-        while let Some(entry) = entries.next_entry().await? {
-            let path = entry.path();
-            if path.is_dir() {
-                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-                    // Check if SKILL.md exists in the directory
-                    let skill_md = path.join("SKILL.md");
-                    if skill_md.exists() {
-                        skills.push(name.to_string());
-                    }
-                }
-            } else if path.extension().is_some_and(|e| e == "md")
-                && let Some(stem) = path.file_stem().and_then(|n| n.to_str())
-            {
-                skills.push(stem.to_string());
-            }
-        }
-
-        Ok(skills)
-    }
+// Keep the inspected handle for load so replacing a file cannot redirect
+// the body read. Listing drops each handle before inspecting the next entry.
+pub(crate) fn entries(scope: &Scope) -> impl Iterator<Item = (Skill, File)> {
+    let mut seen = HashSet::new();
+    let mut names = HashSet::new();
+    scope
+        .paths()
+        .into_iter()
+        .filter_map(|path| path.canonicalize().ok())
+        .filter(move |root| root.is_dir() && seen.insert(root.clone()))
+        .flat_map(|root| files::candidates(&root))
+        .filter_map(entry::inspect)
+        .filter(move |(skill, _)| names.insert(skill.name.clone()))
 }

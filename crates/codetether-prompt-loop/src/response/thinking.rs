@@ -1,7 +1,18 @@
 //! Detect hidden-only assistant output and supply continuation guidance.
-use codetether_provider_core::ContentPart;
+use codetether_provider_core::{ContentPart, FinishReason};
 
-const NUDGE: &str = "Your last turn contained only hidden reasoning/thinking. Continue now with either visible answer text or a tool call; do not stop after thinking only.";
+const FINAL_NUDGE: &str = "This is the last retry. Make one small, complete tool call now if work remains. Otherwise give a brief visible answer or state the blocker.";
+const LENGTH_NUDGE: &str = "The response reached its output limit before a visible answer or tool call. Keep reasoning brief and return one small, complete tool call or a concise visible answer.";
+
+pub(super) fn instruction(nudge: &'static str, last: bool, reason: FinishReason) -> &'static str {
+    match (last, reason) {
+        (true, _) => FINAL_NUDGE,
+        (_, FinishReason::Length) => LENGTH_NUDGE,
+        _ => nudge,
+    }
+}
+
+const NUDGE: &str = "Your last response contained only reasoning. Continue with a visible answer or a complete tool call.";
 /// Return corrective text only for a nonempty hidden-reasoning-only response.
 /// # Arguments
 /// * `parts` — Content parts from the assistant response.
@@ -15,7 +26,6 @@ pub fn thinking_only_nudge(parts: &[ContentPart]) -> Option<&'static str> {
     if !is_thinking_only(parts) {
         return None;
     }
-    tracing::warn!("assistant turn contained only thinking; continuing");
     Some(NUDGE)
 }
 

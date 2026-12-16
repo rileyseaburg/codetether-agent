@@ -20,7 +20,7 @@ pub(crate) async fn run_prompt(session: &mut Session, message: &str) -> Result<S
     } else {
         ProviderRegistry::shared_from_vault_for_model(session.metadata.model.as_deref()).await?
     };
-    let mut runner = super::prompt_loop::initialize(session, None, registry).await?;
+    let mut runner = super::prompt_loop::initialize(session, None, registry, Some(message)).await?;
     runner.accept(message, Vec::new()).await?;
     super::prompt_loop::run(&mut runner).await
 }

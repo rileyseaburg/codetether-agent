@@ -4,7 +4,7 @@
 //! selections, and budget modules cap working context using shared model limits.
 mod policy;
 pub use policy::DerivePolicy;
-/// Completion limit read from the session environment setting.
+/// Model-aware output limits and bounded length recovery.
 pub mod completion_limit;
 /// Incremental budget override and zero-sentinel resolution.
 pub mod incremental_budget_config;

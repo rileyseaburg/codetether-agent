@@ -1,6 +1,6 @@
 //! Decision helpers for Z.AI thinking modes and historical reasoning replay.
 use super::instruction::contains_explicit_short_answer_instruction;
-use crate::{CompletionRequest, ContentPart};
+use crate::{CompletionRequest, ContentPart, Role};
 
 /// Return whether a Z.AI model uses forced thinking that cannot be disabled.
 ///
@@ -50,21 +50,21 @@ pub fn should_disable_thinking_for_request(request: &CompletionRequest) -> bool 
     if model_requires_thinking(&request.model) {
         return false;
     }
-    if request
-        .messages
-        .iter()
-        .any(contains_explicit_short_answer_instruction)
-    {
+    let Some(user) = request.messages.iter().rev().find(|m| m.role == Role::User) else {
+        return false;
+    };
+    if contains_explicit_short_answer_instruction(user) {
         return true;
     }
-
-    request.max_tokens.is_some_and(|max| max <= 256)
-        && request.messages.iter().any(|message| {
-            message.content.iter().any(|part| match part {
-                ContentPart::Text { text } => text.chars().count() <= 512,
-                _ => false,
-            })
+    let length: usize = user
+        .content
+        .iter()
+        .map(|part| match part {
+            ContentPart::Text { text } => text.chars().count(),
+            _ => 0,
         })
+        .sum();
+    request.max_tokens.is_some_and(|max| max <= 256) && (1..=512).contains(&length)
 }
 
 /// Decide whether unmodified historical `reasoning_content` should be replayed.

@@ -7,6 +7,16 @@ pub(super) const RULES: &[PolicyRule] = &[
         permission: "",
     },
     PolicyRule {
+        pattern: "/.well-known/apple-app-site-association",
+        methods: Some(&["GET"]),
+        permission: "",
+    },
+    PolicyRule {
+        pattern: "/ios/auth/callback",
+        methods: Some(&["GET"]),
+        permission: "",
+    },
+    PolicyRule {
         pattern: "/task",
         methods: Some(&["POST"]),
         permission: "agent:execute",

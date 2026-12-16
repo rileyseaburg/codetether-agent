@@ -20,7 +20,7 @@ final class ConversationListModel: ObservableObject {
         defer { loading = false }
         if reset { offset = 0; conversations = []; hasMore = true }
         do {
-            guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+            let token = try await AuthCoordinator.shared.validAccessToken()
             let page: [ConversationSummary] = try await ServerClient().get("api/session?limit=50&offset=\(offset)", token: token)
             let known = Set(conversations.map(\.id))
             conversations.append(contentsOf: page.filter { !known.contains($0.id) })

@@ -25,9 +25,8 @@ pub async fn record(
     if truncated.is_empty() {
         return false;
     }
-    if calls_empty {
-        host.add_message(response.clone());
-    }
+    // Every result, including a synthetic failure in a mixed batch, follows its call.
+    host.add_message(response.clone());
     for (id, name) in truncated {
         let content = codetether_tool_recovery::error_content(name);
         if let Some(tx) = host.events() {

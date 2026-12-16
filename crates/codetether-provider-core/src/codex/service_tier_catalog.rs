@@ -1,5 +1,6 @@
 //! Codex service tiers: live account capabilities with offline seed defaults.
 const FAST_MODELS: &[&str] = &[
+    "gpt-6.3-astra",
     "gpt-6.1-sol",
     "gpt-6-sol",
     "gpt-6-luna",

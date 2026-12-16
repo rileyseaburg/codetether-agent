@@ -13,6 +13,7 @@ mod conversions;
 mod debug;
 mod discovery;
 mod embedding;
+mod first_party;
 mod groq;
 mod groq_limits;
 mod groq_models;
@@ -45,6 +46,6 @@ mod sse_tools;
 mod sse_types;
 mod sse_usage;
 mod streaming;
-pub(crate) mod unsloth;
 #[cfg(test)]
 mod tests;
+pub(crate) mod unsloth;

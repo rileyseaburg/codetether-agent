@@ -17,7 +17,7 @@ pub(super) async fn run(tool: &WriteStdinTool, args: serde_json::Value) -> Resul
     };
     let Some(command) = tool.sessions.get(input.session_id).await else {
         return Ok(ToolResult::error(format!(
-            "unknown or completed command session {}",
+            "unknown or completed command session {}. Do not retry this ID. Only poll the positive session ID from a running exec_command. Exit code 0 means the process finished successfully.",
             input.session_id
         )));
     };

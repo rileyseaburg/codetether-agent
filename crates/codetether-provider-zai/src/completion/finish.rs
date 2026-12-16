@@ -1,17 +1,9 @@
-//! Application finish reason precedence.
-use crate::{FinishReason, response_wire::ZaiChoice};
-pub(super) fn finish(choice: &ZaiChoice, has_tool_calls: bool) -> FinishReason {
-    let finish_reason = if has_tool_calls {
-        FinishReason::ToolCalls
-    } else {
-        match choice.finish_reason.as_deref() {
-            Some("stop") => FinishReason::Stop,
-            Some("length") => FinishReason::Length,
-            Some("tool_calls") => FinishReason::ToolCalls,
-            Some("sensitive") => FinishReason::ContentFilter,
-            _ => FinishReason::Stop,
-        }
-    };
+//! Normalize provider stop reasons across buffered and streaming responses.
+use crate::FinishReason;
 
-    finish_reason
+pub(crate) fn finish(reason: Option<&str>, has_tool_calls: bool) -> FinishReason {
+    match reason.and_then(FinishReason::from_wire) {
+        None | Some(FinishReason::Stop) if has_tool_calls => FinishReason::ToolCalls,
+        other => other.unwrap_or(FinishReason::Stop),
+    }
 }

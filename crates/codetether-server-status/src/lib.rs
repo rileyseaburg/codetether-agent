@@ -5,6 +5,7 @@
 //! existing process-wide verifier stores.
 mod config;
 mod health;
+mod ios_auth;
 mod metadata;
 mod metadata_routes;
 mod state;

@@ -2,10 +2,13 @@
 //!
 //! [review] owns the observation lifecycle. [Host] supplies provider/tool/loop
 //! operations and [Run] carries the exact prompts and execution limits.
+mod attempts;
 mod execute;
 mod prompts;
 mod receipt_review;
 pub use receipt_review::review_receipts;
+#[cfg(test)]
+mod attempts_tests;
 mod host;
 #[cfg(test)]
 mod progress_tests;

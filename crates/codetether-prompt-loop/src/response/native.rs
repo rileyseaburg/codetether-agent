@@ -3,7 +3,7 @@ use crate::LoopState;
 use codetether_prompt_policy::loop_constants as limits;
 use codetether_provider_core::ToolDefinition;
 impl LoopState {
-    /// Increment the native-call retry counter, or reset both counters on calls.
+    /// Increment the native-call retry counter, or reset the promise counter on calls.
     pub fn native_retry(
         &mut self,
         provider: &str,
@@ -26,7 +26,6 @@ impl LoopState {
             return true;
         }
         if calls {
-            self.build_retries = 0;
             self.native_retries = 0;
         }
         false

@@ -612,6 +612,7 @@ members = [
     "crates/codetether-agent-communication",
     "crates/codetether-tool-core",
     "crates/codetether-tool-registry",
+    "crates/codetether-vault-tool",
     "crates/codetether-application-registry",
     "crates/codetether-workspace-tools",
     "crates/codetether-replay-oracle",

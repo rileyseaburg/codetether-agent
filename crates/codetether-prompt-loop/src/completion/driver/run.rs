@@ -39,5 +39,8 @@ pub async fn complete(host: &mut impl Host, step: usize) -> anyhow::Result<Compl
 }
 async fn send(host: &mut impl Host, attempt: &mut Attempt) -> anyhow::Result<CompletionResponse> {
     let request = host.build(attempt).await?;
+    tracing::debug!(model = %request.model, max_tokens = request.max_tokens,
+        attempt = attempt.count, "Dispatching provider step");
+    host.progress().max_tokens = request.max_tokens;
     host.dispatch(request).await
 }

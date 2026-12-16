@@ -19,9 +19,9 @@ enum ClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .agent: return "The agent request failed. Retry, or start a new conversation."
-        case .missingToken: return "Add your server bearer token in Settings."
-        case .unauthorized: return "Token rejected (401). Update it in Settings."
-        case .forbidden: return "This token does not have permission (403)."
+        case .missingToken: return "Sign in with Keycloak to connect."
+        case .unauthorized: return "Session expired or rejected (401). Sign in again."
+        case .forbidden: return "Your account does not have permission (403)."
         case .http(let status): return "The server returned HTTP \(status). Try again."
         case .invalidResponse: return "The server returned an unexpected response."
         case .keychain(let status):

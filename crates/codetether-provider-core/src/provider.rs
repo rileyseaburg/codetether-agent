@@ -142,6 +142,19 @@ pub trait Provider: Send + Sync {
         false
     }
 
+    /// Whether a reasoning-only assistant message can be replayed in the
+    /// provider's native hidden-content field without exposing it as text.
+    /// Adapters that need visible content or signed blocks can decline.
+    /// # Examples
+    /// ```
+    /// # fn supported(p: &dyn codetether_provider_core::Provider) -> bool {
+    /// p.supports_reasoning_replay()
+    /// # }
+    /// ```
+    fn supports_reasoning_replay(&self) -> bool {
+        false
+    }
+
     /// Whether streaming preserves structured output such as tool calls.
     fn supports_structured_streaming(&self) -> bool {
         true

@@ -54,7 +54,7 @@ impl Tool for WriteStdinTool {
         "Write Stdin"
     }
     fn description(&self) -> &str {
-        "Writes characters to an existing command session and returns recent output."
+        "Poll or write to an exec_command that reported a running session ID. Never poll an exited process."
     }
     fn parameters(&self) -> serde_json::Value {
         parameters::schema()

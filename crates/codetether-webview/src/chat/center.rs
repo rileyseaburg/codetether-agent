@@ -24,11 +24,11 @@ use ratatui::{
 pub fn render_center(f: &mut Frame, chat_scroll: usize, area: Rect, lines: &[Line<'static>]) {
     let visible = area.height.saturating_sub(2) as usize;
     let scroll = chat_scroll.min(lines.len().saturating_sub(visible));
+    let end = (scroll + area.height as usize).min(lines.len());
+    let slice = lines.get(scroll..end).unwrap_or(&[]).to_vec();
     let block = Block::default()
         .borders(Borders::NONE)
         .style(Style::default().fg(Color::default()));
-    let para = Paragraph::new(lines.to_vec())
-        .block(block)
-        .scroll((scroll.min(u16::MAX as usize) as u16, 0));
+    let para = Paragraph::new(slice).block(block);
     f.render_widget(para, area);
 }

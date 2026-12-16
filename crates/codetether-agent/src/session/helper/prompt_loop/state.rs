@@ -15,5 +15,7 @@ type NativeState<'a> = RunnerState<
 /// Local wrapper permitting native execution-hook implementations.
 pub(crate) struct Runner<'a> {
     pub inner: NativeState<'a>,
+    pub(super) greeting: bool,
+    pub(super) inference: super::inference::Controller,
 }
 pub(crate) use codetether_prompt_loop::StepFlow;

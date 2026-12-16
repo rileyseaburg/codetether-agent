@@ -36,8 +36,19 @@ pub(crate) fn resolve_tool_index(
                     .find_map(|(idx, state)| (state.stream_id == *id).then_some(*idx))
             })
         })
-        .or(*last_seen_index)
+        // A new ID starts another call unless it fills a missing identity.
+        .or_else(|| {
+            last_seen_index.filter(|idx| {
+                tc.id.is_none()
+                    || tool_states
+                        .get(idx)
+                        .is_some_and(|s| s.stream_id.starts_with("zai-tool-"))
+            })
+        })
         .unwrap_or_else(|| {
+            while tool_states.contains_key(next_synthetic_index) {
+                *next_synthetic_index += 1;
+            }
             let idx = *next_synthetic_index;
             *next_synthetic_index += 1;
             idx

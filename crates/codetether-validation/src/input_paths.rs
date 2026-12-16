@@ -28,7 +28,7 @@ pub(super) fn collect(
                 }
             }
         }
-        "patch" => {
+        "patch" | "apply_patch" => {
             collect_metadata_paths(files, tool_metadata, &["files"]);
         }
         _ => {}

@@ -50,7 +50,7 @@ pub fn from_log(base: String, log: &TaskLog) -> String {
     }
 }
 
-fn unavailable(base: String, error: &anyhow::Error) -> String {
+pub(super) fn unavailable(base: String, error: &anyhow::Error) -> String {
     tracing::error!(error = %error, "Goal governance could not be loaded");
     codetether_provider_core::runtime_context::append(
         &base,

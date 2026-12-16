@@ -19,6 +19,9 @@ impl codetether_prompt_loop::input::Host for Runner<'_> {
         self.inner.session.title.is_none()
     }
     async fn generate_title(&mut self) -> anyhow::Result<()> {
+        if self.greeting {
+            return self.inner.session.generate_title().await;
+        }
         self.inner
             .session
             .generate_ai_title_with(

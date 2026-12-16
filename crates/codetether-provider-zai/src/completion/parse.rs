@@ -12,8 +12,12 @@ pub(super) fn parse(text: &str) -> Result<CompletionResponse> {
         .first()
         .ok_or_else(|| anyhow::anyhow!("No choices in Z.AI response"))?;
 
+    tracing::info!(
+        finish_reason = choice.finish_reason.as_deref().unwrap_or("missing"),
+        "Z.AI completion finished"
+    );
     let (content, has_tool_calls) = super::content::convert(choice);
-    let finish_reason = super::finish::finish(choice, has_tool_calls);
+    let finish_reason = super::finish(choice.finish_reason.as_deref(), has_tool_calls);
     Ok(CompletionResponse {
         message: Message {
             role: Role::Assistant,

@@ -18,6 +18,9 @@ impl Effects for Runner<'_> {
         if crate::session::tasks::runtime::answer_review::held(&self.inner.session.id) {
             return Ok(StepFlow::Finish);
         }
+        if matches!(flow, StepFlow::Finish) {
+            super::super::super::inference::finish(self);
+        }
         Ok(flow)
     }
     async fn finish(&mut self) -> anyhow::Result<SessionResult> {

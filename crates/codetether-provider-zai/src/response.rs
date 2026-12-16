@@ -1,5 +1,5 @@
 //! Parsing and finish-reason selection for buffered completions.
-use crate::{CompletionResponse, ContentPart, FinishReason, Message, Role};
+use crate::{CompletionResponse, ContentPart, Message, Role};
 use anyhow::{Context, Result};
 
 pub(crate) fn parse(text: &str) -> Result<CompletionResponse> {
@@ -11,19 +11,10 @@ pub(crate) fn parse(text: &str) -> Result<CompletionResponse> {
         .next()
         .context("No choices in Z.AI response")?;
     let content = crate::response_content::convert(choice.message);
-    let finish_reason = if content
+    let has_tool_calls = content
         .iter()
-        .any(|part| matches!(part, ContentPart::ToolCall { .. }))
-    {
-        FinishReason::ToolCalls
-    } else {
-        match choice.finish_reason.as_deref() {
-            Some("length") => FinishReason::Length,
-            Some("tool_calls") => FinishReason::ToolCalls,
-            Some("sensitive") => FinishReason::ContentFilter,
-            _ => FinishReason::Stop,
-        }
-    };
+        .any(|part| matches!(part, ContentPart::ToolCall { .. }));
+    let finish_reason = crate::completion::finish(choice.finish_reason.as_deref(), has_tool_calls);
     Ok(CompletionResponse {
         message: Message {
             role: Role::Assistant,

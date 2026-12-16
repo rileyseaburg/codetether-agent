@@ -1,16 +1,22 @@
 //! Health and compatibility metadata route groups.
-use crate::{health, metadata};
+use crate::{health, ios_auth, metadata};
 use axum::{Router, routing::get};
 
-/// Build the basic process-health route.
+/// Build the basic process-health and iOS Universal Link routes.
 /// # Returns
-/// A health route whose authentication exemption remains caller policy.
+/// A route group whose authentication exemption remains caller policy.
 /// # Examples
 /// ```
 /// let routes = codetether_server_status::health_routes::<()>();
 /// ```
 pub fn health_routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
-    Router::new().route("/health", get(health::health))
+    Router::new()
+        .route("/health", get(health::health))
+        .route(
+            "/.well-known/apple-app-site-association",
+            get(ios_auth::apple_app_site_association),
+        )
+        .route("/ios/auth/callback", get(ios_auth::ios_auth_callback))
 }
 
 /// Build provider-name and built-in-agent discovery routes.

@@ -7,10 +7,13 @@ enum ScreenHTTP {
         guard !clean.isEmpty, clean.rangeOfCharacter(from: .controlCharacters) == nil else {
             throw ClientError.missingToken
         }
-        var request = URLRequest(url: try ServerURL.path(path))
+        let url = try ServerURL.path(path)
+        var request = URLRequest(url: url)
         request.httpMethod = method
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.setValue("Bearer \(clean)", forHTTPHeaderField: "Authorization")
+        let proof = try DPoPKeyPair.makeProof(method: method, url: url, accessToken: clean)
+        request.setValue("DPoP \(clean)", forHTTPHeaderField: "Authorization")
+        request.setValue(proof, forHTTPHeaderField: "DPoP")
         request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         return request

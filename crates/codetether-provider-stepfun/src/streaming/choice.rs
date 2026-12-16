@@ -6,7 +6,10 @@ pub(super) fn push(choice: &StreamChoice, chunks: &mut Vec<StreamChunk>) {
     }
 
     super::tools::push(choice, chunks);
-    if choice.finish_reason.is_some() {
+    if let Some(raw) = &choice.finish_reason {
+        if let Some(reason) = codetether_provider_core::FinishReason::from_wire(raw) {
+            chunks.push(StreamChunk::FinishReason(reason));
+        }
         chunks.push(StreamChunk::Done { usage: None });
     }
 }

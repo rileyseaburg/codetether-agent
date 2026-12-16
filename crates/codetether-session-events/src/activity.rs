@@ -17,6 +17,10 @@ pub fn label<S>(event: &SessionEvent<S>) -> String {
         SessionEvent::Thinking => "Thinking update received".into(),
         SessionEvent::ThinkingChunk(_) => "Thinking text streaming".into(),
         SessionEvent::ProviderKeepalive => "Waiting for model — keepalive (no new output)".into(),
+        SessionEvent::PromptProgress { processed, total } => {
+            let percent = (*processed as u128 * 100) / (*total).max(1) as u128;
+            format!("Reading prompt · {percent}% ({processed}/{total} tokens)")
+        }
         SessionEvent::ThinkingComplete(_) => "Thinking text received".into(),
         SessionEvent::TextChunk(_) => "Reply text received".into(),
         SessionEvent::TextComplete(_) => "Reply complete".into(),

@@ -50,6 +50,7 @@ codetether-todo = { path = "../codetether-todo", version = "0.1.0" }
 codetether-token-count = { path = "../codetether-token-count", version = "0.1.0" }
 codetether-tool-core = { path = "../codetether-tool-core", version = "0.1.0" }
 codetether-tool-registry = { path = "../codetether-tool-registry", version = "0.1.0" }
+codetether-vault-tool = { path = "../codetether-vault-tool", version = "0.1.0" }
 codetether-voice-input-tool = { path = "../codetether-voice-input-tool", version = "0.1.0" }
 codetether-voice-stream-tool = { path = "../codetether-voice-stream-tool", version = "0.1.0" }
 codetether-voice-tool = { path = "../codetether-voice-tool", version = "0.1.0" }

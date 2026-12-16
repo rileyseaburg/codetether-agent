@@ -1327,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "codetether-agent"
-version = "4.7.6-dev.111"
+version = "4.7.6-dev.124"
 dependencies = [
  "anyhow",
  "arboard",
@@ -1913,6 +1913,7 @@ dependencies = [
  "codetether-util",
  "codetether-validation",
  "codetether-vault-cli",
+ "codetether-vault-tool",
  "codetether-vectordb",
  "codetether-verifier-http",
  "codetether-verifier-state",
@@ -4845,9 +4846,12 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64 0.23.1",
+ "jsonwebtoken",
  "rand 0.10.2",
+ "reqwest 0.13.4",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tokio",
  "tower",
  "tracing",
@@ -7139,12 +7143,16 @@ name = "codetether-provider-deepseek"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-stream",
  "async-trait",
  "codetether-provider-core",
+ "codetether-stream-drain",
+ "eventsource-stream",
  "futures",
  "reqwest 0.13.4",
  "serde",
  "serde_json",
+ "tokio",
  "tracing",
 ]
 
@@ -8989,8 +8997,13 @@ dependencies = [
  "anyhow",
  "async-trait",
  "codetether-tool-core",
+ "dirs",
+ "serde",
+ "serde-saphyr",
  "serde_json",
+ "tempfile",
  "tokio",
+ "walkdir",
 ]
 
 [[package]]
@@ -9822,6 +9835,7 @@ dependencies = [
  "codetether-token-count",
  "codetether-tool-core",
  "codetether-tool-registry",
+ "codetether-vault-tool",
  "codetether-voice-input-tool",
  "codetether-voice-stream-tool",
  "codetether-voice-tool",
@@ -10185,6 +10199,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "codetether-vault-tool"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "codetether-secrets",
+ "codetether-tool-core",
+ "serde_json",
+]
+
+[[package]]
 name = "codetether-vectordb"
 version = "0.1.0"
 dependencies = [
@@ -10448,6 +10473,7 @@ dependencies = [
  "codetether-tool-core",
  "codetether-webfetch",
  "codetether-websearch",
+ "tempfile",
 ]
 
 [[package]]
@@ -10496,11 +10522,13 @@ dependencies = [
  "codetether-provider-core",
  "codetether-sandbox-policy",
  "codetether-sandbox-runtime",
+ "codetether-skill-tool",
  "codetether-swarm-core",
  "codetether-swarm-share",
  "codetether-todo",
  "codetether-tool-core",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

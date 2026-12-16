@@ -46,5 +46,10 @@ pub fn register_safe_tools<H: Host>(
         registry,
         Arc::new(codetether_todo::TodoReadTool::with_root(root_path.clone())),
     );
-    H::register(registry, Arc::new(codetether_skill_tool::SkillTool::new()));
+    H::register(
+        registry,
+        Arc::new(codetether_skill_tool::SkillTool::for_workspace(
+            workspace_dir,
+        )),
+    );
 }

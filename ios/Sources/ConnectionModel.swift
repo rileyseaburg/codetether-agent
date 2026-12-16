@@ -7,11 +7,43 @@ final class ConnectionModel: ObservableObject {
     @Published var busy = false
     @Published var error: String?
     @Published var checkedAt: Date?
+    @Published var account: OIDCAccount?
+    @Published var pendingRemoteRevocation = false
+
     private let client = ServerClient()
+    private let auth = AuthCoordinator.shared
+
+    var isSignedIn: Bool {
+        account != nil || auth.isSignedIn
+    }
 
     func start() async {
-        do { try TokenBootstrap.consume() }
-        catch { self.error = "Secure token setup failed. Use Settings to enter it again."; return }
+        auth.purgeLegacyBearerIfPresent()
+        account = auth.account
+        pendingRemoteRevocation = auth.pendingRemoteRevocation
+        guard auth.isSignedIn else { return }
+        await refresh()
+    }
+
+    func signIn() async {
+        guard !busy else { return }
+        busy = true
+        error = nil
+        defer { busy = false }
+        do {
+            try await auth.signIn()
+            account = auth.account
+            pendingRemoteRevocation = auth.pendingRemoteRevocation
+        } catch {
+            if let localized = error as? LocalizedError, let desc = localized.errorDescription {
+                self.error = desc
+            } else {
+                let ns = error as NSError
+                self.error = "Sign-in failed (\(ns.domain) \(ns.code)): \(ns.localizedDescription)"
+            }
+            return
+        }
+        busy = false
         await refresh()
     }
 
@@ -24,19 +56,26 @@ final class ConnectionModel: ObservableObject {
         checkedAt = nil
         defer { busy = false }
         do {
-            guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+            let token = try await auth.validAccessToken()
             let info: ServerVersion = try await client.get("api/version", token: token)
             let catalog: [AgentProfile] = try await client.get("api/agent", token: token)
             version = info
             agents = catalog.filter { !$0.hidden }
             checkedAt = Date()
+            account = auth.account
             VerificationReceipt.write(version: info.version, agentCount: agents.count)
-        } catch let failure as ClientError { error = failure.localizedDescription }
-        catch { self.error = "Cannot reach the server. Check your connection and try again." }
+        } catch let failure as ClientError {
+            error = failure.localizedDescription
+            account = auth.account
+        } catch {
+            self.error = "Cannot reach the server. Check your connection and try again."
+        }
     }
 
-    func disconnect() throws {
-        try TokenStore.remove()
+    func disconnect() async {
+        await auth.signOut()
+        account = nil
+        pendingRemoteRevocation = auth.pendingRemoteRevocation
         version = nil
         agents = []
         checkedAt = nil

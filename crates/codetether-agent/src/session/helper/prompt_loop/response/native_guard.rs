@@ -19,5 +19,8 @@ pub(super) fn native_call(
         super::nudge::add(runner, limits::NATIVE_TOOL_PROMISE_NUDGE);
         return Ok(true);
     }
+    if calls {
+        return Ok(false);
+    }
     super::build_exhaustion::ensure_calls(runner)
 }

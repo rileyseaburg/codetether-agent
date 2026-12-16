@@ -1,20 +1,12 @@
 //! Map one parsed SSE frame to [`StreamChunk`]s for the raw reasoning stream.
 
-use codetether_provider_core::{StreamChunk, Usage};
+use codetether_provider_core::StreamChunk;
 
+#[path = "sse_progress.rs"]
+mod progress;
 use super::sse_tool::tool_chunks;
-use super::sse_types::{SseResponse, SseUsage};
-
-/// Convert a usage frame to the internal [`Usage`] type.
-pub(super) fn to_usage(u: &SseUsage) -> Usage {
-    Usage {
-        prompt_tokens: u.prompt_tokens,
-        completion_tokens: u.completion_tokens,
-        total_tokens: u.total_tokens,
-        cache_read_tokens: None,
-        cache_write_tokens: None,
-    }
-}
+use super::sse_types::SseResponse;
+pub(super) use super::sse_usage::to_usage;
 
 /// Map a full SSE frame to chunks, recording whether output was produced.
 pub(super) fn frame_chunks(
@@ -22,7 +14,12 @@ pub(super) fn frame_chunks(
     produced: &mut bool,
     ids: &mut std::collections::HashMap<usize, String>,
 ) -> Vec<StreamChunk> {
-    let mut out = Vec::new();
+    let mut out: Vec<_> = parsed
+        .prompt_progress
+        .as_ref()
+        .and_then(progress::parse)
+        .into_iter()
+        .collect();
     let Some(choice) = parsed.choices.first() else {
         return out;
     };
@@ -41,11 +38,16 @@ pub(super) fn frame_chunks(
     if let Some(tcs) = &choice.delta.tool_calls {
         for tc in tcs {
             let chunks = tool_chunks(tc, ids);
-            if !chunks.is_empty() {
-                *produced = true;
-            }
+            *produced |= !chunks.is_empty();
             out.extend(chunks);
         }
+    }
+    if let Some(reason) = choice
+        .finish_reason
+        .as_deref()
+        .and_then(codetether_provider_core::FinishReason::from_wire)
+    {
+        out.push(StreamChunk::FinishReason(reason));
     }
     out
 }

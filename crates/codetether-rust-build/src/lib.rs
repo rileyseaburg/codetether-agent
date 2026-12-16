@@ -7,7 +7,7 @@
 //! ```
 //! use codetether_rust_build::{RustArgs, RustAction, plan};
 //! let args = RustArgs { action: RustAction::Check, ..Default::default() };
-//! assert_eq!(plan(&args).unwrap().args, ["+stable", "check", "--workspace", "--all-targets", "--all-features"]);
+//! assert_eq!(plan(&args).unwrap().args, ["+stable", "check", "--workspace", "--all-targets"]);
 //! ```
 mod action;
 mod args;

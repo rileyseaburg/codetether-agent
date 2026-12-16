@@ -90,7 +90,9 @@ mod drawn_lines;
 pub use drawn_lines::DrawnLines;
 
 mod streaming;
-pub use streaming::{cached_streaming_format, reset_stream_parse_cache};
+pub use streaming::{
+    cached_streaming_format, cached_streaming_reasoning_format, reset_stream_parse_cache,
+};
 
 /// Focus selection and full-frame chat-line assembly.
 pub mod pipeline;

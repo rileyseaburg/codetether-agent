@@ -57,6 +57,7 @@ pub fn build_body(
     if let Some(max) = request.max_tokens {
         body["max_tokens"] = json!(max);
     }
+    crate::request::log_settings(&body);
     body
 }
 

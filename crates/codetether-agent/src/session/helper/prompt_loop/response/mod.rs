@@ -38,6 +38,10 @@ pub(super) async fn normalize(
     runner: &Runner<'_>,
     response: CompletionResponse,
 ) -> CompletionResponse {
+    if runner.greeting || response.finish_reason == codetether_provider_core::FinishReason::Length {
+        // Never reinterpret a clipped prose example as an executable call.
+        return response;
+    }
     let response = if let Some(router) = &runner.inner.router {
         router
             .maybe_reformat(

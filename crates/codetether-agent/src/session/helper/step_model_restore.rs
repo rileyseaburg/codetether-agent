@@ -10,13 +10,19 @@ pub(crate) fn begin_step(
     vars: StepVars<'_>,
     registry: &ProviderRegistry,
     rate_gate: bool,
+    greeting: bool,
 ) -> anyhow::Result<()> {
-    codetether_request_preparation::step_model::begin_step(vars, &host::Native(registry), rate_gate)
+    codetether_request_preparation::step_model::begin_step(
+        vars,
+        &host::Native(registry, greeting),
+        rate_gate,
+    )
 }
 
 pub(super) fn resolve_initial(
     session: &Session,
+    greeting: bool,
     registry: &ProviderRegistry,
 ) -> anyhow::Result<codetether_request_preparation::model::ModelState<ToolRegistry>> {
-    codetether_request_preparation::model::resolve(session, &host::Native(registry))
+    codetether_request_preparation::model::resolve(session, &host::Native(registry, greeting))
 }

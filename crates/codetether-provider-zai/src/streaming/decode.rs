@@ -22,9 +22,7 @@ fn decode_with_usage(
         .bytes_stream()
         .flat_map(move |result| {
             let chunks = match result {
-                Ok(bytes) => {
-                    crate::streaming::buffer::append(&mut state, &String::from_utf8_lossy(&bytes))
-                }
+                Ok(bytes) => crate::streaming::buffer::append(&mut state, &bytes),
                 Err(error) => crate::streaming::transport::error(error),
             };
             futures::stream::iter(chunks)

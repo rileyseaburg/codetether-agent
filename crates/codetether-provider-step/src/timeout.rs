@@ -1,4 +1,4 @@
-//! Non-streaming completion deadline configuration.
+//! Shared provider step deadline configuration.
 const DEFAULT_STEP_TIMEOUT_SECS: u64 = 300;
 
 pub(super) fn step_timeout() -> std::time::Duration {

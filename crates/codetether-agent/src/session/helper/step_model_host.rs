@@ -5,7 +5,7 @@ use crate::{
     tool::ToolRegistry,
 };
 use std::sync::Arc;
-pub(super) struct Native<'a>(pub &'a ProviderRegistry);
+pub(super) struct Native<'a>(pub &'a ProviderRegistry, pub bool);
 impl codetether_request_preparation::step_model::Host<ToolRegistry, Session> for Native<'_> {
     fn original_model<'a>(&self, session: &'a Session) -> Option<&'a str> {
         session.metadata.model.as_deref()
@@ -20,10 +20,15 @@ impl codetether_request_preparation::step_model::Host<ToolRegistry, Session> for
         model: &str,
         session: &Session,
     ) -> super::super::request_state::ProviderStepState {
+        if self.1 {
+            return super::super::request_state::greeting::state(name, model);
+        }
         super::super::request_state::build_provider_step_state(provider, name, model, session)
     }
     fn prepare(&self, session: &Session, provider: Arc<dyn Provider>, model: &str) {
-        super::step_prepare::run(session, provider, model);
+        if !self.1 {
+            super::step_prepare::run(session, provider, model);
+        }
     }
 }
 

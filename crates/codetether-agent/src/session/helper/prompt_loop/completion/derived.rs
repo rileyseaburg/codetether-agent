@@ -2,7 +2,7 @@
 
 use super::super::Runner;
 use crate::provider::Message;
-use crate::session::{DerivePolicy, DerivedContext, derive_with_policy};
+use crate::session::{DerivePolicy, DerivedContext};
 use anyhow::Result;
 
 /// Derives the bounded message history for a provider attempt.
@@ -11,31 +11,46 @@ use anyhow::Result;
 ///
 /// Returns an error when context derivation or compaction fails.
 pub(super) async fn derive(
-    runner: &Runner<'_>,
+    runner: &mut Runner<'_>,
     policy: DerivePolicy,
     keep: Option<usize>,
 ) -> Result<DerivedContext> {
-    derive_with_policy(
-        runner.inner.session,
-        runner.inner.model.provider.clone(),
-        &runner.inner.model.model_id,
-        &runner.inner.model.system_prompt,
-        &runner.inner.model.advertised,
-        runner.inner.events.as_ref(),
-        policy,
-        keep,
-    )
-    .await
+    super::super::inference::prepare(runner).await?;
+    let policy = super::super::inference::policy(runner, policy);
+    super::super::inference::working_set::derive(runner, policy, keep).await
 }
 
 /// Builds optional proactive language-server context for `step`.
+///
+/// Bounded by a short timeout (`CODETETHER_PROACTIVE_LSP_TIMEOUT_MS`, default 500ms)
+/// so cold-starting a language server never stalls Step 1 before the first LLM request.
 pub(super) async fn lsp(runner: &Runner<'_>, step: usize) -> Option<Message> {
-    super::super::super::router::build_proactive_lsp_context_message(
+    if !super::super::inference::prefetch(runner) {
+        return None;
+    }
+    let timeout_ms = std::env::var("CODETETHER_PROACTIVE_LSP_TIMEOUT_MS")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .unwrap_or(500);
+    if timeout_ms == 0 {
+        return None;
+    }
+    let fut = super::super::super::router::build_proactive_lsp_context_message(
         &runner.inner.model.provider_name,
         step,
         &runner.inner.model.registry,
         &runner.inner.session.messages,
         &runner.inner.workspace.cwd,
-    )
-    .await
+    );
+    match tokio::time::timeout(std::time::Duration::from_millis(timeout_ms), fut).await {
+        Ok(msg) => msg,
+        Err(_) => {
+            tracing::debug!(
+                step,
+                timeout_ms,
+                "Skipped proactive LSP prefetch after timeout"
+            );
+            None
+        }
+    }
 }

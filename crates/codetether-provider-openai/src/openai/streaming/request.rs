@@ -22,10 +22,11 @@ impl OpenAIProvider {
         let body = self.stream_body(&request)?;
         let stream = self.client.chat().create_stream(body).await?;
 
+        let mut ids = std::collections::HashMap::new();
         Ok(stream
-            .flat_map(|result| {
+            .flat_map(move |result| {
                 let chunks = match result {
-                    Ok(response) => typed_response_chunks(response),
+                    Ok(response) => typed_response_chunks(response, &mut ids),
                     Err(error) => vec![StreamChunk::Error(error.to_string())],
                 };
                 futures::stream::iter(chunks)

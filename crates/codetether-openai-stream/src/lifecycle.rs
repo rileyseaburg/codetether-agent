@@ -15,6 +15,7 @@ impl Encoder {
             model,
             tool_call_indices: Default::default(),
             next_tool_call_index: 0,
+            finish_reason: None,
             saw_text: false,
             saw_tool_calls: false,
         }
@@ -41,12 +42,21 @@ impl Encoder {
     /// let _ = encoder.finish();
     /// ```
     pub fn finish(&self) -> Event {
+        use codetether_provider_core::FinishReason;
+        let reason = match self.finish_reason {
+            Some(FinishReason::Length) => "length",
+            Some(FinishReason::ContentFilter) => "content_filter",
+            Some(FinishReason::Error) => "error",
+            Some(FinishReason::ToolCalls) => "tool_calls",
+            Some(FinishReason::Stop) => "stop",
+            None => finish_reason(self.saw_tool_calls, self.saw_text),
+        };
         crate::event::event(&openai_stream_chunk(
             &self.id,
             self.created,
             &self.model,
             serde_json::json!({}),
-            Some(finish_reason(self.saw_tool_calls, self.saw_text)),
+            Some(reason),
         ))
     }
 }

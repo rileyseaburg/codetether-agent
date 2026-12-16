@@ -5,6 +5,7 @@
 mod application;
 mod content;
 mod finish;
+pub(crate) use finish::finish;
 mod injected;
 mod parse;
 mod send;

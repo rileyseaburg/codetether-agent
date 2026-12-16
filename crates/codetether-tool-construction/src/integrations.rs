@@ -16,6 +16,7 @@ pub(super) fn create(kind: ToolKind, host: &impl Host) -> Option<Arc<dyn Tool>> 
         ToolKind::RustyRoad => host.create(NativeTool::RustyRoad),
         ToolKind::Okr => Arc::new(codetether_okr_tool::OkrTool::new()) as Arc<dyn Tool>,
         ToolKind::BusInspect => Arc::new(codetether_bus_tool::BusInspectTool) as Arc<dyn Tool>,
+        ToolKind::Vault => Arc::new(codetether_vault_tool::VaultTool::new()) as Arc<dyn Tool>,
         ToolKind::ComputerUse => {
             Arc::new(codetether_computer_tool::ComputerUseTool::new()) as Arc<dyn Tool>
         }

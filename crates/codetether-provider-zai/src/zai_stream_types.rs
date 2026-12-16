@@ -15,18 +15,20 @@ pub(crate) struct ZaiStreamResponse {
     pub(crate) choices: Vec<ZaiStreamChoice>,
     #[serde(default)]
     pub(crate) usage: Option<ZaiUsage>,
+    pub(crate) error: Option<serde::de::IgnoredAny>,
 }
 
 /// One choice within an SSE frame.
 #[derive(Debug, Deserialize)]
 pub(crate) struct ZaiStreamChoice {
-    pub(crate) delta: ZaiStreamDelta,
+    #[serde(default)]
+    pub(crate) delta: Option<ZaiStreamDelta>,
     #[serde(default)]
     pub(crate) finish_reason: Option<String>,
 }
 
 /// Incremental delta payload carried by an SSE choice.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 pub(crate) struct ZaiStreamDelta {
     #[serde(default)]
     pub(crate) content: Option<String>,
@@ -41,9 +43,15 @@ pub(crate) struct ZaiStreamDelta {
 pub(crate) struct ZaiStreamToolCall {
     #[serde(default)]
     pub(crate) index: Option<usize>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "nonempty_id")]
     pub(crate) id: Option<String>,
     pub(crate) function: Option<ZaiStreamFunction>,
+}
+
+fn nonempty_id<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<String>, D::Error> {
+    Ok(Option::<String>::deserialize(deserializer)?.filter(|id| !id.is_empty()))
 }
 
 /// The function portion of a streamed tool-call fragment.

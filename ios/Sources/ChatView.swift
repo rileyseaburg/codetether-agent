@@ -16,6 +16,34 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 Label("CodeTether agent · tools enabled", systemImage: "wrench.and.screwdriver")
                     .font(.caption).padding(8).accessibilityIdentifier("agent-mode")
+                if !connection.isSignedIn {
+                    VStack(spacing: 8) {
+                        Text("Sign in with your Quantum Forge account to connect.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            Task {
+                                await connection.signIn()
+                                if connection.isSignedIn {
+                                    await chat.restoreSession()
+                                    await chat.loadModels()
+                                }
+                            }
+                        } label: {
+                            Label(connection.busy ? "Signing in…" : "Sign in with Keycloak", systemImage: "person.badge.key.fill")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(connection.busy)
+                        if let authError = connection.error {
+                            Text(authError)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
                 ChatSessionBadge(chat: chat)
                 ChatTranscript(messages: chat.messages, busy: chat.busy,
                                voice: voiceOutput, beforeSpeak: { voiceInput.stop() },

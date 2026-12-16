@@ -33,6 +33,12 @@ pub trait Guards {
         text: &str,
         calls: bool,
     ) -> anyhow::Result<bool>;
+    /// Ask for a shorter replacement before publishing any partial answer.
+    /// # Errors
+    /// Returns an error when the replacement budget is exhausted.
+    fn retry_truncated(&mut self, response: &CompletionResponse) -> anyhow::Result<()>;
     /// Apply thinking-only continuation guidance if needed.
-    fn thinking_only(&mut self, response: &CompletionResponse) -> bool;
+    /// # Errors
+    /// Returns [crate::response::ThinkingOnlyExhausted] after bounded retries.
+    fn thinking_only(&mut self, response: &CompletionResponse) -> anyhow::Result<bool>;
 }

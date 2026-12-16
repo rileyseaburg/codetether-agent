@@ -26,12 +26,16 @@ pub(super) fn apply(runner: &mut Runner<'_>, bucket: Bucket) -> Result<bool> {
         .registry
         .get(&name)
         .ok_or_else(|| anyhow::anyhow!("Provider {name} not found"))?;
-    let step = super::super::super::request_state::build_provider_step_state(
-        provider.clone(),
-        &name,
-        &model_id,
-        runner.inner.session,
-    );
+    let step = if runner.greeting {
+        super::super::super::request_state::greeting::state(&name, &model_id)
+    } else {
+        super::super::super::request_state::build_provider_step_state(
+            provider.clone(),
+            &name,
+            &model_id,
+            runner.inner.session,
+        )
+    };
     runner.inner.model = ModelState::new(name, model_id, provider, step);
     Ok(true)
 }

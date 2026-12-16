@@ -1,4 +1,4 @@
-//! SSE data-frame parsing and terminal event handling.
+//! Parse SSE data frames. A lost frame could change an executable argument.
 use crate::{StreamChunk, streaming::state::State, zai_stream_types::ZaiStreamResponse};
 
 pub(crate) fn process(
@@ -7,31 +7,43 @@ pub(crate) fn process(
     chunks: &mut Vec<StreamChunk>,
     text_buf: &mut String,
 ) {
-    if line == "data: [DONE]" {
-        crate::stream_done::finish(
-            chunks,
-            text_buf,
-            &mut state.seen,
-            &mut state.tool_states,
-            state.frames,
-            state.last_finish.as_deref(),
-            state.final_usage.take(),
-        );
+    let Some(data) = line.strip_prefix("data:").map(str::trim) else {
+        return;
+    };
+    if data == "[DONE]" {
+        state.finish(chunks, text_buf);
         return;
     }
-    if let Some(data) = line.strip_prefix("data: ")
-        && let Ok(parsed) = serde_json::from_str::<ZaiStreamResponse>(data)
-    {
-        state.frames += 1;
-        if let Some(usage) = parsed.usage.as_ref() {
-            state.final_usage = Some(if state.total_prompt_usage {
-                super::usage::total_prompt(usage)
-            } else {
-                crate::usage::convert(usage)
-            });
+    if data.is_empty() {
+        return;
+    }
+    state.frames += 1;
+    let parsed = match serde_json::from_str::<ZaiStreamResponse>(data) {
+        Ok(frame) if frame.error.is_none() => frame,
+        result => {
+            state.terminated = true;
+            let frame = state.frames;
+            let kind = match result {
+                Ok(_) => format!("provider error in frame {frame}"),
+                Err(error) => format!(
+                    "SSE decode failure in frame {frame} ({:?}, column {}, {} bytes)",
+                    error.classify(),
+                    error.column(),
+                    data.len()
+                ),
+            };
+            chunks.push(StreamChunk::Error(format!("zai-permanent: Z.AI {kind}")));
+            return;
         }
-        if let Some(choice) = parsed.choices.first() {
-            crate::streaming::choice::process(state, choice, chunks, text_buf);
-        }
+    };
+    if let Some(usage) = parsed.usage.as_ref() {
+        state.final_usage = Some(if state.total_prompt_usage {
+            super::usage::total_prompt(usage)
+        } else {
+            crate::usage::convert(usage)
+        });
+    }
+    if let Some(choice) = parsed.choices.first() {
+        super::choice::process(state, choice, chunks, text_buf);
     }
 }

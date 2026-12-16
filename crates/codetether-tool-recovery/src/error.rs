@@ -12,8 +12,8 @@ use super::rules::retry_rule;
 /// ```
 pub fn error_content(tool: &str) -> String {
     format!(
-        "Error: Your tool call to `{tool}` was truncated because the provider cut off the \
-         arguments JSON before it could be parsed (the response hit the output-token limit). \
+        "Error: Your tool call to `{tool}` had invalid or incomplete JSON arguments. An \
+         output-token limit is one possible cause. \
          Recovery required: {} Do not \
          provide a final answer until the smaller tool call succeeds or you have tried a \
          different small diagnostic step.",

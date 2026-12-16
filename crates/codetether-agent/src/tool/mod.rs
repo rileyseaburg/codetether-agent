@@ -70,6 +70,7 @@ pub use codetether_todo as todo;
 pub use codetether_voice_input_tool as voice_input;
 pub use codetether_voice_stream_tool as voice_stream;
 pub use codetether_voice_tool as voice;
+pub use codetether_vault_tool as vault;
 pub use codetether_webfetch as webfetch;
 pub use codetether_websearch as websearch;
 pub use codetether_youtube_tool as youtube;

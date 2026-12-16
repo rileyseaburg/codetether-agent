@@ -34,7 +34,12 @@ impl Parser {
                 .or_default()
                 .apply(call, output);
         }
-        if matches!(choice.finish_reason.as_deref(), Some("stop" | "tool_calls")) {
+        if let Some(reason) = choice
+            .finish_reason
+            .as_deref()
+            .and_then(codetether_provider_core::FinishReason::from_wire)
+        {
+            output.push(StreamChunk::FinishReason(reason));
             self.finish(response.usage, output);
         }
     }

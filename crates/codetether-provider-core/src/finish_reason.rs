@@ -25,3 +25,28 @@ pub enum FinishReason {
     /// An error occurred.
     Error,
 }
+
+/// Shared normalization for providers that send a textual stop reason.
+impl FinishReason {
+    /// Recognize an explicit stop reason while preserving the caller's fallback
+    /// for absent or unrecognized provider values.
+    /// # Arguments
+    /// * `reason` — Stop reason from a response or a streaming choice.
+    /// # Returns
+    /// A normalized reason if the value is recognized.
+    /// # Examples
+    /// ```
+    /// use codetether_provider_core::FinishReason;
+    /// assert_eq!(FinishReason::from_wire("max_tokens"), Some(FinishReason::Length));
+    /// ```
+    pub fn from_wire(reason: &str) -> Option<Self> {
+        match reason {
+            "length" | "max_tokens" | "max_output_tokens" | "MAX_TOKENS" => Some(Self::Length),
+            "tool_calls" | "function_call" | "tool_use" => Some(Self::ToolCalls),
+            "sensitive" | "content_filter" => Some(Self::ContentFilter),
+            "error" => Some(Self::Error),
+            "stop" | "end_turn" | "stop_sequence" | "STOP" => Some(Self::Stop),
+            _ => None,
+        }
+    }
+}

@@ -1,81 +1,61 @@
-//! Skill discovery and Markdown instruction loading.
+//! Discover local agent skills and load their Markdown instructions on demand.
 //!
-//! [SkillTool] lists file-based and directory-based skills and loads their
-//! instruction text. The default root is ~/.codetether/skills.
+//! Register [SkillTool::for_workspace] with the session directory. Its tool
+//! description advertises a short catalog. The list and load actions refresh
+//! from disk without executing any code from skill packages.
 //!
-//! ```rust
-//! let tool = codetether_skill_tool::SkillTool::with_dir("skills".into());
+//! ```
+//! use codetether_skill_tool::SkillTool;
+//! let tool = SkillTool::with_dir("skills".into());
 //! assert!(tool.cache().is_empty());
 //! ```
-use std::{collections::HashMap, path::PathBuf};
+use std::{collections::HashMap, sync::OnceLock};
+
 mod catalog;
+mod description;
+mod files;
+mod frontmatter;
 mod list_action;
 mod load;
 mod load_action;
+mod roots;
 mod schema;
 mod tool;
-/// Discover and load reusable Markdown skill instructions.
+
+#[cfg(test)]
+mod tests;
+
+/// Read-only skill catalog scoped to a workspace or a single skills directory.
 ///
 /// # Examples
-/// ```rust
+/// ```
 /// let _tool = codetether_skill_tool::SkillTool::new();
 /// ```
+#[derive(Default)]
 pub struct SkillTool {
-    skills_dir: PathBuf,
-    #[allow(dead_code)]
+    scope: roots::Scope,
+    description: OnceLock<String>,
     cache: HashMap<String, String>,
 }
+
 impl SkillTool {
-    /// Construct a tool using the default skill directory.
+    /// Discover skills for the current directory and user.
     ///
-    /// # Arguments
-    /// None.
-    /// # Returns
-    /// A tool rooted at HOME/.codetether/skills, or ./.codetether/skills.
     /// # Examples
-    /// ```rust
+    /// ```
     /// let _tool = codetether_skill_tool::SkillTool::new();
     /// ```
     pub fn new() -> Self {
-        let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-        Self {
-            skills_dir: PathBuf::from(home).join(".codetether").join("skills"),
-            cache: HashMap::new(),
-        }
+        Self::default()
     }
 
-    #[allow(dead_code)]
-    /// Construct a tool rooted at an explicit skill directory.
+    /// Inspect the legacy cache. Instruction bodies are never cached.
     ///
-    /// # Arguments
-    /// `dir` is the directory containing Markdown skills or skill subdirectories.
-    /// # Returns
-    /// A tool using that directory and an empty cache.
     /// # Examples
-    /// ```rust
-    /// let _tool = codetether_skill_tool::SkillTool::with_dir("skills".into());
     /// ```
-    pub fn with_dir(dir: PathBuf) -> Self {
-        Self {
-            skills_dir: dir,
-            cache: HashMap::new(),
-        }
-    }
-
-    /// Get the skill cache for internal tracking
-    #[allow(dead_code)]
-    ///
-    /// # Examples
-    /// ```rust
     /// assert!(codetether_skill_tool::SkillTool::new().cache().is_empty());
     /// ```
     pub fn cache(&self) -> &HashMap<String, String> {
         &self.cache
-    }
-}
-
-impl Default for SkillTool {
-    fn default() -> Self {
-        Self::new()
     }
 }

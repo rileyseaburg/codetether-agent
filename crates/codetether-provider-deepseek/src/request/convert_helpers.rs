@@ -25,8 +25,9 @@ pub(super) fn collect_thinking(m: &Message) -> String {
         .collect()
 }
 
-/// Collect tool calls as DeepSeek API JSON values.
-pub(super) fn collect_calls(m: &Message) -> Vec<Value> {
+/// Keep the first declaration of each ID within this assistant turn.
+pub(super) fn collect_calls(m: &Message) -> (Vec<&str>, Vec<Value>) {
+    let mut seen = std::collections::HashSet::new();
     m.content
         .iter()
         .filter_map(|p| match p {
@@ -35,12 +36,15 @@ pub(super) fn collect_calls(m: &Message) -> Vec<Value> {
                 name,
                 arguments,
                 ..
-            } => Some(json!({
-                "id": id,
-                "type": "function",
-                "function": {"name": name, "arguments": arguments}
-            })),
+            } if seen.insert(id.as_str()) => Some((
+                id.as_str(),
+                json!({
+                    "id": id,
+                    "type": "function",
+                    "function": {"name": name, "arguments": arguments}
+                }),
+            )),
             _ => None,
         })
-        .collect()
+        .unzip()
 }

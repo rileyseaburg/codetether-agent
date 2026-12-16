@@ -6,7 +6,7 @@
 //!
 //! ```rust
 //! use codetether_a2a_worker_core::execution_policy::{map_session_result, default_model_for_provider};
-//! assert_eq!(default_model_for_provider("openai-codex", None), "gpt-5.5");
+//! assert_eq!(default_model_for_provider("openai-codex", None), "gpt-6.3-astra");
 //! let outcome = map_session_result("partial".into(), "session".into(), true, 200);
 //! assert_eq!(outcome.0, "failed");
 //! ```

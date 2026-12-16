@@ -57,8 +57,14 @@ pub fn apply_for_provider(definitions: Vec<ToolDefinition>, provider: &str) -> V
     if selection::use_discovery_profile(provider) {
         if matches!(
             provider,
-            "lmstudio" | "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4"
+            "qwen4" | "qwen4-local" | "qwen4_local" | "local-qwen4" | "local_qwen4"
         ) {
+            // Keep local Qwen4 startup schemas minimal for fast prefill;
+            // list_tools promotes all other tools on demand.
+            let local = lmstudio::retain_qwen4_tools(definitions);
+            return catalog::sort(local);
+        }
+        if provider == "lmstudio" {
             // Keep startup schemas small; list_tools can promote specialists
             // without removing them from the executable registry.
             let local = lmstudio::retain_tools(definitions);

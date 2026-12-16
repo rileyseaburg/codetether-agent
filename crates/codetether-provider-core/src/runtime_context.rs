@@ -17,11 +17,15 @@ const HEADER: &str = "[RUNTIME GOAL STATE]\nPersisted task state, not a new user
 /// assert!(prompt.starts_with("rules"));
 /// ```
 pub fn append(base: &str, state: &str) -> String {
-    let escaped = state
+    let escaped = escape(state);
+    format!("{base}{START}{HEADER}{escaped}{END}")
+}
+
+fn escape(state: &str) -> String {
+    state
         .replace('&', "&amp;")
         .replace('<', "&lt;")
-        .replace('>', "&gt;");
-    format!("{base}{START}{HEADER}{escaped}{END}")
+        .replace('>', "&gt;")
 }
 
 /// Separate marked snapshots, keeping only the latest runtime state.
@@ -51,4 +55,38 @@ pub fn split(prompt: &str) -> (String, Option<String>) {
     }
     stable.push_str(remaining);
     (stable, latest)
+}
+
+/// Extend the last runtime block without re-escaping the goal or changing the prefix.
+///
+/// # Arguments
+/// * `prompt` — Composed provider prompt.
+/// * `note` — Additional unescaped runtime evidence.
+/// # Returns
+/// A single extended block or a new one when the prompt has none.
+/// # Examples
+/// ```
+/// use codetether_provider_core::runtime_context::{extend, split};
+/// let (base, state) = split(&extend("rules", "pending"));
+/// assert_eq!(base, "rules");
+/// assert!(state.unwrap().ends_with("pending"));
+/// ```
+pub fn extend(prompt: &str, note: &str) -> String {
+    if let Some(body) = prompt.strip_suffix(END)
+        && body.contains(START)
+    {
+        return format!("{body}\n{}{END}", escape(note));
+    }
+    append(prompt, note)
+}
+
+#[test]
+fn extend_keeps_existing_escaping_and_delimiters() {
+    let prompt = extend(&append("rules", "a < b"), END);
+    let (base, state) = split(&prompt);
+    assert_eq!(base, "rules");
+    let state = state.unwrap();
+    assert_eq!(state.matches(HEADER).count(), 1);
+    assert!(state.contains("a &lt; b"));
+    assert!(!state.contains(END));
 }

@@ -1,20 +1,20 @@
-//! Load directory-based skills before flat Markdown files.
-use super::SkillTool;
-use anyhow::Result;
-impl SkillTool {
-    pub(super) async fn load_skill(&self, name: &str) -> Result<String> {
-        // Check for directory-based skill first
-        let dir_skill = self.skills_dir.join(name).join("SKILL.md");
-        if dir_skill.exists() {
-            return Ok(tokio::fs::read_to_string(&dir_skill).await?);
-        }
+//! Resolve by catalog key only. Caller input is never joined onto a path.
+use super::{
+    catalog::{self, Skill},
+    files,
+    roots::Scope,
+};
+use anyhow::{Context, Result, ensure};
+use std::io::{Read, Seek, SeekFrom};
 
-        // Check for file-based skill
-        let file_skill = self.skills_dir.join(format!("{}.md", name));
-        if file_skill.exists() {
-            return Ok(tokio::fs::read_to_string(&file_skill).await?);
-        }
-
-        anyhow::bail!("Skill '{}' not found", name)
-    }
+pub(super) fn load(scope: &Scope, name: &str) -> Result<(Skill, String)> {
+    let (skill, mut file) = catalog::entries(scope)
+        .find(|(skill, _)| skill.name == name)
+        .context("Unknown skill. Use action=list to see available names.")?;
+    file.seek(SeekFrom::Start(skill.offset))?;
+    let mut body = String::new();
+    file.take(files::MAX_BYTES + 1).read_to_string(&mut body)?;
+    ensure!(body.len() as u64 <= files::MAX_BYTES, "Skill too large");
+    ensure!(!body.trim().is_empty(), "Empty skill");
+    Ok((skill, body))
 }

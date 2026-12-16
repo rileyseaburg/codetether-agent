@@ -12,5 +12,8 @@ pub(super) fn append(
     }
     lines.push(Line::default());
     lines.push(Line::from("Thinking · live".cyan()));
-    lines.extend(formatter.format_content(&state.streaming.streaming_reasoning, "assistant"));
+    lines.extend(codetether_message_cache::cached_streaming_reasoning_format(
+        &state.streaming.streaming_reasoning,
+        formatter,
+    ));
 }

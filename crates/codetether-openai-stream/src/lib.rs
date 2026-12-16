@@ -21,6 +21,7 @@ pub struct Encoder {
     model: String,
     tool_call_indices: HashMap<String, usize>,
     next_tool_call_index: usize,
+    finish_reason: Option<codetether_provider_core::FinishReason>,
     saw_text: bool,
     saw_tool_calls: bool,
 }

@@ -28,6 +28,8 @@ pub enum SessionEvent<S = ()> {
     /// Synthetic provider-wait liveness tick; no model output was received.
     /// Consumers may refresh watchdogs but must not treat this as task activity.
     ProviderKeepalive,
+    /// Provider-reported prompt token progress before generation.
+    PromptProgress { processed: usize, total: usize },
     /// Opens or closes a lightweight activity while work continues.
     PlayBreak(bool),
     /// A tool call has started.
@@ -76,4 +78,18 @@ pub enum SessionEvent<S = ()> {
     ContextTruncated(ContextTruncation),
     /// A configured `subcall_model` could not be resolved.
     RlmSubcallFallback(RlmSubcallFallback),
+}
+
+impl<S> SessionEvent<S> {
+    /// Whether this event should refresh the watchdog without counting as model output.
+    ///
+    /// # Examples
+    /// ```
+    /// use codetether_session_events::SessionEvent;
+    /// assert!(SessionEvent::<()>::ProviderKeepalive.is_provider_wait());
+    /// assert!(!SessionEvent::<()>::Thinking.is_provider_wait());
+    /// ```
+    pub fn is_provider_wait(&self) -> bool {
+        matches!(self, Self::ProviderKeepalive | Self::PromptProgress { .. })
+    }
 }

@@ -45,5 +45,6 @@ pub fn encode_buffered(
     if let BufferedFormat::ExplicitControls = format {
         super::controls::apply(&mut body, request);
     }
+    crate::request::log_settings(&body);
     body
 }

@@ -23,7 +23,6 @@ impl ZaiProvider {
         );
 
         tracing::debug!(model = %request.model, "Z.AI request");
-        tracing::trace!(body = %serde_json::to_string(&body).unwrap_or_default(), "Z.AI request body");
 
         crate::completion::complete_application(&self.client, &self.api_key, &self.base_url, &body)
             .await

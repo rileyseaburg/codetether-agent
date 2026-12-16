@@ -5,6 +5,7 @@ mod bus;
 mod call;
 mod call_guard;
 mod codesearch;
+mod compact;
 mod discovery;
 mod dispatch;
 #[cfg(test)]
@@ -31,5 +32,9 @@ pub(super) async fn execute(
     step: usize,
     calls: Vec<ToolCall>,
 ) -> Result<()> {
+    anyhow::ensure!(
+        !runner.greeting,
+        "Unexpected tool call in a tool-free greeting"
+    );
     dispatch::run(runner, step, calls).await
 }

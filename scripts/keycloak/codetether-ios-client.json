@@ -1,0 +1,62 @@
+{
+  "clientId": "codetether-ios",
+  "name": "CodeTether iOS",
+  "description": "Zero-trust public native client for CodeTether iOS (PKCE S256 + RFC 9449 DPoP). No client secret.",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "redirectUris": [
+    "run.codetether.ios:/auth/callback",
+    "https://server.codetether.run/ios/auth/callback"
+  ],
+  "webOrigins": [],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "dpop.bound.access.tokens": "true",
+    "use.refresh.tokens": "true",
+    "oauth2.device.authorization.grant.enabled": "false"
+  },
+  "protocolMappers": [
+    {
+      "name": "audience-codetether-api",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "config": {
+        "included.custom.audience": "codetether-api",
+        "id.token.claim": "false",
+        "access.token.claim": "true",
+        "introspection.token.claim": "true"
+      }
+    },
+    {
+      "name": "groups",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-group-membership-mapper",
+      "config": {
+        "full.path": "false",
+        "id.token.claim": "true",
+        "access.token.claim": "true",
+        "userinfo.token.claim": "true",
+        "multivalued": "true",
+        "claim.name": "groups"
+      }
+    },
+    {
+      "name": "realm-roles",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-realm-role-mapper",
+      "config": {
+        "id.token.claim": "false",
+        "access.token.claim": "true",
+        "userinfo.token.claim": "false",
+        "multivalued": "true",
+        "claim.name": "roles",
+        "jsonType.label": "String"
+      }
+    }
+  ]
+}

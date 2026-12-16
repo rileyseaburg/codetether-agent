@@ -21,7 +21,12 @@ impl Guards for Runner<'_> {
     ) -> anyhow::Result<bool> {
         super::super::native_guard::native_call(self, response, text, calls)
     }
-    fn thinking_only(&mut self, response: &CompletionResponse) -> bool {
+    fn retry_truncated(&mut self, response: &CompletionResponse) -> anyhow::Result<()> {
+        let nudge = self.inner.progress.shorter_answer(response)?;
+        super::super::nudge::add(self, nudge);
+        Ok(())
+    }
+    fn thinking_only(&mut self, response: &CompletionResponse) -> anyhow::Result<bool> {
         super::super::thinking_only::continue_instead(self, response)
     }
 }

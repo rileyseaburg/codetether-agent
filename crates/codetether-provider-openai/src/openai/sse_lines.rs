@@ -7,15 +7,18 @@ use super::sse_types::SseResponse;
 
 /// Consume complete lines from `buffer`, appending chunks to `out`.
 pub(super) fn drain_lines(
-    buffer: &mut String,
+    buffer: &mut Vec<u8>,
     produced: &mut bool,
     usage: &mut Option<Usage>,
     ids: &mut std::collections::HashMap<usize, String>,
     out: &mut Vec<StreamChunk>,
 ) {
-    while let Some(end) = buffer.find('\n') {
-        let line = buffer[..end].trim().to_string();
-        *buffer = buffer[end + 1..].to_string();
+    while let Some(end) = buffer.iter().position(|&b| b == b'\n') {
+        let bytes: Vec<_> = buffer.drain(..=end).collect();
+        let Ok(line) = std::str::from_utf8(&bytes).map(str::trim) else {
+            out.push(StreamChunk::Error("Invalid UTF-8 in SSE frame".into()));
+            return;
+        };
         let Some(data) = line.strip_prefix("data:").map(str::trim_start) else {
             continue;
         };
@@ -31,7 +34,8 @@ pub(super) fn drain_lines(
             continue;
         }
         let Ok(parsed) = serde_json::from_str::<SseResponse>(data) else {
-            continue;
+            out.push(StreamChunk::Error("Invalid JSON in chat SSE frame".into()));
+            return;
         };
         let reported_usage = parsed.usage.as_ref().or_else(|| {
             parsed

@@ -27,7 +27,13 @@ pub(crate) async fn run_prompt_with_events(
     event_tx: mpsc::Sender<SessionEvent>,
     registry: Arc<ProviderRegistry>,
 ) -> Result<SessionResult> {
-    let mut runner = super::prompt_loop::initialize(session, Some(event_tx), registry).await?;
+    let mut runner = super::prompt_loop::initialize(
+        session,
+        Some(event_tx),
+        registry,
+        images.is_empty().then_some(message),
+    )
+    .await?;
     runner.accept(message, images).await?;
     super::prompt_loop::run(&mut runner).await
 }

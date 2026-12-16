@@ -14,6 +14,10 @@ use std::sync::OnceLock;
 /// assert!(codetether_build_policy::extract_candidate_file_paths("no paths", std::path::Path::new("."), 1).is_empty());
 /// ```
 pub fn extract_candidate_file_paths(text: &str, cwd: &Path, max_files: usize) -> Vec<String> {
+    candidates(text, cwd, max_files, false)
+}
+
+pub(super) fn candidates(text: &str, cwd: &Path, max_files: usize, allow_new: bool) -> Vec<String> {
     static FILE_PATH_RE: OnceLock<Regex> = OnceLock::new();
     let re = FILE_PATH_RE
         .get_or_init(|| Regex::new(r"(?P<path>[a-zA-Z0-9_\-\./]+\.[a-zA-Z0-9]+)").unwrap());
@@ -27,7 +31,8 @@ pub fn extract_candidate_file_paths(text: &str, cwd: &Path, max_files: usize) ->
         if path_str.is_empty() || out.iter().any(|p: &String| p == &path_str) {
             continue;
         }
-        if cwd.join(&path_str).exists() {
+        if cwd.join(&path_str).exists() || (allow_new && path_str.chars().any(char::is_alphabetic))
+        {
             out.push(path_str);
         }
         if out.len() >= max_files {

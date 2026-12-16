@@ -3,7 +3,7 @@ import Foundation
 extension ChatModel {
     func runAgentTurn(_ text: String, turn: UUID, model: String) async throws -> AgentReply {
         try requireTurn(turn)
-        guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+        let token = try await AuthCoordinator.shared.validAccessToken()
         let id = try await ensureSession(token: token, title: "iPhone: " + text.prefix(60))
         try requireTurn(turn)
         let prompt = try await attachmentPrompt(text, token: token, turn: turn)
@@ -30,7 +30,7 @@ extension ChatModel {
         let generation = conversationID
         let lastMessage = messages.last?.id
         do {
-            guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+            let token = try await AuthCoordinator.shared.validAccessToken()
             let snapshot: AgentSession = try await client.get("api/session/\(id)", token: token)
             guard conversationID == generation, sessionID == id, !busy,
                   messages.last?.id == lastMessage else { return }

@@ -1,7 +1,7 @@
 [package]
 name = "codetether-agent"
 default-run = "codetether"
-version = "4.7.6-dev.111"
+version = "4.7.6-dev.124"
 
 
 edition = "2024"
@@ -711,6 +711,7 @@ codetether-util = { path = "../codetether-util", version = "0.1.0" }
 codetether-vectordb = { path = "../codetether-vectordb", version = "0.1.0" }
 codetether-worktree = { path = "../codetether-worktree", version = "0.1.0" }
 codetether-worktree-isolation = { path = "../codetether-worktree-isolation", version = "0.1.0" }
+codetether-vault-tool = { path = "../codetether-vault-tool", version = "0.1.0" }
 
 # Async runtime
 # Keep this on async-std's major version so the S3 executor cap configures the
@@ -868,6 +869,7 @@ windows = { version = "0.62.2", features = [
 libc = "0.2.189"
 
 [dev-dependencies]
+tokio = { version = "1.53.1", features = ["test-util"] }
 codetether-native-agent = { path = "../codetether-native-agent", version = "0.1.0", features = ["test-support"] }
 codetether-native-approval = { path = "../codetether-native-approval", version = "0.1.0", features = ["test-support"] }
 codetether-approval-core = { path = "../codetether-approval-core", version = "0.1.0", features = ["test-support"] }

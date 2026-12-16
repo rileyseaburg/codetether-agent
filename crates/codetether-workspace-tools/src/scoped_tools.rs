@@ -24,6 +24,9 @@ pub(crate) fn install<H: Host>(registry: &mut H::Registry, root: &Path, capabili
         capability.allows_commit(),
     )));
     registry.register(Arc::new(file::GlobTool::with_root(path.clone())));
+    registry.register(Arc::new(codetether_skill_tool::SkillTool::for_workspace(
+        root,
+    )));
     registry.register(H::lsp(file_uri::build(root)));
     registry.register(Arc::new(codesearch::CodeSearchTool::with_root(
         path.clone(),

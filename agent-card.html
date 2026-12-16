@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeTether Agent — Agent Card</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #e6edf3; --dim: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --red: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1rem; }
+  header { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.5rem;
+           border-bottom: 1px solid var(--border); }
+  .logo { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0;
+          background: linear-gradient(135deg, #1f6feb, #8957e5);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 1.6rem; font-weight: 700; color: #fff; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  .subtitle { color: var(--dim); margin: 0.15rem 0 0; }
+  .badge { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px;
+           font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border);
+           background: var(--panel); color: var(--dim); }
+  .badge.on { color: var(--green); border-color: rgba(63,185,80,.4); }
+  .badge.off { color: var(--red); border-color: rgba(248,81,73,.4); }
+  section { margin-top: 1.5rem; }
+  h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .08em;
+       color: var(--dim); margin: 0 0 .75rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border);
+          border-radius: 10px; padding: .9rem 1rem; }
+  .card .k { font-size: .75rem; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+  .card .v { font-size: .95rem; margin-top: .2rem; word-break: break-all; }
+  .card .v a { color: var(--accent); text-decoration: none; }
+  .card .v a:hover { text-decoration: underline; }
+  .skill { border-left: 3px solid var(--accent); }
+  .skill h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  .skill p { margin: 0 0 .5rem; color: var(--dim); font-size: .9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+  .tag { font-size: .72rem; padding: .1rem .5rem; border-radius: 999px;
+         background: rgba(88,166,255,.12); color: var(--accent); }
+  .examples { margin: 0; padding-left: 1.1rem; font-size: .85rem; color: var(--dim); }
+  .examples li { margin: .15rem 0; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+        padding: 1rem; overflow-x: auto; font-size: .8rem; line-height: 1.45;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  footer { margin-top: 2rem; color: var(--dim); font-size: .8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">CT</div>
+    <div>
+      <h1>CodeTether Agent</h1>
+      <p class="subtitle">A2A-native AI coding agent for the CodeTether ecosystem</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Identity</h2>
+    <div class="grid">
+      <div class="card"><div class="k">Name</div><div class="v">CodeTether Agent</div></div>
+      <div class="card"><div class="k">Version</div><div class="v">4.7.6-dev.121</div></div>
+      <div class="card"><div class="k">Protocol version</div><div class="v">0.3.0</div></div>
+      <div class="card"><div class="k">URL</div><div class="v"><a href="http://localhost:4096">http://localhost:4096</a></div></div>
+      <div class="card"><div class="k">Provider</div><div class="v"><a href="https://codetether.run">CodeTether</a></div></div>
+      <div class="card"><div class="k">Authenticated extended card</div><div class="v"><span class="badge off">false</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Capabilities</h2>
+    <div class="grid">
+      <div class="card"><div class="k">Streaming</div><div class="v"><span class="badge on">true</span></div></div>
+      <div class="card"><div class="k">Push notifications</div><div class="v"><span class="badge off">false</span></div></div>
+      <div class="card"><div class="k">State transition history</div><div class="v"><span class="badge on">true</span></div></div>
+      <div class="card"><div class="k">Extensions</div><div class="v">none</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Modes</h2>
+    <div class="grid">
+      <div class="card"><div class="k">Default input modes</div><div class="v">text/plain, application/json</div></div>
+      <div class="card"><div class="k">Default output modes</div><div class="v">text/plain, application/json</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Skills (3)</h2>
+    <div style="display:grid; gap:.75rem;">
+      <div class="card skill">
+        <h3>Code Generation</h3>
+        <p>Write, edit, and refactor code</p>
+        <div class="tags"><span class="tag">code</span><span class="tag">programming</span></div>
+        <ul class="examples">
+          <li>Write a function to parse JSON</li>
+          <li>Refactor this code to use async/await</li>
+        </ul>
+      </div>
+      <div class="card skill">
+        <h3>Debugging</h3>
+        <p>Debug and fix code issues</p>
+        <div class="tags"><span class="tag">debug</span><span class="tag">fix</span></div>
+        <ul class="examples">
+          <li>Why is this function returning undefined?</li>
+          <li>Fix the null pointer exception</li>
+        </ul>
+      </div>
+      <div class="card skill">
+        <h3>Code Explanation</h3>
+        <p>Explain code and concepts</p>
+        <div class="tags"><span class="tag">explain</span><span class="tag">learn</span></div>
+        <ul class="examples">
+          <li>Explain how this algorithm works</li>
+          <li>What does this regex do?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Raw card (JSON)</h2>
+    <pre id="card-json"></pre>
+  </section>
+
+  <footer>
+    Source: crates/codetether-a2a-core/src/application_card/ (default_card + skills).
+    Generated from repository state on this dev box.
+  </footer>
+
+</div>
+<script>
+  const card = {
+    name: "CodeTether Agent",
+    description: "A2A-native AI coding agent for the CodeTether ecosystem",
+    url: "http://localhost:4096",
+    version: "4.7.6-dev.121",
+    protocolVersion: "0.3.0",
+    capabilities: {
+      streaming: true,
+      pushNotifications: false,
+      stateTransitionHistory: true,
+      extensions: []
+    },
+    skills: [
+      {
+        id: "code",
+        name: "Code Generation",
+        description: "Write, edit, and refactor code",
+        tags: ["code", "programming"],
+        examples: ["Write a function to parse JSON", "Refactor this code to use async/await"],
+        inputModes: ["text/plain"],
+        outputModes: ["text/plain"]
+      },
+      {
+        id: "debug",
+        name: "Debugging",
+        description: "Debug and fix code issues",
+        tags: ["debug", "fix"],
+        examples: ["Why is this function returning undefined?", "Fix the null pointer exception"],
+        inputModes: ["text/plain"],
+        outputModes: ["text/plain"]
+      },
+      {
+        id: "explain",
+        name: "Code Explanation",
+        description: "Explain code and concepts",
+        tags: ["explain", "learn"],
+        examples: ["Explain how this algorithm works", "What does this regex do?"],
+        inputModes: ["text/plain"],
+        outputModes: ["text/plain"]
+      }
+    ],
+    defaultInputModes: ["text/plain", "application/json"],
+    defaultOutputModes: ["text/plain", "application/json"],
+    provider: { organization: "CodeTether", url: "https://codetether.run" },
+    supportsAuthenticatedExtendedCard: false
+  };
+  document.getElementById("card-json").textContent = JSON.stringify(card, null, 2);
+</script>
+</body>
+</html>

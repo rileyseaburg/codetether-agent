@@ -1,49 +1,50 @@
-//! Convert a decoded reply to provider contracts.
-use super::{DsResponse, finish::finish};
-use codetether_provider_core::{CompletionResponse, ContentPart, Message, Role, Usage};
-pub(crate) fn parse(ds: DsResponse) -> anyhow::Result<CompletionResponse> {
-    let choice = ds
-        .choices
-        .first()
-        .ok_or_else(|| anyhow::anyhow!("No choices in DeepSeek response"))?;
-    let mut content = Vec::new();
-    let mut has_tool_calls = false;
+//! Convert each complete SSE event immediately, retaining only per-call IDs and usage.
+use super::envelope::Frame;
+use anyhow::{Result, bail, ensure};
+use codetether_provider_core::{FinishReason, StreamChunk, Usage};
+use std::collections::HashMap;
 
-    if let Some(ref r) = choice.message.reasoning_content {
-        if !r.is_empty() {
-            content.push(ContentPart::Thinking {
-                text: r.clone(),
-                signature: None,
-            });
+#[derive(Default)]
+pub(super) struct State {
+    pub ids: HashMap<usize, String>,
+    pub usage: Option<Usage>,
+    pub reason: Option<FinishReason>,
+    pub produced: bool,
+}
+
+impl State {
+    pub fn parse(&mut self, data: &str) -> Result<Vec<StreamChunk>> {
+        let frame: Frame = serde_json::from_str(data)
+            .map_err(|err| anyhow::anyhow!("Invalid DeepSeek frame at column {}", err.column()))?;
+        if let Some(error) = frame.error {
+            bail!("DeepSeek API error: {error}");
         }
-    }
-    if let Some(ref t) = choice.message.content {
-        if !t.is_empty() {
-            content.push(ContentPart::Text { text: t.clone() });
+        if let Some(usage) = frame.usage {
+            self.usage = Some(usage.into());
         }
-    }
-    if let Some(ref calls) = choice.message.tool_calls {
-        has_tool_calls = !calls.is_empty();
-        for tc in calls {
-            content.push(ContentPart::ToolCall {
-                id: tc.id.clone(),
-                name: tc.function.name.clone(),
-                arguments: tc.function.arguments.clone(),
-                thought_signature: None,
-            });
+        let mut out = Vec::new();
+        let Some(choice) = frame.choices.into_iter().next() else {
+            ensure!(self.usage.is_some(), "Empty DeepSeek frame");
+            return Ok(out);
+        };
+        ensure!(
+            self.reason.is_none(),
+            "DeepSeek sent output after the finish reason"
+        );
+        let delta = choice.delta;
+        if let Some(text) = delta.reasoning_content.filter(|s| !s.is_empty()) {
+            out.push(StreamChunk::Thinking(text));
         }
+        if let Some(text) = delta.content.filter(|s| !s.is_empty()) {
+            out.push(StreamChunk::Text(text));
+        }
+        for call in delta.tool_calls.into_iter().flatten() {
+            call.append(&mut self.ids, &mut out)?;
+        }
+        self.produced |= !out.is_empty();
+        if let Some(reason) = choice.finish_reason {
+            self.stop(&reason, &mut out)?;
+        }
+        Ok(out)
     }
-    Ok(CompletionResponse {
-        message: Message {
-            role: Role::Assistant,
-            content,
-        },
-        usage: Usage {
-            prompt_tokens: ds.usage.as_ref().map(|u| u.prompt_tokens).unwrap_or(0),
-            completion_tokens: ds.usage.as_ref().map(|u| u.completion_tokens).unwrap_or(0),
-            total_tokens: ds.usage.as_ref().map(|u| u.total_tokens).unwrap_or(0),
-            ..Default::default()
-        },
-        finish_reason: finish(&choice.finish_reason, has_tool_calls),
-    })
 }

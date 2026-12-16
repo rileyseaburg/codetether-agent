@@ -16,10 +16,16 @@ pub(super) async fn run(runner: &mut Runner<'_>, call: &Call) -> Result<bool> {
         &mut runner.inner.model.advertised,
         &call.input,
     );
-    let content = super::super::super::bootstrap::list_tools_bootstrap_output(
-        &runner.inner.model.tools,
-        &call.input,
-    );
+    let model = &runner.inner.model;
+    let short = if codetether_provider_openai::is_qwen4_provider(&model.provider_name) {
+        super::compact::names(&model.tools, &call.input)
+    } else {
+        None
+    };
+    let content = short.unwrap_or_else(|| {
+        super::super::super::bootstrap::list_tools_bootstrap_output(&model.tools, &call.input)
+    });
+    runner.inner.progress.tools_executed += 1;
     super::simple::record(runner, call, content, true).await;
     Ok(false)
 }

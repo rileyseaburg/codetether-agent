@@ -21,6 +21,10 @@ pub async fn finish_or_retry(
     host: &mut impl Host,
     response: CompletionResponse,
 ) -> anyhow::Result<StepFlow> {
+    anyhow::ensure!(
+        response.finish_reason != codetether_provider_core::FinishReason::Length,
+        "Cannot finalize a truncated answer"
+    );
     host.append(response.message);
     if host.drain_steering() > 0 {
         return Ok(StepFlow::Continue);

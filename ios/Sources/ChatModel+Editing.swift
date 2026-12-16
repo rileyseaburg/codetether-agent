@@ -12,7 +12,7 @@ extension ChatModel {
         let generation = conversationID
         loading = true
         defer { if conversationID == generation { loading = false } }
-        guard let token = try TokenStore.read() else { throw ClientError.missingToken }
+        let token = try await AuthCoordinator.shared.validAccessToken()
         let snapshot: AgentSession = try await client.get("api/session/\(sessionID)", token: token)
         guard conversationID == generation else { throw CancellationError() }
         let target = try MessageEditContext.find(message, in: messages, snapshot: snapshot)

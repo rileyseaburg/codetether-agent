@@ -19,6 +19,12 @@ pub(super) async fn apply<S>(
 ) -> Result<()> {
     match chunk {
         StreamChunk::KeepAlive => {}
+        StreamChunk::PromptProgress { processed, total } => {
+            if let Some(tx) = event_tx {
+                let _ = tx.try_send(SessionEvent::PromptProgress { processed, total });
+            }
+        }
+        StreamChunk::FinishReason(reason) => state.finish_reason = Some(reason),
         StreamChunk::Text(d) => text_acc::on_text(&mut state.text, &d, event_tx).await?,
         StreamChunk::ToolCallStart { id, name } => {
             tool_start::on_tool_start(&mut state.tools, &mut state.idx, id, name)

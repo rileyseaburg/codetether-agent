@@ -10,13 +10,18 @@ impl Requests for Runner<'_> {
         super::super::request::build(self, attempt).await
     }
     async fn dispatch(&mut self, request: CompletionRequest) -> anyhow::Result<CompletionResponse> {
-        super::super::super::super::prompt_call::complete_step(
+        let call = super::super::super::super::prompt_call::complete_step(
             &self.inner.model.provider,
             request,
             &self.inner.session.id,
             self.inner.model.supports_tools,
             self.inner.events.as_ref(),
-        )
-        .await
+        );
+        if let Some(thinking) = self.inference.thinking
+            && super::super::super::inference::enabled(self)
+        {
+            return codetether_provider_openai::with_qwen4_thinking(thinking, call).await;
+        }
+        call.await
     }
 }

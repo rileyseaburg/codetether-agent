@@ -4,7 +4,9 @@
 //! and existing workspace paths. [should_force_build_tool_first_retry] applies
 //! the established retry limits. Helpers preserve the native loop's API.
 mod affirmative;
+mod edit_targets;
 mod execution;
+pub use edit_targets::edit_targets;
 mod history;
 mod offered;
 mod paths;

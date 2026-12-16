@@ -19,6 +19,7 @@ mod truncate;
 pub use build::project;
 pub use codetether_session_recall::RecallHit;
 pub use document::RecallDocument;
+pub use excerpt::render as render_excerpt;
 pub use indexed_session::{IndexedSession, SCHEMA_VERSION};
 pub use input::ProjectionInput;
 pub use query::Query;

@@ -11,6 +11,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProgressLedger {
+    /// Runtime-only progress counters for the current session instance.
+    #[serde(skip)]
+    pub step: super::StepEvidence,
     /// Number of observed tool results, including repeated and failed results.
     pub observations: u64,
     /// Number of newly observed call/result combinations across the session.

@@ -9,6 +9,8 @@
 mod live;
 
 const CHATGPT_MODELS: &[&str] = &[
+    "gpt-6.3-astra",
+    "gpt-6.3-astra-fast",
     "gpt-6-astra",
     "gpt-6-astra-fast",
     "gpt-5.5",
@@ -22,7 +24,7 @@ const CHATGPT_MODELS: &[&str] = &[
     "codex-auto-review",
 ];
 
-/// Offline seed models, in selector order.
+/// Offline seed models, in selector order (newest first).
 ///
 /// # Returns
 ///

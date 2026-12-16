@@ -22,7 +22,7 @@ pub(super) async fn collect(
                 });
             }
             StreamChunk::Error(error) => bail!(error),
-            StreamChunk::KeepAlive => {}
+            StreamChunk::KeepAlive | StreamChunk::PromptProgress { .. } => {}
             other => bail!("Unexpected native Bonsai chunk: {other:?}"),
         }
     }

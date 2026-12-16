@@ -17,7 +17,12 @@ fn is_v4(model: &str) -> bool {
 pub(crate) fn build(req: &CompletionRequest) -> Value {
     let messages = convert::messages(&req.messages);
     let tools = convert_tools::tools(&req.tools);
-    let mut body = json!({"model": req.model, "messages": messages});
+    let mut body = json!({
+        "model": req.model,
+        "messages": messages,
+        "stream": true,
+        "stream_options": {"include_usage": true}
+    });
 
     if !tools.is_empty() {
         body["tools"] = json!(tools);

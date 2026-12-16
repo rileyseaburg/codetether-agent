@@ -17,8 +17,14 @@ export function createHandler(authOrigin, speechOrigin, emit) {
       const media = (path === '/mobile/attachments' && request.method === 'POST') || (path === '/mobile/image' && request.method === 'GET');
       if (!upstream && !media) throw new HTTPError(404, 'Unknown route');
       trace.mark('authorization');
-      await authorize(request.headers.authorization, authOrigin,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]));
+      await authorize(
+        request.headers.authorization,
+        authOrigin,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+        request.headers.dpop,
+        request.method,
+        path
+      );
       trace.mark('body');
       if (media) { await serveMedia(request, response); return; }
       const body = request.method === 'POST' ? await speechBody(request) : undefined;

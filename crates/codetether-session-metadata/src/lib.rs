@@ -7,6 +7,8 @@ mod debug;
 mod debug_sink;
 mod defaults;
 mod labels;
+mod local;
+pub use local::LocalCheckpoint;
 mod model;
 mod summary;
 pub use model::SessionMetadata;

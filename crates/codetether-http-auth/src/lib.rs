@@ -4,6 +4,7 @@
 //! validates requests before exposing decoded claims to downstream handlers.
 mod claims;
 mod middleware;
+pub mod oidc;
 mod state;
 #[cfg(test)]
 mod tests;
@@ -12,6 +13,7 @@ mod util;
 
 pub use claims::JwtClaims;
 pub use middleware::require_auth;
+pub use oidc::{JwksCache, OidcDpopConfig, OidcDpopVerifier};
 pub use state::AuthState;
 pub use token::extract_unverified_jwt_claims;
 

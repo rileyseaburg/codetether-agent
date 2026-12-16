@@ -27,3 +27,6 @@ pub use mutating::{
     register_task_tools,
 };
 pub use safe::register_safe_tools;
+
+#[cfg(test)]
+mod skill_tests;

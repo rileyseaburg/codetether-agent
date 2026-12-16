@@ -98,6 +98,7 @@ pub fn populate(host: &mut impl Host, provider: bool, scripting: bool) {
         ToolKind::RelayAutoChat,
         ToolKind::Go,
         ToolKind::K8s,
+        ToolKind::Vault,
     ] {
         host.register(kind);
     }

@@ -18,6 +18,7 @@ impl ProgressLedger {
         };
         self.observations = self.observations.saturating_add(1);
         if waiting(&pending.tool) && !failed {
+            self.step.waits = self.step.waits.saturating_add(1);
             return;
         }
         let response_hash = digest(output);
@@ -27,6 +28,12 @@ impl ProgressLedger {
                 && record.failed == failed
         });
         let same = old.is_some();
+        if !failed {
+            self.step.successes = self.step.successes.saturating_add(1);
+            if !same {
+                self.step.discoveries = self.step.discoveries.saturating_add(1);
+            }
+        }
         self.review.observe(source_turn, failed, same);
         if same {
             self.stagnant_results = self.stagnant_results.saturating_add(1);

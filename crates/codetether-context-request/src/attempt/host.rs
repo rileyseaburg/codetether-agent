@@ -8,6 +8,10 @@ use std::future::Future;
 pub trait Host: Send {
     /// Read the current model settings.
     fn target(&self) -> Target<'_>;
+    /// Count hidden-only length stops for the current target, if tracked.
+    fn thinking_length_retries(&self) -> u8 {
+        0
+    }
     /// Read optional proactive context collected for this attempt.
     fn proactive(&self) -> Option<&Message>;
     /// Prepare derived history and append recalled context to extras.

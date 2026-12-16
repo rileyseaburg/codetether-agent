@@ -1,6 +1,10 @@
 use std::collections::HashSet;
 
-const DEFAULT_PUBLIC_PATHS: &[&str] = &["/health"];
+const DEFAULT_PUBLIC_PATHS: &[&str] = &[
+    "/health",
+    "/.well-known/apple-app-site-association",
+    "/ios/auth/callback",
+];
 
 /// Build the default set of unauthenticated paths.
 ///

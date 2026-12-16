@@ -29,6 +29,10 @@ impl Stream for SseChunkStream {
         mut self: std::pin::Pin<&mut Self>,
         cx: &mut std::task::Context<'_>,
     ) -> std::task::Poll<Option<Self::Item>> {
+        if let Some(done) = self.pending_done.take() {
+            self.saw_done = true;
+            return std::task::Poll::Ready(Some(done));
+        }
         if self.eof_reported {
             return std::task::Poll::Ready(None);
         }

@@ -12,10 +12,14 @@ impl LoopState {
     /// ```
     pub fn reset_goal_turn(&mut self) {
         self.output.clear();
+        self.build = Default::default();
         self.validation_retries = 0;
         self.codesearch_misses = 0;
         self.build_retries = 0;
         self.native_retries = 0;
+        self.thinking_only_turns = 0;
+        self.thinking_lengths = None;
+        self.max_tokens = None;
         self.turn_id = uuid::Uuid::new_v4().to_string();
     }
 }
