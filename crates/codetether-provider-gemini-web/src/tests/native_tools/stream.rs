@@ -10,7 +10,8 @@ pub(super) async fn collect(mut stream: BoxStream<'static, StreamChunk>) -> Resu
     while let Some(chunk) = stream.next().await {
         ensure!(!done, "stream emitted an event after Done");
         match chunk {
-            StreamChunk::KeepAlive | StreamChunk::Thinking(_) => {}
+            StreamChunk::KeepAlive | StreamChunk::PromptProgress { .. } => {}
+            StreamChunk::FinishReason(_) | StreamChunk::Thinking(_) => {}
             StreamChunk::Text(text) => content.push(ContentPart::Text { text }),
             StreamChunk::ToolCallStart { id, name } => {
                 ensure!(pending.is_none() && !id.is_empty(), "invalid tool start");
@@ -43,9 +44,7 @@ pub(super) async fn collect(mut stream: BoxStream<'static, StreamChunk>) -> Resu
                 done = true;
             }
             StreamChunk::Error(_) => anyhow::bail!("provider emitted a stream error"),
-            StreamChunk::OutputItemDone { .. } => {
-                anyhow::bail!("unexpected Responses item from Gemini")
-            }
+            StreamChunk::OutputItemDone { .. } => anyhow::bail!("unexpected Responses item"),
         }
     }
     ensure!(done, "stream omitted Done");

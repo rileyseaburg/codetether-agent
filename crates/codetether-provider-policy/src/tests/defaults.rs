@@ -8,8 +8,8 @@ fn openai_defaults_to_gpt4o() {
 }
 
 #[test]
-fn openai_codex_defaults_to_gpt_5_5() {
-    assert_eq!(default_model_for_provider("openai-codex"), "gpt-5.5");
+fn openai_codex_defaults_to_gpt_6_3_astra_when_offline_catalog_applies() {
+    assert_eq!(default_model_for_provider("openai-codex"), "gpt-6.3-astra");
 }
 
 #[test]

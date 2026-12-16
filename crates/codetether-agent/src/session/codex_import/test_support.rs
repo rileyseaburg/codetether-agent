@@ -21,6 +21,7 @@ fn fixture_body(workspace: &Path) -> String {
         "{\"timestamp\":\"2026-03-26T15:40:21.283Z\",\"type\":\"session_meta\",\"payload\":{\"id\":\"019d2acd-8b3f-70e0-b019-854d52272660\",\"timestamp\":\"2026-03-26T15:40:06.884Z\",\"cwd\":\"__WORKSPACE__\"}}\n",
         "{\"timestamp\":\"2026-03-26T15:40:21.470Z\",\"type\":\"turn_context\",\"payload\":{\"model\":\"gpt-5.4\"}}\n",
         "{\"timestamp\":\"2026-03-26T15:40:22.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"message\",\"role\":\"developer\",\"content\":[{\"type\":\"input_text\",\"text\":\"skip\"}]}}\n",
+        "{\"timestamp\":\"2026-03-26T15:40:22.500Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"function_call_output\",\"id\":\"fco_ctx_1\",\"name\":\"ide_context\",\"namespace\":\"agent\",\"output\":\"# Context from my IDE setup:\"}}\n",
         "{\"timestamp\":\"2026-03-26T15:40:23.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Import this session please\"},{\"type\":\"input_image\",\"image_url\":\"data:image/png;base64,abc\"}]}}\n",
         "{\"timestamp\":\"2026-03-26T15:40:24.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"reasoning\",\"summary\":[\"checked files\"],\"content\":\"thinking text\"}}\n",
         "{\"timestamp\":\"2026-03-26T15:40:25.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"function_call\",\"name\":\"exec_command\",\"arguments\":\"{\\\"cmd\\\":\\\"pwd\\\"}\",\"call_id\":\"call_1\"}}\n",

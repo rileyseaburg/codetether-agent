@@ -2,6 +2,7 @@
 mod messages;
 mod requests;
 mod responses;
+mod turns;
 
 pub(super) fn request(text: &str, max_tokens: usize) -> crate::CompletionRequest {
     crate::CompletionRequest {

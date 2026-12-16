@@ -1,5 +1,52 @@
 //! Local Qwen4 (`llama-server`) discovery, URL normalization, streaming, and completion tests.
 use super::*;
+use codetether_provider_core::retry::timing::from_message;
+use std::time::Duration;
+
+#[tokio::test]
+async fn qwen4_refused_stream_waits_for_local_service_restart() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/v1", listener.local_addr().unwrap());
+    drop(listener);
+    for (name, delay) in [("qwen4", Some(Duration::from_secs(15))), ("cerebras", None)] {
+        let provider = OpenAIProvider::with_base_url_optional_key(None, url.clone(), name).unwrap();
+        let err = provider
+            .complete_stream(request("qwen4-35b"))
+            .await
+            .err()
+            .unwrap();
+        assert_eq!(from_message(&format!("{err:#}")), delay);
+        assert!(err.downcast_ref::<reqwest::Error>().unwrap().is_connect());
+    }
+}
+
+#[tokio::test]
+async fn qwen4_loading_hint_only_applies_to_local_model_loads() {
+    for (name, status, message, delay) in [
+        (
+            "qwen4-local",
+            503,
+            "Loading model",
+            Some(Duration::from_secs(45)),
+        ),
+        ("qwen4", 503, "No available slots", None),
+        ("qwen4", 401, "Loading model", None),
+        ("cerebras", 503, "Loading model", None),
+    ] {
+        let body = json!({"error": {"message": message}}).to_string();
+        let (url, server) = serve(vec![reply(status, "application/json", body)]);
+        let provider = OpenAIProvider::with_base_url_optional_key(None, url, name).unwrap();
+        let mut stream = provider
+            .complete_stream(request("qwen4-35b"))
+            .await
+            .unwrap();
+        let Some(StreamChunk::Error(error)) = stream.next().await else {
+            panic!("expected stream error");
+        };
+        assert_eq!(from_message(&error), delay);
+        assert_eq!(server.join().unwrap().len(), 1);
+    }
+}
 
 #[tokio::test]
 async fn qwen4_discovery_reads_llama_cpp_meta_n_ctx_and_allows_no_api_key() {
@@ -19,8 +66,7 @@ async fn qwen4_discovery_reads_llama_cpp_meta_n_ctx_and_allows_no_api_key() {
     .to_string();
     let (url, server) = serve(vec![reply(200, "application/json", payload)]);
     let root_url = url.trim_end_matches("/v1").to_string();
-    let provider =
-        OpenAIProvider::with_base_url_optional_key(None, root_url, "qwen4").unwrap();
+    let provider = OpenAIProvider::with_base_url_optional_key(None, root_url, "qwen4").unwrap();
     let models = provider.list_models().await.unwrap();
     assert_eq!(models.len(), 1);
     assert_eq!(models[0].id, "qwen4-35b");
@@ -30,7 +76,12 @@ async fn qwen4_discovery_reads_llama_cpp_meta_n_ctx_and_allows_no_api_key() {
     assert!(models[0].supports_streaming);
     let calls = server.join().unwrap();
     assert_eq!(calls[0].path, "/v1/models");
-    assert!(!calls[0].headers.to_ascii_lowercase().contains("authorization:"));
+    assert!(
+        !calls[0]
+            .headers
+            .to_ascii_lowercase()
+            .contains("authorization:")
+    );
 }
 
 #[tokio::test]
@@ -47,8 +98,7 @@ async fn qwen4_stream_uses_reasoning_sse_and_preserves_tool_calls() {
     );
     let (url, server) = serve(vec![reply(200, "text/event-stream", payload)]);
     let health_url = format!("{}/health", url.trim_end_matches("/v1"));
-    let provider =
-        OpenAIProvider::with_base_url_optional_key(None, health_url, "qwen4").unwrap();
+    let provider = OpenAIProvider::with_base_url_optional_key(None, health_url, "qwen4").unwrap();
     let mut input = request("qwen4-35b");
     input.stop = vec!["STOP".into()];
     input.tools.push(ToolDefinition {
@@ -103,6 +153,41 @@ async fn qwen4_resolves_default_alias_from_models_endpoint() {
             .any(|chunk| matches!(chunk, StreamChunk::Text(text) if text == "ok"))
     );
     let calls = server.join().unwrap();
+    assert_eq!(calls[0].path, "/v1/models");
+    assert_eq!(calls[1].path, "/v1/chat/completions");
+    assert_eq!(calls[1].body["model"], "qwen4-35b");
+}
+
+#[tokio::test]
+async fn qwen4_caches_models_discovery_across_list_and_stream() {
+    let models_payload = json!({
+        "data": [{"id": "qwen4-35b", "meta": {"n_ctx": 8192}}]
+    })
+    .to_string();
+    let stream_payload = format!("{}data: [DONE]\n\n", frame(json!({"content": "hi"})));
+    // Only ONE /v1/models reply is queued; a second /v1/models fetch would fail.
+    let (url, server) = serve(vec![
+        reply(200, "application/json", models_payload),
+        reply(200, "text/event-stream", stream_payload),
+    ]);
+    let provider = OpenAIProvider::with_base_url_optional_key(None, url, "qwen4").unwrap();
+    let models = provider.list_models().await.unwrap();
+    assert_eq!(models[0].id, "qwen4-35b");
+    assert_eq!(models[0].context_window, 8192);
+
+    let chunks: Vec<_> = provider
+        .complete_stream(request("default"))
+        .await
+        .unwrap()
+        .collect()
+        .await;
+    assert!(
+        chunks
+            .iter()
+            .any(|chunk| matches!(chunk, StreamChunk::Text(text) if text == "hi"))
+    );
+    let calls = server.join().unwrap();
+    assert_eq!(calls.len(), 2);
     assert_eq!(calls[0].path, "/v1/models");
     assert_eq!(calls[1].path, "/v1/chat/completions");
     assert_eq!(calls[1].body["model"], "qwen4-35b");

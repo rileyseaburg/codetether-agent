@@ -40,3 +40,17 @@ fn content_frame_yields_text() {
     assert!(produced);
     assert!(matches!(&chunks[0], StreamChunk::Text(t) if t == "hello"));
 }
+
+#[tokio::test]
+async fn fragmented_utf8_and_final_reason_survive_byte_boundaries() {
+    use codetether_provider_core::FinishReason;
+    use futures::StreamExt;
+    let body = "data: {\"choices\":[{\"delta\":{\"content\":\"✓\"}}]}\ndata: {\"choices\":[{\"finish_reason\":\"length\"}]}\ndata: [DONE]\n";
+    let bytes = body.bytes().map(|b| Ok(bytes::Bytes::from(vec![b])));
+    let chunks = super::sse_drive::drive(futures::stream::iter(bytes))
+        .collect::<Vec<_>>()
+        .await;
+    assert!(
+        matches!(&chunks[..], [StreamChunk::Text(text), StreamChunk::FinishReason(FinishReason::Length), StreamChunk::Done { .. }] if text == "✓")
+    );
+}

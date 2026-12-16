@@ -16,7 +16,7 @@ async fn serial_image_recording_preserves_success_and_failure_attachments() {
     let tool = Arc::new(fixture::ImageTool::default());
     let mut registry = ToolRegistry::new();
     registry.register(tool.clone());
-    let mut runner = prompt_loop::initialize(&mut session, None, Arc::new(providers))
+    let mut runner = prompt_loop::initialize(&mut session, None, Arc::new(providers), None)
         .await
         .unwrap();
     runner.inner.model.registry = Arc::new(registry);

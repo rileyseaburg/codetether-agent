@@ -11,6 +11,13 @@ async fn lists_chatgpt_codex_models() {
         .map(|model| model.id.as_str())
         .collect::<Vec<_>>();
     assert_eq!(ids, OpenAiCodexProvider::chatgpt_supported_models());
+    assert_eq!(ids.first(), Some(&"gpt-6.3-astra"), "GPT-6.3 Astra leads");
+    assert!(ids.contains(&"gpt-6.3-astra-fast"));
+    let astra_63 = models
+        .iter()
+        .find(|model| model.id == "gpt-6.3-astra")
+        .expect("GPT-6.3 Astra is listed");
+    assert_eq!(astra_63.context_window, 272_000);
     assert!(ids.contains(&"gpt-6-astra"));
     assert!(ids.contains(&"gpt-6-astra-fast"));
     assert!(ids.contains(&"gpt-reserve"));

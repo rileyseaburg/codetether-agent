@@ -39,3 +39,31 @@ fn contract_requires_goal_and_progress_at_human_request_boundaries() {
         assert!(INSTRUCTIONS.contains(required), "missing: {required}");
     }
 }
+
+#[test]
+fn idle_coding_contract_keeps_delivery_rules_and_can_gain_a_goal() {
+    let base = super::append_development("Project rules".into());
+    assert!(!base.contains("get_goal"));
+    assert!(base.contains(super::DEVELOPMENT.trim()));
+    let active = append(base);
+    assert!(active.contains(INSTRUCTIONS.trim()));
+    assert_eq!(active.matches(super::DEVELOPMENT.trim()).count(), 1);
+}
+
+#[test]
+fn qwen4_local_coding_keeps_workflow_within_the_system_budget() {
+    let identity = codetether_provider_core::request_identity::prompt("qwen4", "qwen4-35b");
+    let base = "x".repeat(260);
+    let prompt = super::local_coding(base.clone());
+    assert!(prompt.starts_with(&base));
+    assert!(identity.len() + prompt.len() < 1000);
+    for required in [
+        "session_task",
+        "Given/When/Then",
+        "evidence",
+        "permissions",
+        "review",
+    ] {
+        assert!(prompt.contains(required));
+    }
+}

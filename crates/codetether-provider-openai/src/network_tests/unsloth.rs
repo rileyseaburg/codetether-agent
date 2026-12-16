@@ -12,7 +12,8 @@ async fn unsloth_discovery_prioritizes_loaded_models_and_normalizes_root_url() {
     .to_string();
     let (url, server) = serve(vec![reply(200, "application/json", payload)]);
     let root_url = url.trim_end_matches("/v1").to_string();
-    let provider = OpenAIProvider::with_base_url("fixture-key".into(), root_url, "unsloth").unwrap();
+    let provider =
+        OpenAIProvider::with_base_url("fixture-key".into(), root_url, "unsloth").unwrap();
     let models = provider.list_models().await.unwrap();
     let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
     assert_eq!(
@@ -53,7 +54,8 @@ async fn unsloth_stream_uses_reasoning_sse_and_strips_leaf_endpoint_url() {
     );
     let (url, server) = serve(vec![reply(200, "text/event-stream", payload)]);
     let leaf_url = format!("{url}/chat/completions");
-    let provider = OpenAIProvider::with_base_url("fixture-key".into(), leaf_url, "unsloth").unwrap();
+    let provider =
+        OpenAIProvider::with_base_url("fixture-key".into(), leaf_url, "unsloth").unwrap();
     let mut input = request("unsloth/qwen3-32b");
     input.stop = vec!["STOP".into()];
     input.tools.push(ToolDefinition {
@@ -117,10 +119,7 @@ async fn unsloth_resolves_bare_model_suffix_via_models_catalog() {
         {"id":"unsloth/Qwen4-35B-A3B-GGUF","loaded":true}
     ]})
     .to_string();
-    let stream_payload = format!(
-        "{}data: [DONE]\n\n",
-        frame(json!({"content":"ok"}))
-    );
+    let stream_payload = format!("{}data: [DONE]\n\n", frame(json!({"content":"ok"})));
     let (url, server) = serve(vec![
         reply(200, "application/json", models_payload),
         reply(200, "text/event-stream", stream_payload),
@@ -132,7 +131,11 @@ async fn unsloth_resolves_bare_model_suffix_via_models_catalog() {
         .unwrap()
         .collect()
         .await;
-    assert!(chunks.iter().any(|c| matches!(c, StreamChunk::Text(t) if t == "ok")));
+    assert!(
+        chunks
+            .iter()
+            .any(|c| matches!(c, StreamChunk::Text(t) if t == "ok"))
+    );
     let calls = server.join().unwrap();
     assert_eq!(calls[0].path, "/v1/models");
     assert_eq!(calls[1].path, "/v1/chat/completions");

@@ -35,6 +35,7 @@ use responses::{chat, frame};
 mod completion;
 mod discovery;
 mod embedding;
+mod first_party;
 mod groq_completion;
 mod groq_discovery;
 mod groq_limits;

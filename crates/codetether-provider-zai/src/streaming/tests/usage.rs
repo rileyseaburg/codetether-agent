@@ -2,7 +2,7 @@
 
 #[test]
 fn usage_modes_subtract_cached_tokens_from_prompt_counts() {
-    let text = "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":45,\"total_tokens\":165,\"prompt_tokens_details\":{\"cached_tokens\":64}}}\n";
+    let text = b"data: {\"choices\":[],\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":45,\"total_tokens\":165,\"prompt_tokens_details\":{\"cached_tokens\":64}}}\n";
     let mut application = super::super::state::State {
         total_prompt_usage: true,
         ..Default::default()

@@ -29,3 +29,35 @@ fn auth_state_generates_token_when_env_missing() {
     }
     assert_eq!(state.token().len(), 64);
 }
+
+#[test]
+fn public_paths_include_ios_universal_link_endpoints() {
+    let state = AuthState::with_token("test-token");
+    assert!(state.is_public_path("/health"));
+    assert!(state.is_public_path("/.well-known/apple-app-site-association"));
+    assert!(state.is_public_path("/ios/auth/callback"));
+    assert!(!state.is_public_path("/api/version"));
+}
+
+#[test]
+fn replay_cache_rejects_duplicate_jti() {
+    use super::oidc::ReplayCache;
+    use std::time::Duration;
+
+    let cache = ReplayCache::new(Duration::from_secs(60));
+    assert!(cache.check_and_record("thumb-1", "jti-abc"));
+    assert!(!cache.check_and_record("thumb-1", "jti-abc"));
+    assert!(cache.check_and_record("thumb-1", "jti-def"));
+    assert!(cache.check_and_record("thumb-2", "jti-abc"));
+}
+
+#[test]
+fn access_token_hash_is_rfc9449_sha256_base64url() {
+    use super::oidc::access_token_hash;
+    // RFC 9449 Section 4.2 / standard SHA-256 base64url no-pad (43 chars for 32 bytes)
+    let ath = access_token_hash("example-access-token");
+    assert_eq!(ath.len(), 43);
+    assert!(!ath.contains('='));
+    assert!(!ath.contains('+'));
+    assert!(!ath.contains('/'));
+}

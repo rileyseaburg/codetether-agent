@@ -24,6 +24,7 @@ fn stream_from_sse(lines: &[&str]) -> SseChunkStream {
         eof_reported: false,
         blocks: BlockParser::new(),
         usage: None,
+        pending_done: None,
     }
 }
 

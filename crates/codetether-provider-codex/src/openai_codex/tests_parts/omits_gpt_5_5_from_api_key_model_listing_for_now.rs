@@ -8,6 +8,8 @@ async fn omits_gpt_5_5_from_api_key_model_listing_for_now() {
 
     assert!(models.iter().any(|model| model.id == "gpt-6-astra"));
     assert!(models.iter().any(|model| model.id == "gpt-6-astra-fast"));
+    assert!(models.iter().any(|model| model.id == "gpt-6.3-astra"));
+    assert!(models.iter().any(|model| model.id == "gpt-6.3-astra-fast"));
     assert!(!models.iter().any(|model| model.id == "gpt-5.5"));
     assert!(!models.iter().any(|model| model.id == "gpt-5.5-fast"));
     assert!(!models.iter().any(|model| model.id.starts_with("gpt-5.6")));

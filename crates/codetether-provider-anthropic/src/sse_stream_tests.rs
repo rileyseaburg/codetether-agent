@@ -26,6 +26,7 @@ pub(super) fn stream_from_sse(lines: &[&str]) -> SseChunkStream {
         eof_reported: false,
         blocks: BlockParser::new(),
         usage: None,
+        pending_done: None,
     }
 }
 
@@ -49,3 +50,6 @@ async fn clean_eof_after_message_delta_ends_stream_normally() {
     assert_eq!(dones, 1, "expected exactly one Done, got {chunks:?}");
     assert!(errors.is_empty(), "unexpected errors: {errors:?}");
 }
+
+#[path = "sse_limit_test.rs"]
+mod limit;

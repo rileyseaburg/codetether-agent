@@ -2,6 +2,8 @@
 mod assistant_claims_imminent_tool_use_detects_minimax_style_prose;
 mod default_provider_prefers_openai;
 mod defaults;
+mod defaults_codex_live_catalog;
+mod defaults_openai_live_listing;
 mod explicit_provider_is_used_when_available;
 mod explicit_provider_must_not_fallback_when_unavailable;
 mod retry_auth_failures_are_not_retryable;

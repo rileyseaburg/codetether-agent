@@ -3,13 +3,14 @@ use codetether_rust_build::{RustAction, RustArgs, run};
 use std::{fs, process::Command};
 
 #[tokio::test]
-async fn check_catches_nondefault_members_tests_and_optional_features() {
-    for (app, other) in [
-        ("", "pub fn broken() { missing_function(); }"),
-        ("#[cfg(test)] fn broken() { missing_function(); }", ""),
+async fn check_covers_other_members_and_tests_but_leaves_optional_backends_off() {
+    for (app, other, should_fail) in [
+        ("", "pub fn broken() { missing_function(); }", true),
+        ("#[cfg(test)] fn broken() { missing_function(); }", "", true),
         (
             "#[cfg(feature = \"extra\")] fn broken() { missing_function(); }",
             "",
+            false,
         ),
     ] {
         let dir = tempfile::tempdir().unwrap();
@@ -34,7 +35,7 @@ async fn check_catches_nondefault_members_tests_and_optional_features() {
             ordinary.status.success(),
             "ordinary check should miss this error"
         );
-        assert!(
+        assert_eq!(
             run(RustArgs {
                 action: RustAction::Check,
                 cwd: dir.path().into(),
@@ -42,7 +43,8 @@ async fn check_catches_nondefault_members_tests_and_optional_features() {
             })
             .await
             .is_err(),
-            "full check must catch the hidden error"
+            should_fail,
+            "unexpected result for app={app:?}, other={other:?}"
         );
     }
 }

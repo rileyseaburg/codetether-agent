@@ -22,3 +22,14 @@ fn application_error_keeps_the_full_unstructured_body() {
     let injected = crate::error_wire::message(reqwest::StatusCode::BAD_REQUEST, &text);
     assert!(!injected.ends_with(&text));
 }
+
+#[test]
+fn length_takes_precedence_over_partial_tool_calls() {
+    let body = json!({"choices":[{"message":{"reasoning_content":"plan",
+        "tool_calls":[{"id":"a","function":{"name":"rg","arguments":"{\"path\":"}}]},
+        "finish_reason":"length"}]})
+    .to_string();
+    for response in [super::parse::parse(&body), crate::response::parse(&body)] {
+        assert_eq!(response.unwrap().finish_reason, crate::FinishReason::Length);
+    }
+}

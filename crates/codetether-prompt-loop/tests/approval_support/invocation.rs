@@ -32,7 +32,7 @@ impl Host for State {
             )
         }
     }
-    async fn approved(&self, _: &Call, _: &Value, _: Instant) -> ToolTuple {
+    async fn approved(&mut self, _: &Call, _: &Value, _: Instant) -> ToolTuple {
         panic!("denied invocation must never execute")
     }
     async fn render(&mut self, _: &Call, _: &Value, _: Instant, tuple: ToolTuple) -> Outcome {

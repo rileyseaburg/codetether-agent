@@ -28,4 +28,20 @@ async fn activity_age_ignores_provider_keepalives() {
             .label
             .contains("no new output")
     );
+    handle_session_event(
+        &mut app,
+        &mut slot,
+        &None,
+        SessionEvent::PromptProgress {
+            processed: 25,
+            total: 100,
+        },
+    )
+    .await;
+    assert_eq!(app.state.last_activity_at, SystemTime::UNIX_EPOCH);
+    assert_eq!(
+        app.state.activity_events.entries.back().unwrap().label,
+        "Reading prompt · 25% (25/100 tokens)"
+    );
+    assert!(app.state.messages.is_empty());
 }

@@ -11,7 +11,8 @@ fn preferred_models_returns_list_for_known_providers() {
     let models = smart_switch_preferred_models("zai");
     assert!(models.contains(&"glm-5"));
     let models = smart_switch_preferred_models("openai-codex");
-    assert_eq!(models.first().copied(), Some("gpt-6-astra"));
+    // The shared Codex catalog leads with its newest model.
+    assert_eq!(models.first().copied(), Some("gpt-6.3-astra"));
 }
 
 #[test]

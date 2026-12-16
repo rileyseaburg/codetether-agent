@@ -34,3 +34,8 @@ fn text_message() -> Message {
         content: vec![ContentPart::Text { text: "old".into() }],
     }
 }
+
+#[path = "prompt_recovery_tests.rs"]
+mod recovery;
+#[path = "prompt_thinking_tests.rs"]
+mod thinking;

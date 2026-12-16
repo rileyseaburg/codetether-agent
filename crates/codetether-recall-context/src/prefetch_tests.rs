@@ -1,6 +1,7 @@
 //! Automatic recall never crosses conversations sharing a directory.
 #[path = "prefetch_fixture.rs"]
 mod fixture;
+use codetether_provider_core::ContentPart;
 use fixture::Fixture;
 
 #[tokio::test]
@@ -59,4 +60,31 @@ async fn mux_sessions_share_workspace_not_automatic_history() {
     session.allowed = true;
     session.messages.clear();
     assert!(crate::message(&session, &host).await.is_none());
+}
+
+#[tokio::test]
+async fn evidence_still_in_the_transcript_is_not_repeated() {
+    let host = Fixture::new();
+    let mut catalog =
+        codetether_recall_store::RecallCatalog::new(host.dir.path().canonicalize().unwrap());
+    catalog.insert("quote-session");
+    codetether_recall_store::write_catalog(&catalog, &host)
+        .await
+        .unwrap();
+    let mut session = host.session("quote-session");
+
+    // The indexed turn is still in the live transcript: repeating it only spends context.
+    session.messages[0].content[0] = ContentPart::Text {
+        text: "quote template include quote-session".into(),
+    };
+    assert!(crate::message(&session, &host).await.is_none());
+    assert_eq!(*host.reads.lock().unwrap(), ["quote-session"]);
+
+    // Once that turn has left the transcript, the same evidence is injected again.
+    session.messages[0].content[0] = ContentPart::Text {
+        text: "quote template include".into(),
+    };
+    let message = crate::message(&session, &host).await.unwrap();
+    let text = codetether_context_policy::transcript::extract_text_content(&message.content);
+    assert!(text.contains("quote template include quote-session"));
 }
