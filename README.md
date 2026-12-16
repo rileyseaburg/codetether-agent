@@ -234,6 +234,10 @@ Docs:
 
 ### Tools and plugins
 
+CodeTether discovers [agent skills](docs/skills.md) in existing project and
+personal directories, including GitHub Copilot, Codex, Claude Code, Gemini CLI,
+and Cursor. Ask the agent to list skills or request one by name.
+
 Native tools cover files, shell commands, browser control, Windows desktop/OCR,
 Git, worktrees, search, model calls, and approvals. TetherScript plugins add
 repeatable tools without changing or rebuilding Rust code.
