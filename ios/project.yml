@@ -27,6 +27,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: run.codetether.ios
+        CODE_SIGN_ENTITLEMENTS: Resources/CodeTether.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Resources/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: CodeTether
@@ -37,5 +38,5 @@ targets:
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Transcribe your voice into a message you can review before sending.
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: '1'
-        MARKETING_VERSION: '1.5.1'
-        CURRENT_PROJECT_VERSION: '26'
+        MARKETING_VERSION: '1.6.0'
+        CURRENT_PROJECT_VERSION: '27'
